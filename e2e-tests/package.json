@@ -5,11 +5,12 @@
   "version": "1.0.0",
   "scripts": {
     "test": "playwright test",
+    "test:ui": "playwright test --project=chromium",
     "test:ui-mode": "playwright test --ui",
     "test:headed": "playwright test --headed --project=chromium",
     "test:slow": "cross-env SLOWMO=700 playwright test --headed --project=chromium --workers=1",
     "test:api": "playwright test --project=api",
-    "test:e2e": "playwright test tests/e2e",
+    "test:e2e": "playwright test --project=e2e-chromium",
     "report": "playwright show-report",
     "codegen": "playwright codegen http://localhost:5173"
   },
