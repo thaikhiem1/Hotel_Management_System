@@ -24,7 +24,7 @@ const lineErrors = (error, serviceIds) => {
  * Bước 1: chọn dịch vụ đang cung cấp và số lượng. Bước 2: xem chi phí do máy chủ tính (đơn giá, thành tiền, tổng),
  * xác nhận thì máy chủ kiểm tra lại, lưu thông tin sử dụng và trừ tồn kho.
  */
-const AddServiceForm = ({ room, onClose, onRecorded }) => {
+const AddServiceForm = ({ room, onClose, onRecorded, onRefresh }) => {
   const [catalog, setCatalog] = useState({ loading: true, error: null, services: [], categories: [] });
   const [category, setCategory] = useState(ALL);
   const [search, setSearch] = useState('');
@@ -128,6 +128,8 @@ const AddServiceForm = ({ room, onClose, onRecorded }) => {
       } else {
         fail(error, 'Ghi nhận dịch vụ thất bại. Vui lòng thử lại.');
         setStep('select'); // tồn kho hoặc dịch vụ đã đổi: quay lại chỉnh sửa
+        // Xung đột đồng thời: làm mới sơ đồ phòng phía sau biểu mẫu
+        if (error.response?.status === 409) onRefresh?.();
       }
     } finally {
       setBusy(false);
@@ -410,11 +412,20 @@ const AddServiceForm = ({ room, onClose, onRecorded }) => {
  * - isOpen
  * - onClose
  * - onRecorded(result): gọi sau khi ghi nhận thành công, result là danh sách dịch vụ vừa ghi và tổng tiền
+ * - onRefresh: tải lại sơ đồ phòng khi máy chủ báo xung đột (409)
  */
-const AddServiceModal = ({ room, isOpen, onClose, onRecorded }) => {
+const AddServiceModal = ({ room, isOpen, onClose, onRecorded, onRefresh }) => {
   if (!isOpen || !room) return null;
   // key: mỗi lần mở có trạng thái form riêng
-  return <AddServiceForm key={room.bookingDetailId} room={room} onClose={onClose} onRecorded={onRecorded} />;
+  return (
+    <AddServiceForm
+      key={room.bookingDetailId}
+      room={room}
+      onClose={onClose}
+      onRecorded={onRecorded}
+      onRefresh={onRefresh}
+    />
+  );
 };
 
 export default AddServiceModal;

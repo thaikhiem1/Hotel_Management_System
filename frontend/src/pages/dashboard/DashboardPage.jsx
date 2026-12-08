@@ -509,6 +509,7 @@ const DashboardPage = () => {
           setIsAddServiceModalOpen(false);
         }}
         onRecorded={handleServicesRecorded}
+        onRefresh={handleRefresh}
       />
 
       {/* Hủy lượt đặt phòng - UC-REN-002 */}
@@ -517,6 +518,7 @@ const DashboardPage = () => {
         onClose={() => setCancelTarget(null)}
         onCancelled={handleBookingCancelled}
         onRefresh={handleRefresh}
+        onConflict={handleRefresh}
       />
 
       {/* Trả phòng - UC-REN-007 */}
@@ -542,6 +544,7 @@ const DashboardPage = () => {
         isOpen={Boolean(bookingRoom)}
         onClose={() => setBookingRoom(null)}
         onCreated={handleBookingCreated}
+        onConflict={handleRefresh}
         initial={bookingRoom && data && {
           roomCode: bookingRoom.name,
           checkInDate: splitDateTime(data.windowFrom).date,
