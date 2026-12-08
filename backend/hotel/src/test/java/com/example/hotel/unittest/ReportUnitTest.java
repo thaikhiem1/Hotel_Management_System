@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 
@@ -27,13 +28,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
  * Bộ Unit Test phân hệ Thống kê Báo cáo Doanh thu (REV).
  * Ánh xạ 1-1 từ Lab2_V2.xls (sheet FN-REV-001) và TestDesignSpecification_V2.docx.
- * Tổng số test case: 7 (UT-REV-001 đến UT-REV-007).
+ * Tổng số test case: 9; UT-REV-001 đến UT-REV-007 theo Lab2, UT-REV-008 và 009 bổ sung cho TASK-30.
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("REV - Unit Test Phân hệ Thống kê Báo cáo Doanh thu")
@@ -201,6 +203,49 @@ class ReportUnitTest {
             assertEquals(0, BigDecimal.ZERO.compareTo(res.salaryExpense()));
             assertEquals(0, BigDecimal.ZERO.compareTo(res.estimatedProfit()));
             assertNull(res.profitMargin());
+        }
+
+        /**
+         * UT-REV-008 | Loại: Boundary (B)
+         * Đầu vào: Thống kê theo tháng chưa tới (01/2027 và 03/2028, hiện tại là 12/2026).
+         * Kết quả mong đợi: Số tháng lương = 0; chi phí lương = 0.
+         */
+        @Test
+        @DisplayName("UT-REV-008: Thống kê tháng tương lai -> không tính chi phí lương")
+        void utRev008_futureMonthZeroPayroll() {
+            when(invoiceRepository.sumPaidBetween(any(), any())).thenReturn(BigDecimal.ZERO);
+            when(invoiceRepository.countPaidBetween(any(), any())).thenReturn(0L);
+            when(invoiceRepository.revenueByDay(any(), any())).thenReturn(List.of());
+            stubPayroll(new BigDecimal("5000000"));
+
+            for (ReportOverviewResponse res : List.of(
+                    reportService.getOverview(2027, 1), reportService.getOverview(2028, 3))) {
+                assertEquals(0, res.payrollMonths());
+                assertEquals(0, BigDecimal.ZERO.compareTo(res.salaryExpense()));
+                assertEquals(0, BigDecimal.ZERO.compareTo(res.estimatedProfit()));
+            }
+        }
+
+        /**
+         * UT-REV-009 | Loại: Boundary (B)
+         * Đầu vào: Thống kê tháng 01/2026 (kỳ trước nằm ở năm 2025).
+         * Kết quả mong đợi: Truy vấn theo khoảng nửa mở [đầu kỳ, đầu kỳ sau) cho kỳ này và kỳ liền trước.
+         */
+        @Test
+        @DisplayName("UT-REV-009: Ranh giới kỳ nửa mở [đầu kỳ, đầu kỳ sau)")
+        void utRev009_halfOpenPeriodBoundaries() {
+            when(invoiceRepository.sumPaidBetween(any(), any())).thenReturn(BigDecimal.ZERO);
+            when(invoiceRepository.revenueByDay(any(), any())).thenReturn(List.of());
+            stubPayroll(new BigDecimal("5000000"));
+            LocalDateTime previousFrom = LocalDateTime.of(2025, 12, 1, 0, 0);
+            LocalDateTime from = LocalDateTime.of(2026, 1, 1, 0, 0);
+            LocalDateTime to = LocalDateTime.of(2026, 2, 1, 0, 0);
+
+            reportService.getOverview(2026, 1);
+
+            verify(invoiceRepository).sumPaidBetween(from, to);
+            verify(invoiceRepository).sumPaidBetween(previousFrom, from);
+            verify(invoiceRepository).revenueByDay(from, to);
         }
     }
 }

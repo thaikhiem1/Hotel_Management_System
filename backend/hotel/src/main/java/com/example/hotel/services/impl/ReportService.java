@@ -63,7 +63,7 @@ public class ReportService implements IReportService {
         BigDecimal monthlyPayroll = salaryByEmployee.stream()
                 .map(SalaryByEmployeeResponse::salary).reduce(BigDecimal.ZERO, BigDecimal::add);
         long employeeCount = salaryByEmployee.size();
-        int payrollMonths = payrollMonths(year, byMonth);
+        int payrollMonths = payrollMonths(year, month);
         BigDecimal salaryExpense = monthlyPayroll.multiply(BigDecimal.valueOf(payrollMonths));
         BigDecimal profit = revenue.subtract(salaryExpense);
 
@@ -107,12 +107,15 @@ public class ReportService implements IReportService {
         return points;
     }
 
-    /** Một tháng tính 1 tháng lương; một năm tính số tháng đã trôi qua của năm đó (năm tương lai chưa có tháng nào) */
-    private int payrollMonths(int year, boolean byMonth) {
-        if (byMonth) {
-            return 1;
-        }
+    /**
+     * Một tháng tính 1 tháng lương, tháng chưa tới không tính; một năm tính số tháng đã trôi qua của năm đó
+     * (năm tương lai chưa có tháng nào)
+     */
+    private int payrollMonths(int year, Integer month) {
         LocalDate today = LocalDate.now(clock);
+        if (month != null) {
+            return YearMonth.of(year, month).isAfter(YearMonth.from(today)) ? 0 : 1;
+        }
         if (year < today.getYear()) {
             return 12;
         }
