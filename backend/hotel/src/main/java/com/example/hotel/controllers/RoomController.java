@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -45,6 +46,16 @@ public class RoomController {
     public ResponseEntity<RoomResponse> update(
             @PathVariable Integer id, @Valid @RequestBody RoomRequest request) {
         return ResponseEntity.ok(roomService.UpdateRoom(id, request));
+    }
+
+    @PatchMapping("/{id}/cleaning-complete")
+    public ResponseEntity<RoomResponse> completeCleaning(@PathVariable Integer id) {
+        return ResponseEntity.ok(roomService.CompleteCleaning(id));
+    }
+
+    @PatchMapping("/{id}/maintenance-complete")
+    public ResponseEntity<RoomResponse> completeMaintenance(@PathVariable Integer id) {
+        return ResponseEntity.ok(roomService.CompleteMaintenance(id));
     }
 
     @DeleteMapping("/{id}")

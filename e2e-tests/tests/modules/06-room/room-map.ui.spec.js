@@ -67,11 +67,13 @@ const ok = (data) => ({ success: true, data });
 
 /**
  * Mock toàn bộ API của trang chủ và mở sơ đồ phòng.
- * `conflict` là { path, code }: request POST tới path trả 409, sau đó phòng `code` đổi sang bảo trì.
+ * `conflict` là { path, code }: request POST/PATCH tới path trả 409, sau đó phòng `code` đổi sang bảo trì.
+ * `complete` là { path, code }: request PATCH tới path thành công, sau đó phòng `code` về trống.
  */
-async function openDashboard(page, { conflict } = {}) {
+async function openDashboard(page, { conflict, complete } = {}) {
   const mapRequests = [];
   let conflicted = false;
+  let completed = false;
 
   await page.route(`${API_BASE}/**`, (route) => {
     const request = route.request();
@@ -80,17 +82,24 @@ async function openDashboard(page, { conflict } = {}) {
     const send = (body, status = 200) =>
       route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 
-    if (conflict && request.method() === "POST" && path === conflict.path) {
+    if (conflict && ["POST", "PATCH"].includes(request.method()) && path === conflict.path) {
       conflicted = true;
       return send({ success: false, message: CONFLICT_MESSAGE, data: conflict.data }, 409);
+    }
+
+    if (complete && request.method() === "PATCH" && path === complete.path) {
+      completed = true;
+      return send({ room_status: "AVAILABLE" });
     }
 
     if (path === "/auth/me") return send(ok(AUTH_USER));
     if (path === "/room-map") {
       mapRequests.push(url.searchParams);
-      const rooms = ROOMS.map((r) =>
-        conflicted && r.roomCode === conflict.code ? room(r.roomId, "MAINTENANCE") : r
-      );
+      const rooms = ROOMS.map((r) => {
+        if (conflicted && r.roomCode === conflict.code) return room(r.roomId, "MAINTENANCE");
+        if (completed && r.roomCode === complete.code) return room(r.roomId, "AVAILABLE");
+        return r;
+      });
       return send(
         ok({
           rooms: { content: rooms, number: 0, size: 16, totalElements: rooms.length, totalPages: 1 },
@@ -303,5 +312,27 @@ test.describe("Module 06: Sơ đồ phòng (UI)", () => {
     await page.getByRole("button", { name: "Lập phiếu thuê" }).click();
 
     await expectMapRefreshed(page, "P101");
+  });
+
+  for (const [id, code, button, path] of [
+    ["TC-MAP-009", "P104", "Đã vệ sinh xong", "/rooms/104/cleaning-complete"],
+    ["TC-MAP-010", "P105", "Đã sửa chữa xong", "/rooms/105/maintenance-complete"],
+  ]) {
+    test(`${id}: Bấm "${button}" đưa phòng về trống`, async ({ page }) => {
+      await openDashboard(page, { complete: { path, code } });
+
+      await cardButton(page, code, button).click();
+
+      await expect(page.getByText(`Phòng ${code} đã về trạng thái Trống`)).toBeVisible();
+      await expect(card(page, code)).toContainText("Trống/Sẵn sàng");
+    });
+  }
+
+  test("TC-MAP-011: Lỗi 409 khi báo vệ sinh xong làm mới sơ đồ", async ({ page }) => {
+    await openDashboard(page, { conflict: { path: "/rooms/104/cleaning-complete", code: "P104" } });
+
+    await cardButton(page, "P104", "Đã vệ sinh xong").click();
+
+    await expectMapRefreshed(page, "P104");
   });
 });

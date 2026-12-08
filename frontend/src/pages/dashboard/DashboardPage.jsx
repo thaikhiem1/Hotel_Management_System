@@ -12,7 +12,7 @@ import {
 } from '@/components/dashboard';
 import { CreateBookingDialog } from '@/components/bookings';
 import { Pagination } from '@/components/shared';
-import { employeeAPI, invoiceAPI, roomMapAPI, roomTypeAPI, stayAPI } from '@/services/api';
+import { employeeAPI, invoiceAPI, roomAPI, roomMapAPI, roomTypeAPI, stayAPI } from '@/services/api';
 import { formatDateTime } from '@/utils/format';
 import { handleApiError, showSuccess, showWarning } from '@/utils/notification';
 import { toCheckInStay, toRoomCard, UI_STATUS_TO_DISPLAY } from '@/utils/rentalMappers';
@@ -81,6 +81,7 @@ const DashboardPage = () => {
   const [isOpeningCheckIn, setIsOpeningCheckIn] = useState(false);
   const [checkOutStay, setCheckOutStay] = useState(null); // chi phí tạm tính để trả phòng (UC-REN-007)
   const [isOpeningCheckOut, setIsOpeningCheckOut] = useState(false);
+  const [isCompletingRoom, setIsCompletingRoom] = useState(false); // đang báo dọn/sửa xong
 
   // Tải sơ đồ phòng mỗi khi điều kiện, tab, trang hoặc lệnh làm mới thay đổi
   useEffect(() => {
@@ -258,6 +259,22 @@ const DashboardPage = () => {
     handleRefresh();
   };
 
+  // UC-ROM-005 A1/A2: báo dọn xong / sửa xong, phòng về Trống.
+  // Lỗi cũng làm mới sơ đồ vì trạng thái đang hiển thị có thể đã cũ (409)
+  const completeRoomWork = async (room, request, successTitle) => {
+    if (isCompletingRoom) return;
+    setIsCompletingRoom(true);
+    try {
+      await request(room.id);
+      showSuccess(successTitle, `Phòng ${room.name} đã về trạng thái Trống`);
+    } catch (error) {
+      handleApiError(error);
+    } finally {
+      setIsCompletingRoom(false);
+      handleRefresh();
+    }
+  };
+
   // ---- Thao tác trên thẻ phòng
   const handleRoomAction = (actionId, room) => {
     // Xem chi tiết thì ai cũng được; các thao tác còn lại cần quyền (báo chung nếu không có quyền, không mở form con)
@@ -311,9 +328,11 @@ const DashboardPage = () => {
         break;
 
       case 'ready':
+        completeRoomWork(room, roomAPI.completeCleaning, 'Đã vệ sinh xong');
+        break;
+
       case 'complete':
-        // Các thao tác này cần API phía máy chủ (UC-ROM-005 A1/A2) chưa có
-        showWarning('Chưa hỗ trợ', 'Thao tác này sẽ được nối với máy chủ ở bước tiếp theo.');
+        completeRoomWork(room, roomAPI.completeMaintenance, 'Đã sửa chữa xong');
         break;
 
       default:
