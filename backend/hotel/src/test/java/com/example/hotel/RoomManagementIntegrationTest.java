@@ -37,6 +37,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -188,6 +189,47 @@ class RoomManagementIntegrationTest {
                 .andExpect(jsonPath("$.note").value("Hỏng điều hòa"));
         updateRoom(r, update(r, typeA, "AVAILABLE", null)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.room_status").value("AVAILABLE"));
+    }
+
+    @Test
+    void completeCleaningAndMaintenance_makeRoomAvailable_andKeepNote() throws Exception {
+        rooms cleaning = room("RM110", RoomStatus.CLEANING);
+        cleaning.setNote("Tầng 1");
+        roomRepository.save(cleaning);
+        send(patch("/api/rooms/" + cleaning.getRoomId() + "/cleaning-complete"), adminToken, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.room_status").value("AVAILABLE"))
+                .andExpect(jsonPath("$.note").value("Tầng 1"));
+
+        rooms broken = room("RM111", RoomStatus.UNDER_MAINTENANCE);
+        send(patch("/api/rooms/" + broken.getRoomId() + "/maintenance-complete"), adminToken, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.room_status").value("AVAILABLE"));
+        assertEquals(RoomStatus.AVAILABLE, roomRepository.findById(broken.getRoomId()).orElseThrow().getRoomStatus());
+    }
+
+    @Test
+    void completeAction_onRoomInAnotherStatus_returnsConflict() throws Exception {
+        rooms broken = room("RM112", RoomStatus.UNDER_MAINTENANCE);
+        send(patch("/api/rooms/" + broken.getRoomId() + "/cleaning-complete"), adminToken, null)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message")
+                        .value("Phòng RM112 không còn ở trạng thái Đang dọn dẹp. Vui lòng tải lại sơ đồ phòng."));
+        assertEquals(RoomStatus.UNDER_MAINTENANCE,
+                roomRepository.findById(broken.getRoomId()).orElseThrow().getRoomStatus());
+
+        rooms available = room("RM113", RoomStatus.AVAILABLE);
+        send(patch("/api/rooms/" + available.getRoomId() + "/maintenance-complete"), adminToken, null)
+                .andExpect(status().isConflict());
+        send(patch("/api/rooms/987654/cleaning-complete"), adminToken, null).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void completeAction_byReceptionist_isForbidden() throws Exception {
+        rooms cleaning = room("RM114", RoomStatus.CLEANING);
+        send(patch("/api/rooms/" + cleaning.getRoomId() + "/cleaning-complete"), receptionistToken, null)
+                .andExpect(status().isForbidden());
+        assertEquals(RoomStatus.CLEANING, roomRepository.findById(cleaning.getRoomId()).orElseThrow().getRoomStatus());
     }
 
     @Test

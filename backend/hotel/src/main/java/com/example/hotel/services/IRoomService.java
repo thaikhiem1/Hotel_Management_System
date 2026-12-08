@@ -12,4 +12,10 @@ public interface IRoomService {
     RoomResponse UpdateRoom(Integer id, RoomRequest request);
 
     void DeletedRoom(Integer id);
+
+    /** Dọn phòng xong: Đang dọn dẹp -> Trống */
+    RoomResponse CompleteCleaning(Integer id);
+
+    /** Sửa chữa xong: Đang sửa chữa -> Trống */
+    RoomResponse CompleteMaintenance(Integer id);
 }

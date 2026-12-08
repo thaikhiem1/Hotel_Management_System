@@ -5,6 +5,7 @@ import com.example.hotel.Enums.PricingMethod;
 import com.example.hotel.Enums.RoomDisplayStatus;
 import com.example.hotel.Enums.RoomStatus;
 import com.example.hotel.exception.BusinessValidationException;
+import com.example.hotel.exception.ConcurrentUpdateException;
 import com.example.hotel.exception.DuplicateResourceException;
 import com.example.hotel.exception.ResourceInUseException;
 import com.example.hotel.exception.ResourceNotFoundException;
@@ -590,6 +591,57 @@ class RoomUnitTest {
             assertNotNull(item.getMatchedBooking());
             assertEquals("Trần Thị Yến", item.getMatchedBooking().getCustomerName());
             assertEquals("PT-02", item.getMatchedBooking().getReceiptCode());
+        }
+    }
+
+    @Nested
+    @DisplayName("Báo dọn phòng xong / sửa chữa xong")
+    class CompleteRoomWorkTests {
+
+        @Test
+        @DisplayName("Dọn xong: Đang dọn dẹp -> Trống")
+        void completeCleaning_makesRoomAvailable() {
+            rooms r = sampleRoom(1, "P101", RoomStatus.CLEANING, roomType(1, "Standard"));
+            when(roomRepository.findAllByIdForUpdate(List.of(1))).thenReturn(List.of(r));
+            when(roomRepository.saveAndFlush(r)).thenReturn(r);
+
+            roomService.CompleteCleaning(1);
+
+            assertEquals(RoomStatus.AVAILABLE, r.getRoomStatus());
+            verify(roomRepository).saveAndFlush(r);
+        }
+
+        @Test
+        @DisplayName("Sửa xong: Đang sửa chữa -> Trống")
+        void completeMaintenance_makesRoomAvailable() {
+            rooms r = sampleRoom(1, "P101", RoomStatus.UNDER_MAINTENANCE, roomType(1, "Standard"));
+            when(roomRepository.findAllByIdForUpdate(List.of(1))).thenReturn(List.of(r));
+            when(roomRepository.saveAndFlush(r)).thenReturn(r);
+
+            roomService.CompleteMaintenance(1);
+
+            assertEquals(RoomStatus.AVAILABLE, r.getRoomStatus());
+            verify(roomRepository).saveAndFlush(r);
+        }
+
+        @Test
+        @DisplayName("Phòng đã đổi sang trạng thái khác -> 409 và giữ nguyên")
+        void completeCleaning_wrongStatus_throwsConflict() {
+            rooms r = sampleRoom(1, "P101", RoomStatus.UNDER_MAINTENANCE, roomType(1, "Standard"));
+            when(roomRepository.findAllByIdForUpdate(List.of(1))).thenReturn(List.of(r));
+
+            assertThrows(ConcurrentUpdateException.class, () -> roomService.CompleteCleaning(1));
+
+            assertEquals(RoomStatus.UNDER_MAINTENANCE, r.getRoomStatus());
+            verify(roomRepository, never()).saveAndFlush(any());
+        }
+
+        @Test
+        @DisplayName("Không tìm thấy phòng -> 404")
+        void completeMaintenance_unknownRoom_throwsNotFound() {
+            when(roomRepository.findAllByIdForUpdate(List.of(99))).thenReturn(List.of());
+
+            assertThrows(ResourceNotFoundException.class, () -> roomService.CompleteMaintenance(99));
         }
     }
 }

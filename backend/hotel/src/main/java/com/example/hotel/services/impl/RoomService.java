@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.hotel.Enums.BookingStatus;
 import com.example.hotel.Enums.RoomStatus;
 import com.example.hotel.exception.BusinessValidationException;
+import com.example.hotel.exception.ConcurrentUpdateException;
 import com.example.hotel.exception.DuplicateResourceException;
 import com.example.hotel.exception.ResourceInUseException;
 import com.example.hotel.exception.ResourceNotFoundException;
@@ -131,6 +132,34 @@ public class RoomService implements IRoomService {
                     + " đã có lịch sử đặt phòng nên không thể xóa. Hãy chuyển phòng sang đang sửa chữa nếu không còn sử dụng.");
         }
         _RoomRepository.delete(room);
+    }
+
+    @Override
+    @Transactional
+    public RoomResponse CompleteCleaning(Integer roomId) {
+        return makeAvailable(roomId, RoomStatus.CLEANING);
+    }
+
+    @Override
+    @Transactional
+    public RoomResponse CompleteMaintenance(Integer roomId) {
+        return makeAvailable(roomId, RoomStatus.UNDER_MAINTENANCE);
+    }
+
+    /**
+     * Đưa phòng về Trống từ đúng trạng thái mong đợi, chỉ đổi trạng thái. Phòng không còn ở trạng thái đó nghĩa là
+     * sơ đồ người dùng đang xem đã cũ nên trả 409 để giao diện tải lại.
+     */
+    private RoomResponse makeAvailable(Integer roomId, RoomStatus expected) {
+        rooms room = lockRoom(roomId);
+        if (room.getRoomStatus() != expected) {
+            throw new ConcurrentUpdateException("Phòng " + room.getRoomCode() + " không còn ở trạng thái "
+                    + label(expected) + ". Vui lòng tải lại sơ đồ phòng.");
+        }
+        room.setRoomStatus(RoomStatus.AVAILABLE);
+        boolean reserved = _BookingDetailRepository.existsByRoomRoomIdAndBookingStatus(roomId,
+                BookingStatus.RESERVED);
+        return _RoomMapper.toRoomResponse(_RoomRepository.saveAndFlush(room), false, reserved);
     }
 
     /** Khóa dòng phòng trước khi đọc lại trạng thái và các lượt đặt của phòng */

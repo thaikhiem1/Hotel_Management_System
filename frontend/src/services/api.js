@@ -99,7 +99,13 @@ export const roomTypeAPI = {
 };
 
 // PHÒNG (Room)
-export const roomAPI = createCrudApi("/rooms");
+export const roomAPI = {
+  ...createCrudApi("/rooms"),
+  /** PATCH /api/rooms/{id}/cleaning-complete - dọn phòng xong, phòng về Trống */
+  completeCleaning: (id) => unwrap(apiClient.patch(`/rooms/${id}/cleaning-complete`)),
+  /** PATCH /api/rooms/{id}/maintenance-complete - sửa chữa xong, phòng về Trống */
+  completeMaintenance: (id) => unwrap(apiClient.patch(`/rooms/${id}/maintenance-complete`)),
+};
 
 // KHÁCH HÀNG (Customer)
 const customerCrud = createCrudApi("/customers");
