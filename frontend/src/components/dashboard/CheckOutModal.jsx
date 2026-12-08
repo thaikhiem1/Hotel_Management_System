@@ -82,6 +82,8 @@ const CheckOutForm = ({ stay, onClose, onCompleted, onRefresh }) => {
           stale: [400, 404, 409].includes(error.response?.status),
           message: getErrorMessage(error, "Trả phòng thất bại. Vui lòng thử lại sau."),
         });
+        // Xung đột đồng thời: làm mới sơ đồ phòng phía sau biểu mẫu
+        if (error.response?.status === 409) onRefresh?.();
       }
     } finally {
       setIsProcessing(false);

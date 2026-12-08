@@ -9,7 +9,7 @@ const MAX_REASON_LENGTH = 255;
 /**
  * Nội dung form hủy chi tiết đặt phòng (UC-REN-002). Tách riêng để mỗi lần mở có trạng thái riêng (key theo chi tiết).
  */
-const CancelForm = ({ target, onClose, onCancelled, onRefresh }) => {
+const CancelForm = ({ target, onClose, onCancelled, onRefresh, onConflict }) => {
   const [reason, setReason] = useState('');
   const [touched, setTouched] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -39,6 +39,7 @@ const CancelForm = ({ target, onClose, onCancelled, onRefresh }) => {
         // Phòng đã được xử lý ở nơi khác (nhận phòng, hủy phiếu...): cần tải lại dữ liệu
         stale: status === 400 || status === 404 || status === 409,
       });
+      if (status === 409) onConflict?.();
     } finally {
       setIsProcessing(false);
     }
@@ -152,8 +153,9 @@ const CancelForm = ({ target, onClose, onCancelled, onRefresh }) => {
  * - onClose
  * - onCancelled(response): gọi sau khi hủy thành công, response là phiếu thuê sau khi cập nhật (ApiResponse)
  * - onRefresh: tải lại dữ liệu khi phòng đã được xử lý ở nơi khác
+ * - onConflict: gọi ngay khi máy chủ báo xung đột (409), form vẫn mở để người dùng đọc thông báo
  */
-const CancelBookingDetailDialog = ({ target, onClose, onCancelled, onRefresh }) => {
+const CancelBookingDetailDialog = ({ target, onClose, onCancelled, onRefresh, onConflict }) => {
   if (!target) return null;
   return (
     <CancelForm
@@ -162,6 +164,7 @@ const CancelBookingDetailDialog = ({ target, onClose, onCancelled, onRefresh }) 
       onClose={onClose}
       onCancelled={onCancelled}
       onRefresh={onRefresh}
+      onConflict={onConflict}
     />
   );
 };

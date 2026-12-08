@@ -22,6 +22,7 @@ import { toPhong } from '@/utils/rentalMappers';
  * Props:
  *   isOpen, onClose
  *   onCreated(receipt): gọi sau khi tạo phiếu thành công (receipt là RentalReceiptResponse)
+ *   onConflict(): gọi khi máy chủ báo xung đột trạng thái phòng (409) để nơi gọi làm mới dữ liệu
  *   initial: { checkInDate, checkInTime, checkOutDate, checkOutTime, roomCode } - giá trị ban đầu,
  *            dùng khi mở từ nút "Đặt phòng" trên sơ đồ phòng
  */
@@ -38,7 +39,7 @@ const defaultTimes = (type) => {
     : { checkInDate: localDateStr(today), checkInTime: '14:00', checkOutDate: localDateStr(tomorrow), checkOutTime: '12:00' };
 };
 
-const CreateBookingForm = ({ onClose, onCreated, initial }) => {
+const CreateBookingForm = ({ onClose, onCreated, onConflict, initial }) => {
   const { user } = useAuth();
   const startDefaults = { ...defaultTimes('NGAY'), ...initial };
 
@@ -206,9 +207,11 @@ const CreateBookingForm = ({ onClose, onCreated, initial }) => {
         // UC-REN-001 A9 / UC-REN-009 E5: phòng vừa bị đặt -> tra cứu lại
         setSubmitError(body.message);
         setRefreshToken((token) => token + 1);
+        onConflict?.();
       } else if (error.response?.status === 409) {
         setSubmitError(getErrorMessage(error));
         setRefreshToken((token) => token + 1);
+        onConflict?.();
       } else {
         setSubmitError(getErrorMessage(error, 'Không thể tạo phiếu thuê. Vui lòng thử lại.'));
       }
@@ -490,10 +493,10 @@ const CreateBookingForm = ({ onClose, onCreated, initial }) => {
   );
 };
 
-const CreateBookingDialog = ({ isOpen, onClose, onCreated, initial }) => {
+const CreateBookingDialog = ({ isOpen, onClose, onCreated, onConflict, initial }) => {
   if (!isOpen) return null;
   // Mount khi mở: mỗi lần mở là một form mới, không cần reset thủ công
-  return <CreateBookingForm onClose={onClose} onCreated={onCreated} initial={initial} />;
+  return <CreateBookingForm onClose={onClose} onCreated={onCreated} onConflict={onConflict} initial={initial} />;
 };
 
 export default CreateBookingDialog;
