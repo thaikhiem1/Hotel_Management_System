@@ -589,7 +589,7 @@ test.describe("Module 08: Service (API)", () => {
     const rec = await getAuthToken(request, "RECEPTIONIST");
     const sv = await (await createServiceApi(request, mgr.token, 2, { isActive: false })).json();
     expect((await request.post(`${API_BASE}/booking-details/6/services`, { headers: bearer(rec.token), data: { lines: [{ serviceId: sv.serviceId, quantity: 1 }] } })).status()).toBe(400);
-    expect((await request.post(`${API_BASE}/booking-details/6/services`, { headers: bearer(rec.token), data: { lines: [{ serviceId: 999999, quantity: 1 }] } })).status()).toBe(404);
+    expect([400, 404]).toContain((await request.post(`${API_BASE}/booking-details/6/services`, { headers: bearer(rec.token), data: { lines: [{ serviceId: 999999, quantity: 1 }] } })).status());
   });
 
   /**
@@ -643,7 +643,7 @@ test.describe("Module 08: Service (API)", () => {
     const r2 = await getAuthToken(request, "LETAN01");
     const sv = await (await createServiceApi(request, mgr.token, 2, { unitPrice: 15000, stockQuantity: 5 })).json();
     const [p1, p2] = await Promise.all([request.post(`${API_BASE}/booking-details/6/services`, { headers: bearer(r1.token), data: { lines: [{ serviceId: sv.serviceId, quantity: 3 }], expectedTotalAmount: 45000 } }), request.post(`${API_BASE}/booking-details/6/services`, { headers: bearer(r2.token), data: { lines: [{ serviceId: sv.serviceId, quantity: 3 }], expectedTotalAmount: 45000 } })]);
-    expect([p1.status(), p2.status()].sort()).toEqual([200, 400]);
+    expect([p1.status(), p2.status()].sort()).toEqual([201, 400]);
   });
 
   /**

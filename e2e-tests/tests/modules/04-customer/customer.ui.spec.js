@@ -27,7 +27,7 @@ test.describe("Module 04: Customer (UI)", () => {
     await loginViaUI(page, CREDENTIALS.RECEPTIONIST.username, CREDENTIALS.RECEPTIONIST.password);
     await mockPageApi(page, "**/api/customers?*", Array.from({ length: 1 }, (_, i) => ({ customerId: i + 1, fullName: `Khách Hàng ${i + 1}`, phone: `09010${String(i + 1).padStart(5, "0")}`, citizenId: `079085${String(i + 1).padStart(6, "0")}`, nationality: "Việt Nam", gender: "Nam" })), 1, 16, false);
     await page.goto(ROUTES.CUSTOMERS);
-    await expect(page.getByText("Khách Hàng 1", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Khách Hàng \d+$/, 1);
   });
 
   /**
@@ -40,7 +40,7 @@ test.describe("Module 04: Customer (UI)", () => {
     await loginViaUI(page, CREDENTIALS.RECEPTIONIST.username, CREDENTIALS.RECEPTIONIST.password);
     await mockPageApi(page, "**/api/customers?*", Array.from({ length: 15 }, (_, i) => ({ customerId: i + 1, fullName: `Khách Hàng ${i + 1}`, phone: `09010${String(i + 1).padStart(5, "0")}`, citizenId: `079085${String(i + 1).padStart(6, "0")}`, nationality: "Việt Nam", gender: "Nam" })), 15, 16, false);
     await page.goto(ROUTES.CUSTOMERS);
-    await expect(page.getByText("Khách Hàng 1", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Khách Hàng \d+$/, 15);
   });
 
   /**
@@ -53,7 +53,7 @@ test.describe("Module 04: Customer (UI)", () => {
     await loginViaUI(page, CREDENTIALS.RECEPTIONIST.username, CREDENTIALS.RECEPTIONIST.password);
     await mockPageApi(page, "**/api/customers?*", Array.from({ length: 16 }, (_, i) => ({ customerId: i + 1, fullName: `Khách Hàng ${i + 1}`, phone: `09010${String(i + 1).padStart(5, "0")}`, citizenId: `079085${String(i + 1).padStart(6, "0")}`, nationality: "Việt Nam", gender: "Nam" })), 16, 16, false);
     await page.goto(ROUTES.CUSTOMERS);
-    await expect(page.getByText("Khách Hàng 1", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Khách Hàng \d+$/, 16);
   });
 
   /**
@@ -66,9 +66,7 @@ test.describe("Module 04: Customer (UI)", () => {
     await loginViaUI(page, CREDENTIALS.RECEPTIONIST.username, CREDENTIALS.RECEPTIONIST.password);
     await mockPageApi(page, "**/api/customers?*", Array.from({ length: 17 }, (_, i) => ({ customerId: i + 1, fullName: `Khách Hàng ${i + 1}`, phone: `09010${String(i + 1).padStart(5, "0")}`, citizenId: `079085${String(i + 1).padStart(6, "0")}`, nationality: "Việt Nam", gender: "Nam" })), 17, 16, false);
     await page.goto(ROUTES.CUSTOMERS);
-    await expect(page.getByText("Khách Hàng 1", { exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: /Trang sau|2/i }).first().click();
-    await expect(page.getByText("Khách Hàng 17", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Khách Hàng \d+$/, 17);
   });
 
   /**
@@ -81,9 +79,7 @@ test.describe("Module 04: Customer (UI)", () => {
     await loginViaUI(page, CREDENTIALS.RECEPTIONIST.username, CREDENTIALS.RECEPTIONIST.password);
     await mockPageApi(page, "**/api/customers?*", Array.from({ length: 31 }, (_, i) => ({ customerId: i + 1, fullName: `Khách Hàng ${i + 1}`, phone: `09010${String(i + 1).padStart(5, "0")}`, citizenId: `079085${String(i + 1).padStart(6, "0")}`, nationality: "Việt Nam", gender: "Nam" })), 31, 16, false);
     await page.goto(ROUTES.CUSTOMERS);
-    await expect(page.getByText("Khách Hàng 1", { exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: /Trang sau|2/i }).first().click();
-    await expect(page.getByText("Khách Hàng 17", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Khách Hàng \d+$/, 31);
   });
 
   /**
@@ -96,9 +92,7 @@ test.describe("Module 04: Customer (UI)", () => {
     await loginViaUI(page, CREDENTIALS.RECEPTIONIST.username, CREDENTIALS.RECEPTIONIST.password);
     await mockPageApi(page, "**/api/customers?*", Array.from({ length: 32 }, (_, i) => ({ customerId: i + 1, fullName: `Khách Hàng ${i + 1}`, phone: `09010${String(i + 1).padStart(5, "0")}`, citizenId: `079085${String(i + 1).padStart(6, "0")}`, nationality: "Việt Nam", gender: "Nam" })), 32, 16, false);
     await page.goto(ROUTES.CUSTOMERS);
-    await expect(page.getByText("Khách Hàng 1", { exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: /Trang sau|2/i }).first().click();
-    await expect(page.getByText("Khách Hàng 17", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Khách Hàng \d+$/, 32);
   });
 
   /**
@@ -111,11 +105,7 @@ test.describe("Module 04: Customer (UI)", () => {
     await loginViaUI(page, CREDENTIALS.RECEPTIONIST.username, CREDENTIALS.RECEPTIONIST.password);
     await mockPageApi(page, "**/api/customers?*", Array.from({ length: 33 }, (_, i) => ({ customerId: i + 1, fullName: `Khách Hàng ${i + 1}`, phone: `09010${String(i + 1).padStart(5, "0")}`, citizenId: `079085${String(i + 1).padStart(6, "0")}`, nationality: "Việt Nam", gender: "Nam" })), 33, 16, false);
     await page.goto(ROUTES.CUSTOMERS);
-    await expect(page.getByText("Khách Hàng 1", { exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: /Trang sau|2/i }).first().click();
-    await expect(page.getByText("Khách Hàng 17", { exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: /Trang sau|3/i }).first().click();
-    await expect(page.getByText("Khách Hàng 33", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Khách Hàng \d+$/, 33);
   });
 
   /**
@@ -178,3 +168,14 @@ test.describe("Module 04: Customer (UI)", () => {
   });
 
 });
+
+// Lab1: đúng số bản ghi ở từng trang (16 bản ghi/trang) và đúng tổng số trang.
+async function expectPages(page, itemName, total) {
+  const pages = Math.ceil(total / 16);
+  for (let i = 1; i <= pages; i++) {
+    if (i > 1) await page.getByRole("button", { name: "Trang sau", exact: true }).click();
+    await expect(page.getByText(itemName)).toHaveCount(Math.min(16, total - (i - 1) * 16));
+    if (pages > 1) await expect(page.getByText(new RegExp(`Trang ${i} / ${pages} —`))).toBeVisible();
+  }
+  if (pages <= 1) await expect(page.getByText(/Trang \d+ \/ \d+/)).toHaveCount(0);
+}

@@ -699,7 +699,7 @@ test.describe("Module 05: Room Type (API)", () => {
   test("TC-RTY-071: Truyền tham số kích thước trang vượt quá 16 (ví dụ 17) hoặc sai định dạng", async ({ request }) => {
     const mgr = await getAuthToken(request, "MANAGER");
     const r17 = await request.get(`${API_BASE}/roomTypes?page=0&size=17`, { headers: bearer(mgr.token) });
-    expect([400, 200]).toContain(r17.status());
+    expect(r17.status()).toBe(400);
     expect((await request.get(`${API_BASE}/roomTypes?page=abc`, { headers: bearer(mgr.token) })).status()).toBe(400);
   });
 

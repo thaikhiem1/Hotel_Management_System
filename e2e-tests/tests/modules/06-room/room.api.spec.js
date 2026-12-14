@@ -91,7 +91,7 @@ test.describe("Module 06: Room & Room Map (API)", () => {
    */
   test("TC-ROM-004: Nhập Mã phòng có độ dài 4 ký tự (ví dụ \"P102\")", async ({ request }) => {
     const mgr = await getAuthToken(request, "MANAGER");
-    expect((await createRoomApi(request, mgr.token, 1, { room_code: uniqueRoomCode(4, true), note: "" })).status()).toBe(201);
+    expect((await withUnusedRoomCode("P", 4, (code) => createRoomApi(request, mgr.token, 1, { room_code: code, note: "" }))).status()).toBe(201);
   });
 
   /**
@@ -303,7 +303,7 @@ test.describe("Module 06: Room & Room Map (API)", () => {
     const mgr = await getAuthToken(request, "MANAGER");
     const rm = await (await createRoomApi(request, mgr.token, 1)).json();
     expect((await request.put(`${API_BASE}/rooms/${rm.room_id}`, { headers: bearer(mgr.token), data: { room_code: "P" + "1".repeat(20), room_type_id: 1 } })).status()).toBe(400);
-    expect((await request.put(`${API_BASE}/rooms/${rm.room_id}`, { headers: bearer(mgr.token), data: { room_code: "R101", room_type_id: 1 } })).status()).toBe(400);
+    expect((await withUnusedRoomCode("R", 6, (code) => request.put(`${API_BASE}/rooms/${rm.room_id}`, { headers: bearer(mgr.token), data: { room_code: code, room_type_id: 1 } }))).status()).toBe(400);
   });
 
   /**
@@ -522,9 +522,9 @@ test.describe("Module 06: Room & Room Map (API)", () => {
   test("TC-ROM-052: [UC-ROM-002] Cập nhật Mã phòng theo các biên độ dài: 3 ký tự (\"P10\"), 4 ký tự (\"P102\"), 20 ký tự và có khoảng trắng giữa (\"P 102\")", async ({ request }) => {
     const mgr = await getAuthToken(request, "MANAGER");
     const rm = await (await createRoomApi(request, mgr.token, 1)).json();
-    expect((await request.put(`${API_BASE}/rooms/${rm.room_id}`, { headers: bearer(mgr.token), data: { room_code: "P10", room_type_id: 1 } })).status()).toBe(400);
+    expect((await withUnusedRoomCode("P", 3, (code) => request.put(`${API_BASE}/rooms/${rm.room_id}`, { headers: bearer(mgr.token), data: { room_code: code, room_type_id: 1 } }))).status()).toBe(400);
     expect((await request.put(`${API_BASE}/rooms/${rm.room_id}`, { headers: bearer(mgr.token), data: { room_code: "P 102", room_type_id: 1 } })).status()).toBe(400);
-    expect((await request.put(`${API_BASE}/rooms/${rm.room_id}`, { headers: bearer(mgr.token), data: { room_code: uniqueRoomCode(4, true), room_type_id: 1 } })).status()).toBe(200);
+    expect((await withUnusedRoomCode("P", 4, (code) => request.put(`${API_BASE}/rooms/${rm.room_id}`, { headers: bearer(mgr.token), data: { room_code: code, room_type_id: 1 } }))).status()).toBe(200);
     expect((await request.put(`${API_BASE}/rooms/${rm.room_id}`, { headers: bearer(mgr.token), data: { room_code: uniqueRoomCode(20, true), room_type_id: 1 } })).status()).toBe(200);
   });
 
@@ -560,10 +560,23 @@ test.describe("Module 06: Room & Room Map (API)", () => {
    * Kết quả mong đợi: Lọc một mốc thời gian hoạt động theo giá trị mặc định đầu còn lại; displayStatus không hợp lệ bị từ chối với mã 400.
    */
   test("TC-ROM-056: [UC-ROM-006] Lọc sơ đồ phòng khi chỉ nhập một mốc (chỉ nhập from hoặc chỉ nhập to) và khi truyền displayStatus không hợp lệ", async ({ request }) => {
+    // Lab1: chỉ nhập một mốc thì mốc còn lại lấy mặc định, nên mốc nhập phải tính theo ngày chạy test.
+    const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
     const rec = await getAuthToken(request, "RECEPTIONIST");
-    expect((await request.get(`${API_BASE}/room-map?from=2026-12-02T10:00:00`, { headers: bearer(rec.token) })).status()).toBe(200);
-    expect((await request.get(`${API_BASE}/room-map?to=2026-12-02T23:59:00`, { headers: bearer(rec.token) })).status()).toBe(200);
+    expect((await request.get(`${API_BASE}/room-map?from=${day(-7)}T10:00:00`, { headers: bearer(rec.token) })).status()).toBe(200);
+    expect((await request.get(`${API_BASE}/room-map?to=${day(7)}T23:59:00`, { headers: bearer(rec.token) })).status()).toBe(200);
     expect((await request.get(`${API_BASE}/room-map?displayStatus=INVALID_STATUS`, { headers: bearer(rec.token) })).status()).toBe(400);
   });
 
 });
+
+// Sinh mã phòng đúng độ dài/tiền tố của ca kiểm thử và chưa tồn tại: gặp 409 (trùng mã) thì thử mã khác.
+async function withUnusedRoomCode(prefix, len, send) {
+  let res;
+  for (let i = 0; i < 30; i++) {
+    const digits = Array.from({ length: len - 1 }, () => Math.floor(Math.random() * 10)).join("");
+    res = await send(prefix + digits);
+    if (res.status() !== 409) break;
+  }
+  return res;
+}

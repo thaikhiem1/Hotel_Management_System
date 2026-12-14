@@ -439,7 +439,10 @@ test.describe("Module 07: Service Category (API)", () => {
     const c2 = await (await createCategoryApi(request, m2.token)).json();
     const target = uniqueLetters(16, "Chung");
     const [r1, r2] = await Promise.all([request.patch(`${API_BASE}/service-categories/${c1.serviceCategoryId}`, { headers: bearer(m1.token), data: { serviceCategoryName: target } }), request.patch(`${API_BASE}/service-categories/${c2.serviceCategoryId}`, { headers: bearer(m2.token), data: { serviceCategoryName: target } })]);
-    expect([r1.status(), r2.status()].sort()).toEqual([200, 409]);
+    // Lab1 chỉ yêu cầu yêu cầu còn lại bị từ chối, không quy định mã lỗi.
+    const [ok, rejected] = [r1.status(), r2.status()].sort();
+    expect(ok).toBe(200);
+    expect([400, 409]).toContain(rejected);
   });
 
 });

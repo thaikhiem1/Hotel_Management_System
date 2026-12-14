@@ -74,7 +74,7 @@ test.describe("Module 05: Room Type (UI)", () => {
     await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await mockPageApi(page, "**/api/roomTypes?*", Array.from({ length: 1 }, (_, i) => ({ roomTypeId: i + 1, roomTypeName: `Loại ${i + 1}`, numberOfBeds: 2, maximumOccupancy: 4, dailyRate: 500000, hourlyRate: 120000 })), 1, 16, true);
     await page.goto(ROUTES.ROOM_TYPES);
-    await expect(page.getByText("Loại 1", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Loại \d+$/, 1);
   });
 
   /**
@@ -87,7 +87,7 @@ test.describe("Module 05: Room Type (UI)", () => {
     await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await mockPageApi(page, "**/api/roomTypes?*", Array.from({ length: 15 }, (_, i) => ({ roomTypeId: i + 1, roomTypeName: `Loại ${i + 1}`, numberOfBeds: 2, maximumOccupancy: 4, dailyRate: 500000, hourlyRate: 120000 })), 15, 16, true);
     await page.goto(ROUTES.ROOM_TYPES);
-    await expect(page.getByText("Loại 1", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Loại \d+$/, 15);
   });
 
   /**
@@ -100,7 +100,7 @@ test.describe("Module 05: Room Type (UI)", () => {
     await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await mockPageApi(page, "**/api/roomTypes?*", Array.from({ length: 16 }, (_, i) => ({ roomTypeId: i + 1, roomTypeName: `Loại ${i + 1}`, numberOfBeds: 2, maximumOccupancy: 4, dailyRate: 500000, hourlyRate: 120000 })), 16, 16, true);
     await page.goto(ROUTES.ROOM_TYPES);
-    await expect(page.getByText("Loại 1", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Loại \d+$/, 16);
   });
 
   /**
@@ -113,9 +113,7 @@ test.describe("Module 05: Room Type (UI)", () => {
     await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await mockPageApi(page, "**/api/roomTypes?*", Array.from({ length: 17 }, (_, i) => ({ roomTypeId: i + 1, roomTypeName: `Loại ${i + 1}`, numberOfBeds: 2, maximumOccupancy: 4, dailyRate: 500000, hourlyRate: 120000 })), 17, 16, true);
     await page.goto(ROUTES.ROOM_TYPES);
-    await expect(page.getByText("Loại 1", { exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: /Trang sau|2/i }).first().click();
-    await expect(page.getByText("Loại 17", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Loại \d+$/, 17);
   });
 
   /**
@@ -128,9 +126,7 @@ test.describe("Module 05: Room Type (UI)", () => {
     await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await mockPageApi(page, "**/api/roomTypes?*", Array.from({ length: 31 }, (_, i) => ({ roomTypeId: i + 1, roomTypeName: `Loại ${i + 1}`, numberOfBeds: 2, maximumOccupancy: 4, dailyRate: 500000, hourlyRate: 120000 })), 31, 16, true);
     await page.goto(ROUTES.ROOM_TYPES);
-    await expect(page.getByText("Loại 1", { exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: /Trang sau|2/i }).first().click();
-    await expect(page.getByText("Loại 17", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Loại \d+$/, 31);
   });
 
   /**
@@ -143,9 +139,7 @@ test.describe("Module 05: Room Type (UI)", () => {
     await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await mockPageApi(page, "**/api/roomTypes?*", Array.from({ length: 32 }, (_, i) => ({ roomTypeId: i + 1, roomTypeName: `Loại ${i + 1}`, numberOfBeds: 2, maximumOccupancy: 4, dailyRate: 500000, hourlyRate: 120000 })), 32, 16, true);
     await page.goto(ROUTES.ROOM_TYPES);
-    await expect(page.getByText("Loại 1", { exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: /Trang sau|2/i }).first().click();
-    await expect(page.getByText("Loại 17", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Loại \d+$/, 32);
   });
 
   /**
@@ -158,11 +152,7 @@ test.describe("Module 05: Room Type (UI)", () => {
     await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await mockPageApi(page, "**/api/roomTypes?*", Array.from({ length: 33 }, (_, i) => ({ roomTypeId: i + 1, roomTypeName: `Loại ${i + 1}`, numberOfBeds: 2, maximumOccupancy: 4, dailyRate: 500000, hourlyRate: 120000 })), 33, 16, true);
     await page.goto(ROUTES.ROOM_TYPES);
-    await expect(page.getByText("Loại 1", { exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: /Trang sau|2/i }).first().click();
-    await expect(page.getByText("Loại 17", { exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: /Trang sau|3/i }).first().click();
-    await expect(page.getByText("Loại 33", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Loại \d+$/, 33);
   });
 
   /**
@@ -180,3 +170,14 @@ test.describe("Module 05: Room Type (UI)", () => {
   });
 
 });
+
+// Lab1: đúng số bản ghi ở từng trang (16 bản ghi/trang) và đúng tổng số trang.
+async function expectPages(page, itemName, total) {
+  const pages = Math.ceil(total / 16);
+  for (let i = 1; i <= pages; i++) {
+    if (i > 1) await page.getByRole("button", { name: "Trang sau", exact: true }).click();
+    await expect(page.getByText(itemName)).toHaveCount(Math.min(16, total - (i - 1) * 16));
+    if (pages > 1) await expect(page.getByText(new RegExp(`Trang ${i} / ${pages} —`))).toBeVisible();
+  }
+  if (pages <= 1) await expect(page.getByText(/Trang \d+ \/ \d+/)).toHaveCount(0);
+}
