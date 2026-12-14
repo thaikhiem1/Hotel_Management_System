@@ -56,7 +56,7 @@ hotel,com.example.hotel.services.impl,ServiceCategoriesService,22,109,3,11,5,22,
 hotel,com.example.hotel.services.impl,RentalReceiptService.PricedDetail,18,0,0,0,1,0,1,0,1,0
 hotel,com.example.hotel.services.impl,ReportService,0,336,0,46,0,56,0,28,0,5
 hotel,com.example.hotel.services.impl,ServiceUsageService,91,496,12,34,13,112,14,28,5,14
-hotel,com.example.hotel.services.impl,CustomerService,97,264,24,22,24,55,13,17,1,6
+hotel,com.example.hotel.services.impl,CustomerService,0,361,3,43,0,79,3,27,0,7
 hotel,com.example.hotel.services.impl,RentalPricing,53,0,4,0,9,0,5,0,3,0
 hotel,com.example.hotel.services.impl,ServiceUsageService.PricedLine,0,15,0,0,0,1,0,1,0,1
 hotel,com.example.hotel.services.impl,RoomTypesService,45,199,4,18,7,43,5,15,3,6
