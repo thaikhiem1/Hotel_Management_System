@@ -1,4 +1,4 @@
-package com.example.hotel.unittest;
+package com.example.hotel.UnitTest;
 
 import com.example.hotel.Enums.BookingStatus;
 import com.example.hotel.Enums.PricingMethod;
@@ -110,10 +110,13 @@ class RoomUnitTest {
     @DisplayName("FN-ROM-001: Cập nhật thông tin & chuyển trạng thái phòng (UC-ROM-002, V(G)=10)")
     class UpdateRoomTests {
 
+
         /**
-         * UT-ROM-001 | Đường đi P1 (D1 = Đúng) | Loại: Abnormal (A)
-         * Đầu vào: Mã phòng truyền vào bị thiếu (null).
-         * Kết quả mong đợi: Ném IllegalArgumentException; không khóa và không lưu.
+         * Test Case: UT-ROM-001 - Mã phòng truyền vào bị rỗng (null) | Loại: Abnormal (A) | Hàm: FN-ROM-001
+         * Tiền điều kiện: Hệ thống sẵn sàng (kiểm tra roomId != null trước khi khóa bản ghi)
+         * Dữ liệu đầu vào: Mã ID phòng truyền vào: roomId = null; Mã phòng & Ghi chú mới: roomCode = "P101", note = "Tầng 1"; Trạng thái phòng đích: null (không gửi / giữ nguyên trạng thái hiện tại); Loại phòng mới: roomTypeId = 1 ("Standard")
+         * Đường đi Basis Path: P1 (D1 = Đúng)
+         * Kết quả mong đợi: Không khóa phòng và không lưu dữ liệu (Lỗi thiếu mã phòng)
          */
         @Test
         @DisplayName("UT-ROM-001: Mã phòng truyền vào bị rỗng (null)")
@@ -123,10 +126,13 @@ class RoomUnitTest {
             verifyNoInteractions(roomRepository, roomTypeRepository, bookingDetailRepository);
         }
 
+
         /**
-         * UT-ROM-002 | Đường đi P2 (D1 = Sai, D2 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Không tìm thấy phòng sau khi thực hiện khóa dòng phòng.
-         * Kết quả mong đợi: Ném ResourceNotFoundException; không lưu.
+         * Test Case: UT-ROM-002 - Không tìm thấy phòng sau khi khóa bản ghi | Loại: Abnormal (A) | Hàm: FN-ROM-001
+         * Tiền điều kiện: Không tìm thấy phòng sau khi khóa bản ghi roomId = 99
+         * Dữ liệu đầu vào: Mã ID phòng truyền vào: roomId = 99; Mã phòng & Ghi chú mới: roomCode = "P101", note = "Tầng 1"; Trạng thái phòng đích: null (không gửi / giữ nguyên trạng thái hiện tại); Loại phòng mới: roomTypeId = 1 ("Standard")
+         * Đường đi Basis Path: P2 (D1 = Sai, D2 = Sai)
+         * Kết quả mong đợi: Không khóa phòng và không lưu dữ liệu (Lỗi không tìm thấy phòng)
          */
         @Test
         @DisplayName("UT-ROM-002: Không tìm thấy phòng sau khi khóa bản ghi")
@@ -141,10 +147,13 @@ class RoomUnitTest {
             verify(roomRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-ROM-003 | Đường đi P3 (D2 = Đúng, D3 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Phòng đang có chi tiết lưu trú ở trạng thái CHECKED_IN.
-         * Kết quả mong đợi: Ném BusinessValidationException; dừng trước bước kiểm tra trùng mã phòng.
+         * Test Case: UT-ROM-003 - Phòng đang có khách lưu trú (CHECKED_IN) -> từ chối cập nhật | Loại: Abnormal (A) | Hàm: FN-ROM-001
+         * Tiền điều kiện: Phòng id = 1 ("P101") đang có lượt lưu trú CHECKED_IN
+         * Dữ liệu đầu vào: Mã ID phòng truyền vào: roomId = 1; Mã phòng & Ghi chú mới: roomCode = "P101", note = "Tầng 1"; Trạng thái phòng đích: null (không gửi / giữ nguyên trạng thái hiện tại); Loại phòng mới: roomTypeId = 1 ("Standard")
+         * Đường đi Basis Path: P3 (D2 = Đúng, D3 = Đúng)
+         * Kết quả mong đợi: Dừng trước bước kiểm tra trùng mã và không lưu (Lỗi nghiệp vụ phòng đang có khách / trái quy tắc / có đặt trước)
          */
         @Test
         @DisplayName("UT-ROM-003: Phòng đang có khách lưu trú (CHECKED_IN) -> từ chối cập nhật")
@@ -163,10 +172,13 @@ class RoomUnitTest {
             verify(roomRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-ROM-004 | Đường đi P4 (D3 = Sai, D4 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Phòng trống, đổi mã phòng sang mã đã thuộc phòng khác.
-         * Kết quả mong đợi: Ném DuplicateResourceException; không lưu.
+         * Test Case: UT-ROM-004 - Đổi mã phòng sang mã đã thuộc phòng khác | Loại: Abnormal (A) | Hàm: FN-ROM-001
+         * Tiền điều kiện: Phòng id = 1 ("P101") trạng thái AVAILABLE, không có đặt trước; Mã phòng "P102" đã tồn tại ở phòng khác
+         * Dữ liệu đầu vào: Mã ID phòng truyền vào: roomId = 1; Mã phòng & Ghi chú mới: roomCode = "P102", note = "Tầng 1"; Trạng thái phòng đích: null (không gửi / giữ nguyên trạng thái hiện tại); Loại phòng mới: roomTypeId = 1 ("Standard")
+         * Đường đi Basis Path: P4 (D3 = Sai, D4 = Đúng)
+         * Kết quả mong đợi: Từ chối cập nhật, không lưu dữ liệu (Lỗi trùng lặp mã phòng)
          */
         @Test
         @DisplayName("UT-ROM-004: Đổi mã phòng sang mã đã thuộc phòng khác")
@@ -184,10 +196,13 @@ class RoomUnitTest {
             verify(roomRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-ROM-005 | Đường đi P5 (D4 = Sai, D5 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Mã loại phòng mới không tồn tại trong kho dữ liệu.
-         * Kết quả mong đợi: Ném ResourceNotFoundException; không lưu.
+         * Test Case: UT-ROM-005 - Mã loại phòng mới không tồn tại | Loại: Abnormal (A) | Hàm: FN-ROM-001
+         * Tiền điều kiện: Phòng id = 1 ("P101") trạng thái AVAILABLE, không có đặt trước; Loại phòng roomTypeId = 99 không tồn tại
+         * Dữ liệu đầu vào: Mã ID phòng truyền vào: roomId = 1; Mã phòng & Ghi chú mới: roomCode = "P101", note = "Tầng 1"; Trạng thái phòng đích: null (không gửi / giữ nguyên trạng thái hiện tại); Loại phòng mới: roomTypeId = 99
+         * Đường đi Basis Path: P5 (D4 = Sai, D5 = Sai)
+         * Kết quả mong đợi: Từ chối cập nhật, không lưu dữ liệu (Lỗi không tìm thấy loại phòng)
          */
         @Test
         @DisplayName("UT-ROM-005: Mã loại phòng mới không tồn tại")
@@ -206,10 +221,13 @@ class RoomUnitTest {
             verify(roomRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-ROM-006 | Đường đi P6 (D5 = Đúng, D6 = Đúng, D7 = Sai) | Loại: Abnormal (A)
-         * Đầu vào: Yêu cầu chuyển phòng từ AVAILABLE sang CLEANING (trái quy tắc vòng đời).
-         * Kết quả mong đợi: Ném BusinessValidationException; không lưu.
+         * Test Case: UT-ROM-006 - Chuyển trạng thái trái vòng đời (AVAILABLE -> CLEANING) | Loại: Abnormal (A) | Hàm: FN-ROM-001
+         * Tiền điều kiện: Phòng id = 1 ("P101") trạng thái AVAILABLE, không có đặt trước
+         * Dữ liệu đầu vào: Mã ID phòng truyền vào: roomId = 1; Mã phòng & Ghi chú mới: roomCode = "P101", note = "Tầng 1"; Trạng thái phòng đích: CLEANING (từ AVAILABLE chuyển thẳng trái vòng đời); Loại phòng mới: roomTypeId = 1 ("Standard")
+         * Đường đi Basis Path: P6 (D5 = Đúng, D6 = Đúng, D7 = Sai)
+         * Kết quả mong đợi: Từ chối cập nhật, không lưu dữ liệu (Lỗi nghiệp vụ phòng đang có khách / trái quy tắc / có đặt trước)
          */
         @Test
         @DisplayName("UT-ROM-006: Chuyển trạng thái trái vòng đời (AVAILABLE -> CLEANING)")
@@ -228,10 +246,13 @@ class RoomUnitTest {
             verify(roomRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-ROM-007 | Đường đi P7 (D6 = Đúng, D7 = Đúng, D8 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Phòng đang có lượt đặt trước RESERVED; yêu cầu chuyển AVAILABLE -> UNDER_MAINTENANCE.
-         * Kết quả mong đợi: Ném BusinessValidationException về phòng đang có lượt đặt sắp tới.
+         * Test Case: UT-ROM-007 - Phòng đang có đặt trước -> từ chối chuyển sang Đang bảo trì | Loại: Abnormal (A) | Hàm: FN-ROM-001
+         * Tiền điều kiện: Phòng id = 1 ("P101") trạng thái AVAILABLE và đang có lượt đặt trước RESERVED
+         * Dữ liệu đầu vào: Mã ID phòng truyền vào: roomId = 1; Mã phòng & Ghi chú mới: roomCode = "P101", note = "Tầng 1"; Trạng thái phòng đích: UNDER_MAINTENANCE (khi đang có đặt trước); Loại phòng mới: roomTypeId = 1 ("Standard")
+         * Đường đi Basis Path: P7 (D6 = Đúng, D7 = Đúng, D8 = Đúng)
+         * Kết quả mong đợi: Từ chối cập nhật, không lưu dữ liệu (Lỗi nghiệp vụ phòng đang có khách / trái quy tắc / có đặt trước)
          */
         @Test
         @DisplayName("UT-ROM-007: Phòng đang có đặt trước -> từ chối chuyển sang Đang bảo trì")
@@ -251,10 +272,13 @@ class RoomUnitTest {
             verify(roomRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-ROM-008 | Đường đi P8 (D6 = Sai, D9 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Phòng có đặt trước RESERVED; yêu cầu đổi sang loại phòng khác (id 2).
-         * Kết quả mong đợi: Ném BusinessValidationException không thể đổi loại phòng khi có lượt đặt sắp tới.
+         * Test Case: UT-ROM-008 - Phòng đang có đặt trước -> từ chối đổi sang loại phòng khác | Loại: Abnormal (A) | Hàm: FN-ROM-001
+         * Tiền điều kiện: Phòng id = 1 ("P101") trạng thái AVAILABLE và đang có lượt đặt trước RESERVED
+         * Dữ liệu đầu vào: Mã ID phòng truyền vào: roomId = 1; Mã phòng & Ghi chú mới: roomCode = "P101", note = "Tầng 1"; Trạng thái phòng đích: null (không gửi / giữ nguyên trạng thái hiện tại); Loại phòng mới: roomTypeId = 2 ("Deluxe", đổi loại phòng)
+         * Đường đi Basis Path: P8 (D6 = Sai, D9 = Đúng)
+         * Kết quả mong đợi: Từ chối cập nhật, không lưu dữ liệu (Lỗi nghiệp vụ phòng đang có khách / trái quy tắc / có đặt trước)
          */
         @Test
         @DisplayName("UT-ROM-008: Phòng đang có đặt trước -> từ chối đổi sang loại phòng khác")
@@ -275,10 +299,13 @@ class RoomUnitTest {
             verify(roomRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-ROM-009 | Đường đi P9 (D5 = Đúng, D6 = Sai, D9 = Sai) | Loại: Normal (N)
-         * Đầu vào: Phòng trống, không truyền trạng thái mới (null), đổi mã phòng, loại phòng và ghi chú hợp lệ.
-         * Kết quả mong đợi: Giữ nguyên trạng thái hiện tại, lưu thông tin mới thành công.
+         * Test Case: UT-ROM-009 - Cập nhật mã phòng, loại phòng, ghi chú và giữ nguyên trạng thái hiện tại | Loại: Normal (N) | Hàm: FN-ROM-001
+         * Tiền điều kiện: Phòng id = 1 ("P101") trạng thái AVAILABLE, không có đặt trước
+         * Dữ liệu đầu vào: Mã ID phòng truyền vào: roomId = 1; Mã phòng & Ghi chú mới: roomCode = "P109", note = "Ghi chú mới"; Trạng thái phòng đích: null (không gửi / giữ nguyên trạng thái hiện tại); Loại phòng mới: roomTypeId = 2 ("Deluxe", đổi loại phòng)
+         * Đường đi Basis Path: P9 (D5 = Đúng, D6 = Sai, D9 = Sai)
+         * Kết quả mong đợi: Giữ nguyên trạng thái AVAILABLE, lưu "P109", loại phòng id = 2 ("Deluxe"), "Ghi chú mới" thành công ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-ROM-009: Cập nhật mã phòng, loại phòng, ghi chú và giữ nguyên trạng thái hiện tại")
@@ -304,11 +331,13 @@ class RoomUnitTest {
             verify(roomRepository).saveAndFlush(r);
         }
 
+
         /**
-         * UT-ROM-010 | Đường đi P10 (D5 = Đúng, D6 = Đúng, D7 = Đúng, D8 = Sai, D9 = Sai) | Loại: Normal (N)
-         * Tiền điều kiện: Phòng đang CLEANING và đang có lịch đặt trước RESERVED.
-         * Đầu vào: Chuyển trạng thái sang AVAILABLE.
-         * Kết quả mong đợi: Cho phép chuyển về AVAILABLE và lưu thành công.
+         * Test Case: UT-ROM-010 - Phòng CLEANING hoàn tất dọn dẹp chuyển sang AVAILABLE dù có lịch RESERVED | Loại: Normal (N) | Hàm: FN-ROM-001
+         * Tiền điều kiện: Phòng id = 1 ("P101") trạng thái CLEANING và đang có lượt đặt trước RESERVED
+         * Dữ liệu đầu vào: Mã ID phòng truyền vào: roomId = 1; Mã phòng & Ghi chú mới: roomCode = "P101", note = "Tầng 1"; Trạng thái phòng đích: AVAILABLE (hoàn tất dọn từ CLEANING); Loại phòng mới: roomTypeId = 1 ("Standard")
+         * Đường đi Basis Path: P10 (D5 = Đúng, D6 = Đúng, D7 = Đúng, D8 = Sai, D9 = Sai)
+         * Kết quả mong đợi: Cho phép chuyển trạng thái từ CLEANING về AVAILABLE và lưu thành công ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-ROM-010: Phòng CLEANING hoàn tất dọn dẹp chuyển sang AVAILABLE dù có lịch RESERVED")
@@ -338,10 +367,13 @@ class RoomUnitTest {
     @DisplayName("FN-ROM-002: Xóa phòng (UC-ROM-003, V(G)=4)")
     class DeleteRoomTests {
 
+
         /**
-         * UT-ROM-011 | Đường đi P1 (D1 = Đúng) | Loại: Abnormal (A)
-         * Đầu vào: Mã phòng null.
-         * Kết quả mong đợi: Ném IllegalArgumentException; không truy vấn.
+         * Test Case: UT-ROM-011 - Mã phòng rỗng khi xóa | Loại: Abnormal (A) | Hàm: FN-ROM-002
+         * Tiền điều kiện: Hệ thống sẵn sàng (kiểm tra roomId != null trước khi khóa)
+         * Dữ liệu đầu vào: Mã phòng: roomId = null
+         * Đường đi Basis Path: P1 (D1 = Đúng)
+         * Kết quả mong đợi: Không truy vấn và không xóa (Lỗi thiếu mã phòng)
          */
         @Test
         @DisplayName("UT-ROM-011: Mã phòng rỗng khi xóa")
@@ -350,10 +382,13 @@ class RoomUnitTest {
             verifyNoInteractions(roomRepository, bookingDetailRepository);
         }
 
+
         /**
-         * UT-ROM-012 | Đường đi P2 (D1 = Sai, D2 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Không tìm thấy phòng theo mã.
-         * Kết quả mong đợi: Ném ResourceNotFoundException; không xóa.
+         * Test Case: UT-ROM-012 - Không tìm thấy phòng theo mã khi xóa | Loại: Abnormal (A) | Hàm: FN-ROM-002
+         * Tiền điều kiện: Không tìm thấy phòng theo roomId = 99
+         * Dữ liệu đầu vào: Mã phòng: roomId = 99
+         * Đường đi Basis Path: P2 (D1 = Sai, D2 = Sai)
+         * Kết quả mong đợi: Không gọi thao tác xóa phòng (Lỗi không tìm thấy phòng)
          */
         @Test
         @DisplayName("UT-ROM-012: Không tìm thấy phòng theo mã khi xóa")
@@ -368,10 +403,13 @@ class RoomUnitTest {
             verify(roomRepository, never()).delete(any(rooms.class));
         }
 
+
         /**
-         * UT-ROM-013 | Đường đi P3 (D1 = Sai, D2 = Đúng, D3 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Phòng đã từng phát sinh chi tiết đặt phòng (kể cả đã trả hoặc đã hủy).
-         * Kết quả mong đợi: Ném ResourceInUseException; không gọi thao tác xóa.
+         * Test Case: UT-ROM-013 - Phòng đã có lịch sử đặt phòng -> từ chối xóa | Loại: Abnormal (A) | Hàm: FN-ROM-002
+         * Tiền điều kiện: Phòng id = 1 ("P101") đã từng phát sinh chi tiết đặt phòng
+         * Dữ liệu đầu vào: Mã phòng: roomId = 1
+         * Đường đi Basis Path: P3 (D1 = Sai, D2 = Đúng, D3 = Đúng)
+         * Kết quả mong đợi: Không gọi thao tác xóa phòng (Lỗi phòng đang có lịch sử sử dụng không thể xóa)
          */
         @Test
         @DisplayName("UT-ROM-013: Phòng đã có lịch sử đặt phòng -> từ chối xóa")
@@ -388,10 +426,13 @@ class RoomUnitTest {
             verify(roomRepository, never()).delete(any(rooms.class));
         }
 
+
         /**
-         * UT-ROM-014 | Đường đi P4 (D1 = Sai, D2 = Đúng, D3 = Sai) | Loại: Normal (N)
-         * Tiền điều kiện: Phòng tồn tại và chưa phát sinh chi tiết đặt phòng nào.
-         * Kết quả mong đợi: Gọi xóa phòng đúng 1 lần.
+         * Test Case: UT-ROM-014 - Xóa phòng thành công khi chưa có lịch sử đặt phòng | Loại: Normal (N) | Hàm: FN-ROM-002
+         * Tiền điều kiện: Phòng id = 1 ("P101") tồn tại và chưa từng có chi tiết đặt phòng nào
+         * Dữ liệu đầu vào: Mã phòng: roomId = 1
+         * Đường đi Basis Path: P4 (D1 = Sai, D2 = Đúng, D3 = Sai)
+         * Kết quả mong đợi: Thực hiện xóa phòng id = 1 đúng một lần ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-ROM-014: Xóa phòng thành công khi chưa có lịch sử đặt phòng")
@@ -452,10 +493,13 @@ class RoomUnitTest {
             return res.getRooms().getContent().get(0);
         }
 
+
         /**
-         * UT-ROM-015 | Đường đi P1 (D1 = Đúng) | Loại: Normal (N)
-         * Tiền điều kiện: Phòng trạng thái vận hành UNDER_MAINTENANCE dù có lượt đặt trước RESERVED trong ngày.
-         * Kết quả mong đợi: Ưu tiên hiển thị MAINTENANCE; giữ nguyên reservationCount = 1.
+         * Test Case: UT-ROM-015 - Phòng bảo trì ưu tiên hiển thị MAINTENANCE dù đang có đặt trước | Loại: Normal (N) | Hàm: FN-ROM-003
+         * Tiền điều kiện: Hệ thống sẵn sàng.
+         * Dữ liệu đầu vào: Trạng thái vận hành gốc của phòng "P101": UNDER_MAINTENANCE; Danh sách lượt đặt / lưu trú gắn với phòng (mốc 2026-12-02 10:00:00): [PT-01 RESERVED "Khách A" (2026-12-02 11:00 -> 2026-12-03 10:00)]; Khoảng thời gian xem & Từ khóa lọc: [2026-12-02 09:00, 2026-12-03 10:00), keyword = null
+         * Đường đi Basis Path: P1 (D1 = Đúng)
+         * Kết quả mong đợi: Hiển thị Bảo trì (MAINTENANCE); booking = null; reservationCount = 1 ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-ROM-015: Phòng bảo trì ưu tiên hiển thị MAINTENANCE dù đang có đặt trước")
@@ -471,10 +515,13 @@ class RoomUnitTest {
             assertNull(item.getBooking());
         }
 
+
         /**
-         * UT-ROM-016 | Đường đi P2 (D1 = Sai, D2 = Đúng) | Loại: Normal (N)
-         * Tiền điều kiện: Phòng đang ở trạng thái vận hành CLEANING.
-         * Kết quả mong đợi: Hiển thị CLEANING (Cam).
+         * Test Case: UT-ROM-016 - Phòng đang dọn dẹp ưu tiên hiển thị CLEANING | Loại: Normal (N) | Hàm: FN-ROM-003
+         * Tiền điều kiện: Hệ thống sẵn sàng.
+         * Dữ liệu đầu vào: Trạng thái vận hành gốc của phòng "P101": CLEANING; Danh sách lượt đặt / lưu trú gắn với phòng (mốc 2026-12-02 10:00:00): [] (danh sách rỗng); Khoảng thời gian xem & Từ khóa lọc: [2026-12-02 09:00, 2026-12-03 10:00), keyword = null
+         * Đường đi Basis Path: P2 (D1 = Sai, D2 = Đúng)
+         * Kết quả mong đợi: Hiển thị Dọn dẹp (CLEANING) ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-ROM-016: Phòng đang dọn dẹp ưu tiên hiển thị CLEANING")
@@ -487,10 +534,13 @@ class RoomUnitTest {
             assertEquals(RoomDisplayStatus.CLEANING, item.getDisplayStatus());
         }
 
+
         /**
-         * UT-ROM-017 | Đường đi P3 (D1 = Sai, D2 = Sai, D3 = Đúng) | Loại: Normal (N)
-         * Tiền điều kiện: Phòng AVAILABLE, có 1 lượt CHECKED_IN và 1 lượt RESERVED kế tiếp.
-         * Kết quả mong đợi: Hiển thị OCCUPIED; booking tóm tắt lấy từ lượt đang lưu trú CHECKED_IN.
+         * Test Case: UT-ROM-017 - Phòng có lượt CHECKED_IN và RESERVED kế tiếp -> hiển thị OCCUPIED | Loại: Normal (N) | Hàm: FN-ROM-003
+         * Tiền điều kiện: Hệ thống sẵn sàng.
+         * Dữ liệu đầu vào: Trạng thái vận hành gốc của phòng "P101": AVAILABLE; Danh sách lượt đặt / lưu trú gắn với phòng (mốc 2026-12-02 10:00:00): [PT-01 CHECKED_IN "Khách Đang Ở" (07:00 -> 13:00), PT-02 RESERVED "Khách Kế Tiếp" (15:00 -> 2026-12-03 10:00)]; Khoảng thời gian xem & Từ khóa lọc: [2026-12-01 10:00, 2026-12-04 10:00), keyword = null
+         * Đường đi Basis Path: P3 (D1 = Sai, D2 = Sai, D3 = Đúng)
+         * Kết quả mong đợi: Hiển thị Đang có khách (OCCUPIED); booking tóm tắt = "Khách Đang Ở"; reservationCount = 1 ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-ROM-017: Phòng có lượt CHECKED_IN và RESERVED kế tiếp -> hiển thị OCCUPIED")
@@ -510,10 +560,13 @@ class RoomUnitTest {
             assertEquals(1, item.getReservationCount());
         }
 
+
         /**
-         * UT-ROM-018 | Đường đi P4 (D1..D3 = Sai, D4 = Đúng, D5 = Đúng) | Loại: Boundary (B)
-         * Tiền điều kiện: Phòng có 2 lượt RESERVED; lượt gần nhất có giờ nhận dự kiến <= thời điểm hiện tại.
-         * Kết quả mong đợi: Hiển thị RESERVED, chọn lượt gần nhất và canCheckIn = true.
+         * Test Case: UT-ROM-018 - Biên giờ nhận - Lượt RESERVED gần nhất có giờ nhận <= hiện tại -> canCheckIn = true | Loại: Boundary (B) | Hàm: FN-ROM-003
+         * Tiền điều kiện: Hệ thống sẵn sàng.
+         * Dữ liệu đầu vào: Trạng thái vận hành gốc của phòng "P101": AVAILABLE; Danh sách lượt đặt / lưu trú gắn với phòng (mốc 2026-12-02 10:00:00): [PT-02 RESERVED "Khách Sau" (16:00 -> 2026-12-03 10:00), PT-01 RESERVED "Khách Gần" (09:50 -> 14:00)]; Khoảng thời gian xem & Từ khóa lọc: [2026-12-01 10:00, 2026-12-04 10:00), keyword = null
+         * Đường đi Basis Path: P4 (D1..D3 = Sai, D4 = Đúng, D5 = Đúng)
+         * Kết quả mong đợi: Hiển thị Đã đặt trước (RESERVED); chọn "Khách Gần"; canCheckIn = true; reservationCount = 2 ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-ROM-018: Biên giờ nhận - Lượt RESERVED gần nhất có giờ nhận <= hiện tại -> canCheckIn = true")
@@ -533,10 +586,13 @@ class RoomUnitTest {
             assertEquals(2, item.getReservationCount());
         }
 
+
         /**
-         * UT-ROM-019 | Đường đi P5 (D1..D3 = Sai, D4 = Đúng, D5 = Sai) | Loại: Boundary (B)
-         * Tiền điều kiện: Phòng có lượt RESERVED với giờ nhận dự kiến ở tương lai.
-         * Kết quả mong đợi: Hiển thị RESERVED nhưng canCheckIn = false (chặn nhận phòng sớm).
+         * Test Case: UT-ROM-019 - Biên giờ nhận - Lượt RESERVED ở tương lai -> canCheckIn = false | Loại: Boundary (B) | Hàm: FN-ROM-003
+         * Tiền điều kiện: Hệ thống sẵn sàng.
+         * Dữ liệu đầu vào: Trạng thái vận hành gốc của phòng "P101": AVAILABLE; Danh sách lượt đặt / lưu trú gắn với phòng (mốc 2026-12-02 10:00:00): [PT-01 RESERVED "Khách Tương Lai" (2026-12-02 12:00 -> 2026-12-03 10:00)]; Khoảng thời gian xem & Từ khóa lọc: [2026-12-01 10:00, 2026-12-04 10:00), keyword = null
+         * Đường đi Basis Path: P5 (D1..D3 = Sai, D4 = Đúng, D5 = Sai)
+         * Kết quả mong đợi: Hiển thị Đã đặt trước (RESERVED); canCheckIn = false (chặn nhận sớm) ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-ROM-019: Biên giờ nhận - Lượt RESERVED ở tương lai -> canCheckIn = false")
@@ -552,10 +608,13 @@ class RoomUnitTest {
             assertFalse(item.isCanCheckIn());
         }
 
+
         /**
-         * UT-ROM-020 | Đường đi P6 (D1..D4 = Sai, D5 = Sai, D6 = Sai) | Loại: Normal (N)
-         * Tiền điều kiện: Phòng AVAILABLE và không có lượt lưu trú hay đặt trước trong khoảng xem.
-         * Kết quả mong đợi: Hiển thị AVAILABLE (Xanh lá), booking tóm tắt = null.
+         * Test Case: UT-ROM-020 - Phòng AVAILABLE không có đặt/lưu trú -> hiển thị AVAILABLE | Loại: Normal (N) | Hàm: FN-ROM-003
+         * Tiền điều kiện: Hệ thống sẵn sàng.
+         * Dữ liệu đầu vào: Trạng thái vận hành gốc của phòng "P101": AVAILABLE; Danh sách lượt đặt / lưu trú gắn với phòng (mốc 2026-12-02 10:00:00): [] (danh sách rỗng); Khoảng thời gian xem & Từ khóa lọc: [2026-12-02 09:00, 2026-12-03 10:00), keyword = null
+         * Đường đi Basis Path: P6 (D1..D4 = Sai, D5 = Sai, D6 = Sai)
+         * Kết quả mong đợi: Hiển thị Sẵn sàng (AVAILABLE); booking = null; reservationCount = 0 ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-ROM-020: Phòng AVAILABLE không có đặt/lưu trú -> hiển thị AVAILABLE")
@@ -570,10 +629,13 @@ class RoomUnitTest {
             assertEquals(0, item.getReservationCount());
         }
 
+
         /**
-         * UT-ROM-021 | Đường đi P7 (D1..D3 = Sai, D4 = Đúng, D6 = Đúng) | Loại: Normal (N)
-         * Tiền điều kiện: Phòng có nhiều lượt đặt và truyền vào từ khóa lọc khớp tên khách của lượt thứ hai.
-         * Kết quả mong đợi: matchedBooking trả về đúng lượt đặt thứ hai khớp từ khóa trong khoảng [start, end).
+         * Test Case: UT-ROM-021 - Lọc theo từ khóa -> matchedBooking trả về đúng lượt đặt khớp từ khóa | Loại: Normal (N) | Hàm: FN-ROM-003
+         * Tiền điều kiện: Hệ thống sẵn sàng.
+         * Dữ liệu đầu vào: Trạng thái vận hành gốc của phòng "P101": AVAILABLE; Danh sách lượt đặt / lưu trú gắn với phòng (mốc 2026-12-02 10:00:00): [PT-01 RESERVED "Nguyễn Văn X" (11:00 -> 14:00), PT-02 RESERVED "Trần Thị Yến" (15:00 -> 19:00)]; Khoảng thời gian xem & Từ khóa lọc: [2026-12-01 10:00, 2026-12-04 10:00), keyword = "Yến"
+         * Đường đi Basis Path: P7 (D1..D3 = Sai, D4 = Đúng, D6 = Đúng)
+         * Kết quả mong đợi: matchedBooking trả về đúng lượt "PT-02" ("Trần Thị Yến") trong khoảng xem ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-ROM-021: Lọc theo từ khóa -> matchedBooking trả về đúng lượt đặt khớp từ khóa")
@@ -594,54 +656,108 @@ class RoomUnitTest {
         }
     }
 
+    // =========================================================================
+    // FN-ROM-004: Tạo mới phòng (4 UT: UT-ROM-022 đến UT-ROM-025)
+    // =========================================================================
     @Nested
-    @DisplayName("Báo dọn phòng xong / sửa chữa xong")
-    class CompleteRoomWorkTests {
+    @DisplayName("FN-ROM-004: Tạo mới phòng (UC-ROM-001, V(G)=4)")
+    class CreateRoomTests {
 
+        /**
+         * Test Case: UT-ROM-022 - Mã phòng tạo mới đã tồn tại trong kho dữ liệu | Loại: Abnormal (A) | Hàm: FN-ROM-004
+         * Tiền điều kiện: Mã phòng "P101" đã tồn tại trong kho dữ liệu
+         * Dữ liệu đầu vào: Mã phòng truyền vào: roomCode = "P101"; Mã loại phòng & Trạng thái: roomTypeId = 1, roomStatus = AVAILABLE
+         * Đường đi Basis Path: P1 (D1 = Đúng)
+         * Kết quả mong đợi: Không truy vấn loại phòng và không lưu (Lỗi mã phòng đã tồn tại)
+         */
         @Test
-        @DisplayName("Dọn xong: Đang dọn dẹp -> Trống")
-        void completeCleaning_makesRoomAvailable() {
-            rooms r = sampleRoom(1, "P101", RoomStatus.CLEANING, roomType(1, "Standard"));
-            when(roomRepository.findAllByIdForUpdate(List.of(1))).thenReturn(List.of(r));
-            when(roomRepository.saveAndFlush(r)).thenReturn(r);
+        @DisplayName("UT-ROM-022: Mã phòng tạo mới đã tồn tại trong kho dữ liệu")
+        void utRom022_duplicateRoomCodeOnCreate() {
+            when(roomRepository.existsByRoomCode("P101")).thenReturn(true);
 
-            roomService.CompleteCleaning(1);
+            DuplicateResourceException ex = assertThrows(
+                    DuplicateResourceException.class,
+                    () -> roomService.CreateRoom(roomReq("P101", 1, RoomStatus.AVAILABLE, "Tầng 1")));
 
-            assertEquals(RoomStatus.AVAILABLE, r.getRoomStatus());
-            verify(roomRepository).saveAndFlush(r);
+            assertEquals("Mã phòng đã tồn tại", ex.getMessage());
+            verifyNoInteractions(roomTypeRepository, roomMapper);
+            verify(roomRepository, never()).save(any());
         }
 
+        /**
+         * Test Case: UT-ROM-023 - Thiếu mã loại phòng khi tạo phòng mới (roomTypeId = null) | Loại: Abnormal (A) | Hàm: FN-ROM-004
+         * Tiền điều kiện: Mã phòng "P301" chưa tồn tại trong kho dữ liệu
+         * Dữ liệu đầu vào: Mã phòng truyền vào: roomCode = "P301"; Mã loại phòng & Trạng thái: roomTypeId = null, roomStatus = AVAILABLE
+         * Đường đi Basis Path: P2 (D1 = Sai, D2 = Đúng)
+         * Kết quả mong đợi: Không truy vấn loại phòng và không lưu (Lỗi thiếu mã loại phòng)
+         */
         @Test
-        @DisplayName("Sửa xong: Đang sửa chữa -> Trống")
-        void completeMaintenance_makesRoomAvailable() {
-            rooms r = sampleRoom(1, "P101", RoomStatus.UNDER_MAINTENANCE, roomType(1, "Standard"));
-            when(roomRepository.findAllByIdForUpdate(List.of(1))).thenReturn(List.of(r));
-            when(roomRepository.saveAndFlush(r)).thenReturn(r);
+        @DisplayName("UT-ROM-023: Thiếu mã loại phòng khi tạo phòng mới (roomTypeId = null)")
+        void utRom023_nullRoomTypeIdOnCreate() {
+            when(roomRepository.existsByRoomCode("P301")).thenReturn(false);
 
-            roomService.CompleteMaintenance(1);
+            IllegalArgumentException ex = assertThrows(
+                    IllegalArgumentException.class,
+                    () -> roomService.CreateRoom(roomReq("P301", null, RoomStatus.AVAILABLE, "Tầng 3")));
 
-            assertEquals(RoomStatus.AVAILABLE, r.getRoomStatus());
-            verify(roomRepository).saveAndFlush(r);
+            assertEquals("Room type ID is required", ex.getMessage());
+            verifyNoInteractions(roomTypeRepository, roomMapper);
+            verify(roomRepository, never()).save(any());
         }
 
+        /**
+         * Test Case: UT-ROM-024 - Không tìm thấy loại phòng theo mã khi tạo phòng mới | Loại: Abnormal (A) | Hàm: FN-ROM-004
+         * Tiền điều kiện: Mã phòng "P301" chưa tồn tại trong kho dữ liệu; Loại phòng roomTypeId = 99 không tồn tại
+         * Dữ liệu đầu vào: Mã phòng truyền vào: roomCode = "P301"; Mã loại phòng & Trạng thái: roomTypeId = 99, roomStatus = AVAILABLE
+         * Đường đi Basis Path: P3 (D1 = Sai, D2 = Sai, D3 = Sai)
+         * Kết quả mong đợi: Dừng xử lý, không lưu phòng mới (Lỗi không tìm thấy loại phòng)
+         */
         @Test
-        @DisplayName("Phòng đã đổi sang trạng thái khác -> 409 và giữ nguyên")
-        void completeCleaning_wrongStatus_throwsConflict() {
-            rooms r = sampleRoom(1, "P101", RoomStatus.UNDER_MAINTENANCE, roomType(1, "Standard"));
-            when(roomRepository.findAllByIdForUpdate(List.of(1))).thenReturn(List.of(r));
+        @DisplayName("UT-ROM-024: Không tìm thấy loại phòng theo mã khi tạo phòng mới")
+        void utRom024_roomTypeNotFoundOnCreate() {
+            when(roomRepository.existsByRoomCode("P301")).thenReturn(false);
+            when(roomTypeRepository.findById(99)).thenReturn(Optional.empty());
 
-            assertThrows(ConcurrentUpdateException.class, () -> roomService.CompleteCleaning(1));
+            RuntimeException ex = assertThrows(
+                    RuntimeException.class,
+                    () -> roomService.CreateRoom(roomReq("P301", 99, RoomStatus.AVAILABLE, "Tầng 3")));
 
-            assertEquals(RoomStatus.UNDER_MAINTENANCE, r.getRoomStatus());
-            verify(roomRepository, never()).saveAndFlush(any());
+            assertEquals("Room Type not exists", ex.getMessage());
+            verifyNoInteractions(roomMapper);
+            verify(roomRepository, never()).save(any());
         }
 
+        /**
+         * Test Case: UT-ROM-025 - Tạo mới phòng hợp lệ thành công | Loại: Normal (N) | Hàm: FN-ROM-004
+         * Tiền điều kiện: Mã phòng "P301" chưa tồn tại trong kho dữ liệu; Loại phòng roomTypeId = 1 ("Deluxe") tồn tại
+         * Dữ liệu đầu vào: Mã phòng truyền vào: roomCode = "P301"; Mã loại phòng & Trạng thái: roomTypeId = 1, roomStatus = AVAILABLE
+         * Đường đi Basis Path: P4 (D1 = Sai, D2 = Sai, D3 = Đúng)
+         * Kết quả mong đợi: Gán loại phòng id = 1, lưu phòng "P301" và trả về kết quả hợp lệ ((Không phát sinh lỗi))
+         */
         @Test
-        @DisplayName("Không tìm thấy phòng -> 404")
-        void completeMaintenance_unknownRoom_throwsNotFound() {
-            when(roomRepository.findAllByIdForUpdate(List.of(99))).thenReturn(List.of());
+        @DisplayName("UT-ROM-025: Tạo mới phòng hợp lệ thành công")
+        void utRom025_createRoomSuccess() {
+            room_types rt = roomType(1, "Deluxe");
+            RoomRequest req = roomReq("P301", 1, RoomStatus.AVAILABLE, "Tầng 3");
+            rooms mapped = sampleRoom(null, "P301", RoomStatus.AVAILABLE, null);
+            rooms saved = sampleRoom(30, "P301", RoomStatus.AVAILABLE, rt);
+            RoomResponse expectedResp = new RoomResponse(
+                    30, "P301", 1, "Deluxe", rt.getDailyRate(), rt.getHourlyRate(),
+                    RoomStatus.AVAILABLE, "Tầng 3", false, false);
 
-            assertThrows(ResourceNotFoundException.class, () -> roomService.CompleteMaintenance(99));
+            when(roomRepository.existsByRoomCode("P301")).thenReturn(false);
+            when(roomTypeRepository.findById(1)).thenReturn(Optional.of(rt));
+            when(roomMapper.toEntity(req)).thenReturn(mapped);
+            when(roomRepository.save(mapped)).thenReturn(saved);
+            when(roomMapper.toRoomResponse(saved)).thenReturn(expectedResp);
+
+            RoomResponse res = roomService.CreateRoom(req);
+
+            assertEquals(rt, mapped.getRoomTypes());
+            assertEquals("P301", res.getRoomCode());
+            assertEquals(1, res.getRoomTypeId());
+            assertEquals(RoomStatus.AVAILABLE, res.getRoomStatus());
+            verify(roomRepository, times(1)).save(mapped);
         }
     }
 }

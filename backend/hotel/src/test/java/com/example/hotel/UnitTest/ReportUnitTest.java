@@ -1,4 +1,4 @@
-package com.example.hotel.unittest;
+package com.example.hotel.UnitTest;
 
 import com.example.hotel.exception.BusinessValidationException;
 import com.example.hotel.models.dto.response.ReportOverviewResponse;
@@ -61,41 +61,77 @@ class ReportUnitTest {
     @DisplayName("FN-REV-001: Tổng hợp báo cáo doanh thu và lợi nhuận theo kỳ (UC-REV-001, V(G)=7)")
     class ReportOverviewTests {
 
+
         /**
-         * UT-REV-001 | Đường đi P1 (D1 = Đúng) | Loại: Abnormal (A)
-         * Đầu vào: Năm = 1999 hoặc 2101 (ngoài khoảng [2000, 2100]).
-         * Kết quả mong đợi: Ném BusinessValidationException; không truy vấn dữ liệu hóa đơn.
+         * Test Case: UT-REV-001 - Năm thống kê ngoài biên dưới (1999) | Loại: Abnormal (A) | Hàm: FN-REV-001
+         * Tiền điều kiện: Hệ thống sẵn sàng (kiểm tra tham số năm/tháng trước khi truy vấn hóa đơn)
+         * Dữ liệu đầu vào: Năm thống kê (year): year = 1999 (ngoài biên dưới < 2000); Tháng thống kê (month): month = 1 (tháng 01)
+         * Đường đi Basis Path: P1a (D1 = Đúng - biên dưới ngoài [2000, 2100])
+         * Kết quả mong đợi: Không truy vấn dữ liệu hóa đơn (Lỗi tham số năm thống kê không hợp lệ)
          */
         @Test
-        @DisplayName("UT-REV-001: Năm thống kê ngoài biên [2000, 2100] (1999 hoặc 2101)")
-        void utRev001_yearOutOfRange() {
+        @DisplayName("UT-REV-001: Năm thống kê ngoài biên dưới (1999)")
+        void utRev001_yearBelowMinRange() {
             assertThrows(BusinessValidationException.class, () -> reportService.getOverview(1999, 1));
+            verifyNoInteractions(invoiceRepository, employeeRepository);
+        }
+
+
+        /**
+         * Test Case: UT-REV-002 - Năm thống kê ngoài biên trên (2101) | Loại: Abnormal (A) | Hàm: FN-REV-001
+         * Tiền điều kiện: Hệ thống sẵn sàng (kiểm tra tham số năm/tháng trước khi truy vấn hóa đơn)
+         * Dữ liệu đầu vào: Năm thống kê (year): year = 2101 (ngoài biên trên > 2100); Tháng thống kê (month): month = null (thống kê cả năm)
+         * Đường đi Basis Path: P1b (D1 = Đúng - biên trên ngoài [2000, 2100])
+         * Kết quả mong đợi: Không truy vấn dữ liệu hóa đơn (Lỗi tham số năm thống kê không hợp lệ)
+         */
+        @Test
+        @DisplayName("UT-REV-002: Năm thống kê ngoài biên trên (2101)")
+        void utRev002_yearAboveMaxRange() {
             assertThrows(BusinessValidationException.class, () -> reportService.getOverview(2101, null));
             verifyNoInteractions(invoiceRepository, employeeRepository);
         }
 
+
         /**
-         * UT-REV-002 | Đường đi P2 (D1 = Sai, D2 = Đúng) | Loại: Abnormal (A)
-         * Đầu vào: Năm = 2026, tháng = 0 hoặc 13 (ngoài [1, 12]).
-         * Kết quả mong đợi: Ném BusinessValidationException; không truy vấn dữ liệu hóa đơn.
+         * Test Case: UT-REV-003 - Tháng thống kê ngoài biên dưới (0) | Loại: Abnormal (A) | Hàm: FN-REV-001
+         * Tiền điều kiện: Hệ thống sẵn sàng (kiểm tra tham số năm/tháng trước khi truy vấn hóa đơn)
+         * Dữ liệu đầu vào: Năm thống kê (year): year = 2026 (năm hiện tại); Tháng thống kê (month): month = 0 (ngoài biên dưới < 1)
+         * Đường đi Basis Path: P2a (D1 = Sai, D2 = Đúng - biên dưới ngoài [1, 12])
+         * Kết quả mong đợi: Không truy vấn dữ liệu hóa đơn (Lỗi tham số tháng thống kê không hợp lệ)
          */
         @Test
-        @DisplayName("UT-REV-002: Tháng thống kê ngoài biên [1, 12] (0 hoặc 13)")
-        void utRev002_monthOutOfRange() {
+        @DisplayName("UT-REV-003: Tháng thống kê ngoài biên dưới (0)")
+        void utRev003_monthBelowMinRange() {
             assertThrows(BusinessValidationException.class, () -> reportService.getOverview(2026, 0));
+            verifyNoInteractions(invoiceRepository, employeeRepository);
+        }
+
+
+        /**
+         * Test Case: UT-REV-004 - Tháng thống kê ngoài biên trên (13) | Loại: Abnormal (A) | Hàm: FN-REV-001
+         * Tiền điều kiện: Hệ thống sẵn sàng (kiểm tra tham số năm/tháng trước khi truy vấn hóa đơn)
+         * Dữ liệu đầu vào: Năm thống kê (year): year = 2026 (năm hiện tại); Tháng thống kê (month): month = 13 (ngoài biên trên > 12)
+         * Đường đi Basis Path: P2b (D1 = Sai, D2 = Đúng - biên trên ngoài [1, 12])
+         * Kết quả mong đợi: Không truy vấn dữ liệu hóa đơn (Lỗi tham số tháng thống kê không hợp lệ)
+         */
+        @Test
+        @DisplayName("UT-REV-004: Tháng thống kê ngoài biên trên (13)")
+        void utRev004_monthAboveMaxRange() {
             assertThrows(BusinessValidationException.class, () -> reportService.getOverview(2026, 13));
             verifyNoInteractions(invoiceRepository, employeeRepository);
         }
 
+
         /**
-         * UT-REV-003 | Đường đi P3 (D2 = Sai, D3 = Đúng, D5 = Đúng, D6 = Đúng) | Loại: Boundary (B)
-         * Đầu vào: Thống kê tháng 02/2024 (năm nhuận) khi chưa có hóa đơn PAID nào.
-         * Kết quả mong đợi: Trả 29 điểm ngày = 0; tỷ lệ tăng trưởng và tỷ suất lợi nhuận = null (không lỗi chia cho 0);
-         *   số tháng lương = 1.
+         * Test Case: UT-REV-005 - Biên năm nhuận tháng 02/2024 chưa có hóa đơn -> 29 điểm = 0, tỷ lệ = null | Loại: Boundary (B) | Hàm: FN-REV-001
+         * Tiền điều kiện: Chưa có hóa đơn PAID ở kỳ hiện tại và kỳ trước (doanh thu = 0, 0 hóa đơn)
+         * Dữ liệu đầu vào: Năm thống kê (year): year = 2024 (năm nhuận); Tháng thống kê (month): month = 2 (tháng 02 năm nhuận)
+         * Đường đi Basis Path: P3 (D2 = Sai, D3 = Đúng, D5 = Đúng, D6 = Đúng)
+         * Kết quả mong đợi: Trả 29 điểm ngày = 0; tăng trưởng & tỷ suất = null; số tháng lương = 1 ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REV-003: Biên năm nhuận tháng 02/2024 chưa có hóa đơn -> 29 điểm = 0, tỷ lệ = null")
-        void utRev003_leapFebruaryEmptyRevenueNoDivByZero() {
+        @DisplayName("UT-REV-005: Biên năm nhuận tháng 02/2024 chưa có hóa đơn -> 29 điểm = 0, tỷ lệ = null")
+        void utRev005_leapFebruaryEmptyRevenueNoDivByZero() {
             when(invoiceRepository.sumPaidBetween(any(), any())).thenReturn(BigDecimal.ZERO);
             when(invoiceRepository.countPaidBetween(any(), any())).thenReturn(0L);
             when(invoiceRepository.revenueByDay(any(), any())).thenReturn(List.of());
@@ -111,15 +147,17 @@ class ReportUnitTest {
             assertEquals(1, res.payrollMonths());
         }
 
+
         /**
-         * UT-REV-004 | Đường đi P4 (D2 = Sai, D3 = Đúng, D5 = Sai, D6 = Sai) | Loại: Normal (N)
-         * Tiền điều kiện: Tháng hiện tại doanh thu = 15.000.000, kỳ trước = 10.000.000, quỹ lương = 5.000.000.
-         * Kết quả mong đợi: Tăng trưởng +50,0%, chi phí lương 1 tháng = 5.000.000, lợi nhuận = 10.000.000,
-         *   tỷ suất lợi nhuận = 66,7%.
+         * Test Case: UT-REV-006 - Thống kê tháng 12/2026 có doanh thu cả 2 kỳ -> tăng trưởng +50,0% và tỷ suất 66,7% | Loại: Normal (N) | Hàm: FN-REV-001
+         * Tiền điều kiện: Doanh thu tháng 12/2026 = 15.000.000 (5 HĐ) và tháng 11/2026 = 10.000.000 (4 HĐ)
+         * Dữ liệu đầu vào: Năm thống kê (year): year = 2026 (năm hiện tại); Tháng thống kê (month): month = 12 (tháng 12)
+         * Đường đi Basis Path: P4 (D2 = Sai, D3 = Đúng, D5 = Sai, D6 = Sai)
+         * Kết quả mong đợi: Tính tăng trưởng +50,0%, lương 1 tháng = 5.000.000, lợi nhuận = 10.000.000, tỷ suất = 66,7% ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REV-004: Thống kê tháng có doanh thu cả 2 kỳ -> tính tăng trưởng +50,0% và tỷ suất lợi nhuận")
-        void utRev004_monthlyReportWithGrowthAndProfitMargin() {
+        @DisplayName("UT-REV-006: Thống kê tháng 12/2026 có doanh thu cả 2 kỳ -> tăng trưởng +50,0% và tỷ suất 66,7%")
+        void utRev006_monthlyReportWithGrowthAndProfitMargin() {
             when(invoiceRepository.sumPaidBetween(any(), any()))
                     .thenReturn(new BigDecimal("15000000"))
                     .thenReturn(new BigDecimal("10000000"));
@@ -138,14 +176,17 @@ class ReportUnitTest {
             assertEquals(31, res.revenuePoints().size());
         }
 
+
         /**
-         * UT-REV-005 | Đường đi P5 (D2 = Sai, D3 = Sai, D4 = Đúng, D5 = Sai, D6 = Sai) | Loại: Normal (N)
-         * Đầu vào: Thống kê năm quá khứ (2025 so với hiện tại 2026).
-         * Kết quả mong đợi: Tính đủ 12 tháng lương nhân viên; trả đủ 12 điểm tháng trên biểu đồ.
+         * Test Case: UT-REV-007 - Thống kê năm quá khứ (2025) -> 12 tháng lương và 12 điểm biểu đồ | Loại: Normal (N) | Hàm: FN-REV-001
+         * Tiền điều kiện: Doanh thu năm 2025 = 120.000.000 (30 HĐ) và năm 2024 = 100.000.000 (25 HĐ)
+         * Dữ liệu đầu vào: Năm thống kê (year): year = 2025 (năm quá khứ); Tháng thống kê (month): month = null (thống kê cả năm)
+         * Đường đi Basis Path: P5 (D2 = Sai, D3 = Sai, D4 = Đúng, D5 = Sai, D6 = Sai)
+         * Kết quả mong đợi: Tính 12 tháng lương (60.000.000), tăng trưởng +20,0%, trả đủ 12 điểm tháng ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REV-005: Thống kê năm quá khứ (2025) -> 12 tháng lương và 12 điểm biểu đồ")
-        void utRev005_pastYearFull12Months() {
+        @DisplayName("UT-REV-007: Thống kê năm quá khứ (2025) -> 12 tháng lương và 12 điểm biểu đồ")
+        void utRev007_pastYearFull12Months() {
             when(invoiceRepository.sumPaidBetween(any(), any()))
                     .thenReturn(new BigDecimal("120000000"))
                     .thenReturn(new BigDecimal("100000000"));
@@ -161,14 +202,17 @@ class ReportUnitTest {
             assertEquals(12, res.revenuePoints().size());
         }
 
+
         /**
-         * UT-REV-006 | Đường đi P6 (D2 = Sai, D3 = Sai, D4 = Sai năm hiện tại, D5 = Đúng, D6 = Sai) | Loại: Normal (N)
-         * Đầu vào: Thống kê năm hiện tại (2026) tại thời điểm tháng 12, kỳ trước doanh thu = 0.
-         * Kết quả mong đợi: Số tháng lương = 12 (bằng tháng hiện tại); revenueChangePercent = null; tỷ suất hợp lệ.
+         * Test Case: UT-REV-008 - Thống kê năm hiện tại (2026) kỳ trước doanh thu = 0 -> tăng trưởng = null | Loại: Normal (N) | Hàm: FN-REV-001
+         * Tiền điều kiện: Doanh thu năm 2026 = 100.000.000 (20 HĐ) và năm 2025 = 0 (0 HĐ)
+         * Dữ liệu đầu vào: Năm thống kê (year): year = 2026 (năm hiện tại); Tháng thống kê (month): month = null (thống kê cả năm)
+         * Đường đi Basis Path: P6 (D2 = Sai, D3 = Sai, D4 = Sai năm hiện tại, D5 = Đúng, D6 = Sai)
+         * Kết quả mong đợi: Tính 12 tháng lương, tăng trưởng = null (tránh chia 0), lợi nhuận = 40.000.000, tỷ suất = 40,0% ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REV-006: Thống kê năm hiện tại (2026) kỳ trước doanh thu = 0 -> tăng trưởng = null")
-        void utRev006_currentYearZeroPreviousRevenue() {
+        @DisplayName("UT-REV-008: Thống kê năm hiện tại (2026) kỳ trước doanh thu = 0 -> tăng trưởng = null")
+        void utRev008_currentYearZeroPreviousRevenue() {
             when(invoiceRepository.sumPaidBetween(any(), any()))
                     .thenReturn(new BigDecimal("100000000"))
                     .thenReturn(BigDecimal.ZERO);
@@ -184,14 +228,17 @@ class ReportUnitTest {
             assertEquals(0, new BigDecimal("40.0").compareTo(res.profitMargin()));
         }
 
+
         /**
-         * UT-REV-007 | Đường đi P7 (D2 = Sai, D3 = Sai, D4 = Sai năm tương lai, D5 = Đúng, D6 = Đúng) | Loại: Boundary (B)
-         * Đầu vào: Thống kê năm tương lai (2028) trong biên [2000, 2100].
-         * Kết quả mong đợi: Số tháng lương = 0; chi phí lương = 0; lợi nhuận = 0.
+         * Test Case: UT-REV-009 - Biên năm tương lai (2028) trong [2000, 2100] -> số tháng lương = 0 | Loại: Boundary (B) | Hàm: FN-REV-001
+         * Tiền điều kiện: Chưa có hóa đơn PAID ở kỳ hiện tại và kỳ trước (doanh thu = 0, 0 hóa đơn)
+         * Dữ liệu đầu vào: Năm thống kê (year): year = 2028 (năm tương lai); Tháng thống kê (month): month = null (thống kê cả năm)
+         * Đường đi Basis Path: P7 (D2 = Sai, D3 = Sai, D4 = Sai năm tương lai, D5 = Đúng, D6 = Đúng)
+         * Kết quả mong đợi: Số tháng lương = 0; chi phí lương = 0; lợi nhuận = 0; tỷ suất = null ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REV-007: Biên năm tương lai (2028) trong [2000, 2100] -> số tháng lương = 0")
-        void utRev007_futureYearZeroPayrollMonths() {
+        @DisplayName("UT-REV-009: Biên năm tương lai (2028) trong [2000, 2100] -> số tháng lương = 0")
+        void utRev009_futureYearZeroPayrollMonths() {
             when(invoiceRepository.sumPaidBetween(any(), any())).thenReturn(BigDecimal.ZERO);
             when(invoiceRepository.countPaidBetween(any(), any())).thenReturn(0L);
             when(invoiceRepository.revenueByMonth(any(), any())).thenReturn(List.of());
@@ -205,35 +252,63 @@ class ReportUnitTest {
             assertNull(res.profitMargin());
         }
 
+
         /**
-         * UT-REV-008 | Loại: Boundary (B)
-         * Đầu vào: Thống kê theo tháng chưa tới (01/2027 và 03/2028, hiện tại là 12/2026).
-         * Kết quả mong đợi: Số tháng lương = 0; chi phí lương = 0.
+         * Test Case: UT-REV-010 - Thống kê tháng tương lai 01/2027 -> không tính chi phí lương | Loại: Boundary (B) | Hàm: FN-REV-001
+         * Tiền điều kiện: Chưa có hóa đơn PAID ở kỳ hiện tại và kỳ trước (doanh thu = 0, 0 hóa đơn)
+         * Dữ liệu đầu vào: Năm thống kê (year): year = 2027 (năm tương lai); Tháng thống kê (month): month = 1 (tháng 01)
+         * Đường đi Basis Path: Basis Path
+         * Kết quả mong đợi: Số tháng lương = 0; chi phí lương = 0; lợi nhuận = 0; tỷ suất = null ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REV-008: Thống kê tháng tương lai -> không tính chi phí lương")
-        void utRev008_futureMonthZeroPayroll() {
+        @DisplayName("UT-REV-010: Thống kê tháng tương lai 01/2027 -> không tính chi phí lương")
+        void utRev010_futureMonth2027ZeroPayroll() {
             when(invoiceRepository.sumPaidBetween(any(), any())).thenReturn(BigDecimal.ZERO);
             when(invoiceRepository.countPaidBetween(any(), any())).thenReturn(0L);
             when(invoiceRepository.revenueByDay(any(), any())).thenReturn(List.of());
             stubPayroll(new BigDecimal("5000000"));
 
-            for (ReportOverviewResponse res : List.of(
-                    reportService.getOverview(2027, 1), reportService.getOverview(2028, 3))) {
-                assertEquals(0, res.payrollMonths());
-                assertEquals(0, BigDecimal.ZERO.compareTo(res.salaryExpense()));
-                assertEquals(0, BigDecimal.ZERO.compareTo(res.estimatedProfit()));
-            }
+            ReportOverviewResponse res = reportService.getOverview(2027, 1);
+
+            assertEquals(0, res.payrollMonths());
+            assertEquals(0, BigDecimal.ZERO.compareTo(res.salaryExpense()));
+            assertEquals(0, BigDecimal.ZERO.compareTo(res.estimatedProfit()));
         }
 
+
         /**
-         * UT-REV-009 | Loại: Boundary (B)
-         * Đầu vào: Thống kê tháng 01/2026 (kỳ trước nằm ở năm 2025).
-         * Kết quả mong đợi: Truy vấn theo khoảng nửa mở [đầu kỳ, đầu kỳ sau) cho kỳ này và kỳ liền trước.
+         * Test Case: UT-REV-011 - Thống kê tháng tương lai 03/2028 -> không tính chi phí lương | Loại: Boundary (B) | Hàm: FN-REV-001
+         * Tiền điều kiện: Chưa có hóa đơn PAID ở kỳ hiện tại và kỳ trước (doanh thu = 0, 0 hóa đơn)
+         * Dữ liệu đầu vào: Năm thống kê (year): year = 2028 (năm tương lai); Tháng thống kê (month): month = 3 (tháng 03)
+         * Đường đi Basis Path: Basis Path
+         * Kết quả mong đợi: Số tháng lương = 0; chi phí lương = 0; lợi nhuận = 0; tỷ suất = null ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REV-009: Ranh giới kỳ nửa mở [đầu kỳ, đầu kỳ sau)")
-        void utRev009_halfOpenPeriodBoundaries() {
+        @DisplayName("UT-REV-011: Thống kê tháng tương lai 03/2028 -> không tính chi phí lương")
+        void utRev011_futureMonth2028ZeroPayroll() {
+            when(invoiceRepository.sumPaidBetween(any(), any())).thenReturn(BigDecimal.ZERO);
+            when(invoiceRepository.countPaidBetween(any(), any())).thenReturn(0L);
+            when(invoiceRepository.revenueByDay(any(), any())).thenReturn(List.of());
+            stubPayroll(new BigDecimal("5000000"));
+
+            ReportOverviewResponse res = reportService.getOverview(2028, 3);
+
+            assertEquals(0, res.payrollMonths());
+            assertEquals(0, BigDecimal.ZERO.compareTo(res.salaryExpense()));
+            assertEquals(0, BigDecimal.ZERO.compareTo(res.estimatedProfit()));
+        }
+
+
+        /**
+         * Test Case: UT-REV-012 - Ranh giới kỳ nửa mở tháng 01/2026 [2026-01-01 00:00, 2026-02-01 00:00) | Loại: Boundary (B) | Hàm: FN-REV-001
+         * Tiền điều kiện: Chưa có hóa đơn PAID ở kỳ hiện tại và kỳ trước (doanh thu = 0, 0 hóa đơn)
+         * Dữ liệu đầu vào: Năm thống kê (year): year = 2026 (năm hiện tại); Tháng thống kê (month): month = 1 (tháng 01)
+         * Đường đi Basis Path: Basis Path
+         * Kết quả mong đợi: Truy vấn đúng khoảng nửa mở [2026-01-01 00:00, 2026-02-01 00:00) và [2025-12-01 00:00, 2026-01-01 00:00) ((Không phát sinh lỗi))
+         */
+        @Test
+        @DisplayName("UT-REV-012: Ranh giới kỳ nửa mở tháng 01/2026 [2026-01-01 00:00, 2026-02-01 00:00)")
+        void utRev012_halfOpenPeriodBoundaries() {
             when(invoiceRepository.sumPaidBetween(any(), any())).thenReturn(BigDecimal.ZERO);
             when(invoiceRepository.revenueByDay(any(), any())).thenReturn(List.of());
             stubPayroll(new BigDecimal("5000000"));

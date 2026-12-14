@@ -1,4 +1,4 @@
-package com.example.hotel.unittest;
+package com.example.hotel.UnitTest;
 
 import com.example.hotel.mapper.ServiceCategoriesMapper;
 import com.example.hotel.models.dto.request.ServiceCategoriesRequest;
@@ -58,10 +58,13 @@ class ServiceCategoryUnitTest {
     @DisplayName("FN-CAT-001: Thêm danh mục dịch vụ (UC-CAT-001, V(G)=3)")
     class CreateCategoryTests {
 
+
         /**
-         * UT-CAT-001 | Đường đi P1 (D1 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Danh mục đã tồn tại (kiểm tra trùng tên).
-         * Kết quả mong đợi: Ném RuntimeException("Tên loại dịch vụ này đã tồn tại"); không lưu.
+         * Test Case: UT-CAT-001 - Tên danh mục mới tiếng Việt viết hoa trùng tên đã lưu | Loại: Abnormal (A) | Hàm: FN-CAT-001
+         * Tiền điều kiện: Danh mục "giặt ủi" đã tồn tại trong kho dữ liệu
+         * Dữ liệu đầu vào: Tên danh mục dịch vụ: "GIẶT ỦI"
+         * Đường đi Basis Path: P1 (D1 = Đúng)
+         * Kết quả mong đợi: Không gọi thao tác lưu xuống kho dữ liệu (Lỗi trùng lặp tên danh mục)
          */
         @Test
         @DisplayName("UT-CAT-001: Tên danh mục mới tiếng Việt viết hoa trùng tên đã lưu")
@@ -76,10 +79,13 @@ class ServiceCategoryUnitTest {
             verify(serviceCategoriesRepository, never()).save(any());
         }
 
+
         /**
-         * UT-CAT-002 | Đường đi P2 (D1 = Sai, D2 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Tên chưa trùng nhưng thao tác lưu xuống kho dữ liệu ném ngoại lệ.
-         * Kết quả mong đợi: Truyền ngoại lệ lên để giao dịch hoàn tác; không gọi mapper trả về.
+         * Test Case: UT-CAT-002 - Tên chưa trùng nhưng kho dữ liệu ném lỗi khi lưu | Loại: Abnormal (A) | Hàm: FN-CAT-001
+         * Tiền điều kiện: Tên danh mục cần tạo chưa tồn tại; thao tác lưu xuống kho dữ liệu ném lỗi
+         * Dữ liệu đầu vào: Tên danh mục dịch vụ: "Dịch vụ Spa"
+         * Đường đi Basis Path: P2 (D1 = Sai, D2 = Đúng)
+         * Kết quả mong đợi: Truyền lỗi lên để giao dịch hoàn tác (Lỗi kỹ thuật khi lưu dữ liệu)
          */
         @Test
         @DisplayName("UT-CAT-002: Tên chưa trùng nhưng kho dữ liệu ném lỗi khi lưu")
@@ -96,10 +102,13 @@ class ServiceCategoryUnitTest {
             verify(serviceCategoriesMapper, never()).toCategoriesResponse(any());
         }
 
+
         /**
-         * UT-CAT-003 | Đường đi P3 (D1 = Sai, D2 = Sai) | Loại: Normal (N)
-         * Đầu vào: Tên hợp lệ có khoảng trắng hai đầu ("  Dịch Vụ Spa  ").
-         * Kết quả mong đợi: Lưu 1 lần và trả về thông tin danh mục đã tạo.
+         * Test Case: UT-CAT-003 - Thêm danh mục dịch vụ mới thành công | Loại: Normal (N) | Hàm: FN-CAT-001
+         * Tiền điều kiện: Tên danh mục cần tạo chưa tồn tại và kho dữ liệu lưu thành công
+         * Dữ liệu đầu vào: Tên danh mục dịch vụ: "  Dịch Vụ Spa  "
+         * Đường đi Basis Path: P3 (D1 = Sai, D2 = Sai)
+         * Kết quả mong đợi: Cắt khoảng trắng thành "Dịch Vụ Spa", giữ nguyên chữ hoa/thường và lưu một lần ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-CAT-003: Thêm danh mục dịch vụ mới thành công")
@@ -130,10 +139,13 @@ class ServiceCategoryUnitTest {
     @DisplayName("FN-CAT-002: Cập nhật danh mục dịch vụ (UC-CAT-002, V(G)=5)")
     class UpdateCategoryTests {
 
+
         /**
-         * UT-CAT-004 | Đường đi P1 (D1 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Không tìm thấy danh mục theo mã 99.
-         * Kết quả mong đợi: Ném IllegalArgumentException("Loại dịch vụ này không tồn tại"); không lưu.
+         * Test Case: UT-CAT-004 - Không tìm thấy danh mục theo mã | Loại: Abnormal (A) | Hàm: FN-CAT-002
+         * Tiền điều kiện: Không tìm thấy danh mục theo categoryId = 99
+         * Dữ liệu đầu vào: Mã danh mục: categoryId = 99; Tên danh mục mới: "Mới"
+         * Đường đi Basis Path: P1 (D1 = Sai)
+         * Kết quả mong đợi: Không gọi thao tác lưu xuống kho dữ liệu (Lỗi không tìm thấy danh mục)
          */
         @Test
         @DisplayName("UT-CAT-004: Không tìm thấy danh mục theo mã")
@@ -150,10 +162,13 @@ class ServiceCategoryUnitTest {
             verify(serviceCategoriesRepository, never()).save(any());
         }
 
+
         /**
-         * UT-CAT-005 | Đường đi P2 (D1 = Đúng, D2 = Đúng) | Loại: Normal (N)
-         * Đầu vào: Tên mới giống tên hiện tại ("giặt ủi").
-         * Kết quả mong đợi: Bỏ qua bước kiểm tra trùng với danh mục khác; trả về thông tin hiện tại.
+         * Test Case: UT-CAT-005 - Tên mới giống tên hiện tại -> bỏ qua kiểm tra trùng | Loại: Normal (N) | Hàm: FN-CAT-002
+         * Tiền điều kiện: Danh mục id = 1 ("giặt ủi") tồn tại
+         * Dữ liệu đầu vào: Mã danh mục: categoryId = 1; Tên danh mục mới: "  giặt ủi  "
+         * Đường đi Basis Path: P2 (D1 = Đúng, D2 = Đúng)
+         * Kết quả mong đợi: Không gọi lưu, trả về thông tin hiện tại "giặt ủi" ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-CAT-005: Tên mới giống tên hiện tại -> bỏ qua kiểm tra trùng")
@@ -173,10 +188,13 @@ class ServiceCategoryUnitTest {
             verify(serviceCategoriesRepository, never()).existsByServiceCategoriesName(anyString());
         }
 
+
         /**
-         * UT-CAT-006 | Đường đi P3 (D1 = Đúng, D2 = Sai, D3 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Đổi sang tên trùng một danh mục khác.
-         * Kết quả mong đợi: Ném IllegalArgumentException("Tên dịch vụ này đã tồn tại"); không lưu.
+         * Test Case: UT-CAT-006 - Đổi sang tên trùng một danh mục khác | Loại: Abnormal (A) | Hàm: FN-CAT-002
+         * Tiền điều kiện: Danh mục id = 1 ("giặt ủi") tồn tại; Tên "Đồ uống" đã thuộc về danh mục khác (id != 1)
+         * Dữ liệu đầu vào: Mã danh mục: categoryId = 1; Tên danh mục mới: "Đồ uống"
+         * Đường đi Basis Path: P3 (D1 = Đúng, D2 = Sai, D3 = Đúng)
+         * Kết quả mong đợi: Không gọi thao tác lưu xuống kho dữ liệu (Lỗi trùng lặp tên danh mục)
          */
         @Test
         @DisplayName("UT-CAT-006: Đổi sang tên trùng một danh mục khác")
@@ -196,10 +214,13 @@ class ServiceCategoryUnitTest {
             verify(serviceCategoriesRepository, never()).save(any());
         }
 
+
         /**
-         * UT-CAT-007 | Đường đi P4 (D1 = Đúng, D2 = Sai, D3 = Sai, D4 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Tên hợp lệ nhưng lưu dữ liệu phát sinh lỗi.
-         * Kết quả mong đợi: Truyền lỗi lên trên; thông tin phản hồi không được tạo.
+         * Test Case: UT-CAT-007 - Tên mới hợp lệ nhưng lưu dữ liệu phát sinh lỗi | Loại: Abnormal (A) | Hàm: FN-CAT-002
+         * Tiền điều kiện: Danh mục id = 1 ("giặt ủi") tồn tại; Thao tác lưu xuống kho dữ liệu phát sinh lỗi
+         * Dữ liệu đầu vào: Mã danh mục: categoryId = 1; Tên danh mục mới: "Giặt là cao cấp"
+         * Đường đi Basis Path: P4 (D1 = Đúng, D2 = Sai, D3 = Sai, D4 = Đúng)
+         * Kết quả mong đợi: Truyền lỗi lên trên, thông tin cũ "giặt ủi" không thay đổi (Lỗi kỹ thuật khi lưu dữ liệu)
          */
         @Test
         @DisplayName("UT-CAT-007: Tên mới hợp lệ nhưng lưu dữ liệu phát sinh lỗi")
@@ -216,10 +237,13 @@ class ServiceCategoryUnitTest {
             verifyNoInteractions(serviceCategoriesMapper);
         }
 
+
         /**
-         * UT-CAT-008 | Đường đi P5 (D1 = Đúng, D2 = Sai, D3 = Sai, D4 = Sai) | Loại: Normal (N)
-         * Đầu vào: Đổi chữ hoa/thường ("giặt ủi" -> "Giặt Ủi") hoặc tên mới hợp lệ.
-         * Kết quả mong đợi: Lưu đúng tên mới với mã danh mục giữ nguyên (ID=1).
+         * Test Case: UT-CAT-008 - Cập nhật tên mới ('Giặt Ủi') giữ nguyên mã danh mục | Loại: Normal (N) | Hàm: FN-CAT-002
+         * Tiền điều kiện: Danh mục id = 1 ("giặt ủi") tồn tại
+         * Dữ liệu đầu vào: Mã danh mục: categoryId = 1; Tên danh mục mới: "Giặt Ủi"
+         * Đường đi Basis Path: P5 (D1 = Đúng, D2 = Sai, D3 = Sai, D4 = Sai)
+         * Kết quả mong đợi: Lưu đúng tên mới "Giặt Ủi" với mã danh mục id = 1 giữ nguyên ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-CAT-008: Cập nhật tên mới ('Giặt Ủi') giữ nguyên mã danh mục")
@@ -252,10 +276,13 @@ class ServiceCategoryUnitTest {
     @DisplayName("FN-CAT-003: Xóa danh mục dịch vụ (UC-CAT-003, V(G)=4)")
     class DeleteCategoryTests {
 
+
         /**
-         * UT-CAT-009 | Đường đi P1 (D1 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Không tìm thấy danh mục theo mã 99.
-         * Kết quả mong đợi: Ném IllegalArgumentException; không kiểm tra dịch vụ tham chiếu và không xóa.
+         * Test Case: UT-CAT-009 - Không tìm thấy danh mục theo mã khi xóa | Loại: Abnormal (A) | Hàm: FN-CAT-003
+         * Tiền điều kiện: Không tìm thấy danh mục theo categoryId = 99
+         * Dữ liệu đầu vào: Mã danh mục: categoryId = 99
+         * Đường đi Basis Path: P1 (D1 = Sai)
+         * Kết quả mong đợi: Không kiểm tra dịch vụ tham chiếu và không gọi thao tác xóa (Lỗi không tìm thấy danh mục)
          */
         @Test
         @DisplayName("UT-CAT-009: Không tìm thấy danh mục theo mã khi xóa")
@@ -271,10 +298,13 @@ class ServiceCategoryUnitTest {
             verify(serviceCategoriesRepository, never()).delete(any());
         }
 
+
         /**
-         * UT-CAT-010 | Đường đi P2 (D1 = Đúng, D2 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Tồn tại dịch vụ đang gắn danh mục này.
-         * Kết quả mong đợi: Ném IllegalArgumentException; không gọi thao tác xóa.
+         * Test Case: UT-CAT-010 - Danh mục còn dịch vụ tham chiếu -> từ chối xóa | Loại: Abnormal (A) | Hàm: FN-CAT-003
+         * Tiền điều kiện: Danh mục id = 1 ("Đồ uống") tồn tại và còn dịch vụ tham chiếu
+         * Dữ liệu đầu vào: Mã danh mục: categoryId = 1
+         * Đường đi Basis Path: P2 (D1 = Đúng, D2 = Đúng)
+         * Kết quả mong đợi: Từ chối xóa, không gọi thao tác xóa (Lỗi danh mục đang có dịch vụ sử dụng)
          */
         @Test
         @DisplayName("UT-CAT-010: Danh mục còn dịch vụ tham chiếu -> từ chối xóa")
@@ -291,10 +321,13 @@ class ServiceCategoryUnitTest {
             verify(serviceCategoriesRepository, never()).delete(any());
         }
 
+
         /**
-         * UT-CAT-011 | Đường đi P3 (D1 = Đúng, D2 = Sai, D3 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Không thấy tham chiếu lúc kiểm tra nhưng phát sinh ràng buộc khóa ngoại đồng thời khi xóa.
-         * Kết quả mong đợi: Ném lỗi vi phạm toàn vẹn dữ liệu để hoàn tác giao dịch.
+         * Test Case: UT-CAT-011 - Phát sinh lỗi ràng buộc khóa ngoại đồng thời khi xóa | Loại: Abnormal (A) | Hàm: FN-CAT-003
+         * Tiền điều kiện: Danh mục id = 1 ("Đồ uống") không còn dịch vụ lúc kiểm tra nhưng phát sinh lỗi khóa ngoại khi xóa
+         * Dữ liệu đầu vào: Mã danh mục: categoryId = 1
+         * Đường đi Basis Path: P3 (D1 = Đúng, D2 = Sai, D3 = Đúng)
+         * Kết quả mong đợi: Hoàn tác giao dịch xóa (Lỗi xung đột dữ liệu tham chiếu đồng thời (khóa ngoại))
          */
         @Test
         @DisplayName("UT-CAT-011: Phát sinh lỗi ràng buộc khóa ngoại đồng thời khi xóa")
@@ -308,10 +341,13 @@ class ServiceCategoryUnitTest {
             assertThrows(DataIntegrityViolationException.class, () -> categoryService.Delete(1));
         }
 
+
         /**
-         * UT-CAT-012 | Đường đi P4 (D1 = Đúng, D2 = Sai, D3 = Sai) | Loại: Normal (N)
-         * Tiền điều kiện: Danh mục tồn tại và chưa có dịch vụ tham chiếu.
-         * Kết quả mong đợi: Gọi xóa đúng 1 lần thành công.
+         * Test Case: UT-CAT-012 - Xóa danh mục dịch vụ thành công | Loại: Normal (N) | Hàm: FN-CAT-003
+         * Tiền điều kiện: Danh mục id = 1 ("Đồ uống") tồn tại và không có dịch vụ tham chiếu
+         * Dữ liệu đầu vào: Mã danh mục: categoryId = 1
+         * Đường đi Basis Path: P4 (D1 = Đúng, D2 = Sai, D3 = Sai)
+         * Kết quả mong đợi: Thực hiện xóa danh mục id = 1 đúng một lần thành công ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-CAT-012: Xóa danh mục dịch vụ thành công")

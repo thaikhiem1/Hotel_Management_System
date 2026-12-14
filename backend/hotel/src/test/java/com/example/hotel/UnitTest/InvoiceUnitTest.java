@@ -1,4 +1,4 @@
-package com.example.hotel.unittest;
+package com.example.hotel.UnitTest;
 
 import com.example.hotel.Enums.InvoiceStatus;
 import com.example.hotel.Enums.PaymentMethod;
@@ -155,10 +155,13 @@ class InvoiceUnitTest {
     @DisplayName("FN-INV-001: Xác nhận thanh toán hóa đơn (UC-INV-003, V(G)=4)")
     class PayInvoiceTests {
 
+
         /**
-         * UT-INV-001 | Đường đi P1 (D1 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Hóa đơn không tồn tại khi thực hiện khóa bản ghi.
-         * Kết quả mong đợi: Ném ResourceNotFoundException("Không tìm thấy hóa đơn."); không lưu.
+         * Test Case: UT-INV-001 - Hóa đơn không tồn tại khi thực hiện khóa bản ghi | Loại: Abnormal (A) | Hàm: FN-INV-001
+         * Tiền điều kiện: Không tìm thấy hóa đơn khi khóa bản ghi invoiceId = 999
+         * Dữ liệu đầu vào: Mã hóa đơn & Phương thức thanh toán: invoiceId = 999, paymentMethod = CASH
+         * Đường đi Basis Path: P1 (D1 = Sai)
+         * Kết quả mong đợi: Không lưu dữ liệu (Lỗi không tìm thấy hóa đơn)
          */
         @Test
         @DisplayName("UT-INV-001: Hóa đơn không tồn tại khi thực hiện khóa bản ghi")
@@ -173,11 +176,13 @@ class InvoiceUnitTest {
             verify(invoiceRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-INV-002 | Đường đi P2 (D1 = Đúng, D2 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Hóa đơn đã ở trạng thái PAID trước đó.
-         * Kết quả mong đợi: Ném ConcurrentUpdateException("Hóa đơn đã được thanh toán trước đó.");
-         *   không đổi thời điểm thanh toán cũ và không lưu.
+         * Test Case: UT-INV-002 - Hóa đơn đã có trạng thái PAID -> từ chối thanh toán lại | Loại: Abnormal (A) | Hàm: FN-INV-001
+         * Tiền điều kiện: Hóa đơn id = 1 đã thanh toán từ 2026-12-02 09:30:00 (trạng thái PAID)
+         * Dữ liệu đầu vào: Mã hóa đơn & Phương thức thanh toán: invoiceId = 1, paymentMethod = TRANSFER
+         * Đường đi Basis Path: P2 (D1 = Đúng, D2 = Đúng)
+         * Kết quả mong đợi: Giữ nguyên paidAt = 2026-12-02 09:30:00 và không lưu (Lỗi xung đột hóa đơn đã được thanh toán trước đó)
          */
         @Test
         @DisplayName("UT-INV-002: Hóa đơn đã có trạng thái PAID -> từ chối thanh toán lại")
@@ -196,10 +201,13 @@ class InvoiceUnitTest {
             verify(invoiceRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-INV-003 | Đường đi P3 (D1 = Đúng, D2 = Sai, D3 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Hóa đơn UNPAID nhưng không xác định được nhân viên thu tiền đang hoạt động.
-         * Kết quả mong đợi: Ném AccessDeniedException; giữ nguyên trạng thái UNPAID.
+         * Test Case: UT-INV-003 - Hóa đơn UNPAID nhưng không xác định được nhân viên thu tiền | Loại: Abnormal (A) | Hàm: FN-INV-001
+         * Tiền điều kiện: Hóa đơn id = 1 đang UNPAID nhưng thiếu nhân viên thu tiền id = 20
+         * Dữ liệu đầu vào: Mã hóa đơn & Phương thức thanh toán: invoiceId = 1, paymentMethod = CASH
+         * Đường đi Basis Path: P3 (D1 = Đúng, D2 = Sai, D3 = Sai)
+         * Kết quả mong đợi: Giữ nguyên trạng thái UNPAID (Lỗi từ chối quyền nhân viên thu tiền)
          */
         @Test
         @DisplayName("UT-INV-003: Hóa đơn UNPAID nhưng không xác định được nhân viên thu tiền")
@@ -214,11 +222,13 @@ class InvoiceUnitTest {
             verify(invoiceRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-INV-004 | Đường đi P4 (D1 = Đúng, D2 = Sai, D3 = Đúng) | Loại: Normal (N)
-         * Tiền điều kiện: Hóa đơn UNPAID, nhân viên thu tiền hợp lệ và phương thức thanh toán hợp lệ.
-         * Kết quả mong đợi: Chuyển trạng thái PAID, gán nhân viên thu & thời điểm thanh toán từ Clock;
-         *   lưu 1 lần và giữ nguyên tổng tiền.
+         * Test Case: UT-INV-004 - Xác nhận thanh toán hóa đơn UNPAID thành công | Loại: Normal (N) | Hàm: FN-INV-001
+         * Tiền điều kiện: Hóa đơn id = 1 ("PT-010", P301, 800.000) đang UNPAID; thu ngân "Thu ngân Hoa" (id = 20) hoạt động
+         * Dữ liệu đầu vào: Mã hóa đơn & Phương thức thanh toán: invoiceId = 1, paymentMethod = TRANSFER
+         * Đường đi Basis Path: P4 (D1 = Đúng, D2 = Sai, D3 = Đúng)
+         * Kết quả mong đợi: Chuyển PAID, phương thức TRANSFER, thu ngân "Thu ngân Hoa", paidAt = 2026-12-02 11:30:00, tổng 800.000 ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-INV-004: Xác nhận thanh toán hóa đơn UNPAID thành công")

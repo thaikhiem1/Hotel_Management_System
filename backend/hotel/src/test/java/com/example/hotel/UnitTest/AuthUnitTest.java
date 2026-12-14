@@ -1,4 +1,4 @@
-package com.example.hotel.unittest;
+package com.example.hotel.UnitTest;
 
 import com.example.hotel.Enums.Role;
 import com.example.hotel.mapper.EmployeeMapper;
@@ -82,12 +82,13 @@ class AuthUnitTest {
     @DisplayName("FN-AUTH-001: Xác thực đăng nhập (UC-AUTH-001, V(G)=4)")
     class LoginTests {
 
+
         /**
-         * UT-AUTH-001 | Đường đi P1 (D1 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Tên đăng nhập sau chuẩn hóa chưa tồn tại trong hệ thống.
-         * Đầu vào: username = "khongtontai", password bất kỳ.
-         * Kết quả mong đợi: Ném BadCredentialsException("Tên đăng nhập hoặc mật khẩu không đúng");
-         *   không gọi kiểm tra mật khẩu và không sinh mã phiên JWT.
+         * Test Case: UT-AUTH-001 - Tên đăng nhập sau chuẩn hóa không có trong kho dữ liệu | Loại: Abnormal (A) | Hàm: FN-AUTH-001
+         * Tiền điều kiện: Tài khoản "khongtontai" không tồn tại trong kho dữ liệu
+         * Dữ liệu đầu vào: Tên đăng nhập: "khongtontai"; Mật khẩu: "Pass@123"
+         * Đường đi Basis Path: P1 (D1 = Sai)
+         * Kết quả mong đợi: Không trả về kết quả (dừng trước bước đối chiếu mật khẩu và sinh mã phiên) (Lỗi xác thực sai thông tin đăng nhập)
          */
         @Test
         @DisplayName("UT-AUTH-001: Tên đăng nhập sau chuẩn hóa không có trong kho dữ liệu")
@@ -107,12 +108,13 @@ class AuthUnitTest {
             verifyNoInteractions(passwordEncoder, jwtService, employeeMapper);
         }
 
+
         /**
-         * UT-AUTH-002 | Đường đi P2 (D1 = Đúng, D2 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Tài khoản tồn tại và đang hoạt động; mật khẩu nhập không khớp giá trị băm.
-         * Đầu vào: username = "nhanvien01", password = "SaiMatKhau".
-         * Kết quả mong đợi: Ném BadCredentialsException("Tên đăng nhập hoặc mật khẩu không đúng");
-         *   không gọi bộ sinh mã phiên JWT.
+         * Test Case: UT-AUTH-002 - Tìm thấy tài khoản nhưng mật khẩu không khớp giá trị băm | Loại: Abnormal (A) | Hàm: FN-AUTH-001
+         * Tiền điều kiện: Tài khoản id = 1 ("nhanvien01", băm của "Pass@123", vai trò RECEPTIONIST, đang hoạt động)
+         * Dữ liệu đầu vào: Tên đăng nhập: "nhanvien01"; Mật khẩu: "SaiMatKhau"
+         * Đường đi Basis Path: P2 (D1 = Đúng, D2 = Sai)
+         * Kết quả mong đợi: Không trả về kết quả (dừng trước bước kiểm tra trạng thái khóa và sinh mã phiên) (Lỗi xác thực sai thông tin đăng nhập)
          */
         @Test
         @DisplayName("UT-AUTH-002: Tìm thấy tài khoản nhưng mật khẩu không khớp giá trị băm")
@@ -134,12 +136,13 @@ class AuthUnitTest {
             verifyNoInteractions(jwtService, employeeMapper);
         }
 
+
         /**
-         * UT-AUTH-003 | Đường đi P3 (D1 = Đúng, D2 = Đúng, D3 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Tài khoản tồn tại nhưng đang bị vô hiệu hóa (isActive = false).
-         * Đầu vào: username = "nhanvien01", password = "Pass@123".
-         * Kết quả mong đợi: Ném DisabledException("Tài khoản đã bị vô hiệu hóa...");
-         *   không gọi bộ sinh mã phiên JWT.
+         * Test Case: UT-AUTH-003 - Tên đăng nhập và mật khẩu đúng nhưng tài khoản bị vô hiệu hóa | Loại: Abnormal (A) | Hàm: FN-AUTH-001
+         * Tiền điều kiện: Tài khoản id = 1 ("nhanvien01", băm của "Pass@123", đang bị vô hiệu hóa)
+         * Dữ liệu đầu vào: Tên đăng nhập: "nhanvien01"; Mật khẩu: "Pass@123"
+         * Đường đi Basis Path: P3 (D1 = Đúng, D2 = Đúng, D3 = Sai)
+         * Kết quả mong đợi: Không trả về kết quả (dừng trước bước sinh mã phiên) (Lỗi tài khoản bị vô hiệu hóa)
          */
         @Test
         @DisplayName("UT-AUTH-003: Tên đăng nhập và mật khẩu đúng nhưng tài khoản bị vô hiệu hóa")
@@ -163,12 +166,13 @@ class AuthUnitTest {
             verifyNoInteractions(employeeMapper);
         }
 
+
         /**
-         * UT-AUTH-004 | Đường đi P4 (D1 = Đúng, D2 = Đúng, D3 = Đúng) | Loại: Normal (N)
-         * Tiền điều kiện: Tài khoản tồn tại và đang hoạt động.
-         * Đầu vào: username = "  nhanvien01  " (có khoảng trắng hai đầu), password = "Pass@123".
-         * Kết quả mong đợi: Cắt khoảng trắng tên đăng nhập khi truy vấn, sinh mã phiên JWT 1 lần,
-         *   trả về tokenType "Bearer", expiresIn, và thông tin người dùng kèm vai trò RECEPTIONIST.
+         * Test Case: UT-AUTH-004 - Tên đăng nhập có khoảng trắng hai đầu và mật khẩu đúng, tài khoản hoạt động | Loại: Normal (N) | Hàm: FN-AUTH-001
+         * Tiền điều kiện: Tài khoản id = 1 ("nhanvien01", băm của "Pass@123", vai trò RECEPTIONIST, đang hoạt động)
+         * Dữ liệu đầu vào: Tên đăng nhập: "  nhanvien01  "; Mật khẩu: "Pass@123"
+         * Đường đi Basis Path: P4 (D1 = Đúng, D2 = Đúng, D3 = Đúng)
+         * Kết quả mong đợi: Chuẩn hóa tên "nhanvien01", cấp mã phiên "jwt-token-xyz" (3.600.000 ms) và trả thông tin nhân viên id = 10 ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-AUTH-004: Tên đăng nhập có khoảng trắng hai đầu và mật khẩu đúng, tài khoản hoạt động")

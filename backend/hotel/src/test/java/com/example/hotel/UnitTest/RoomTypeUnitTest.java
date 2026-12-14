@@ -1,4 +1,4 @@
-package com.example.hotel.unittest;
+package com.example.hotel.UnitTest;
 
 import com.example.hotel.exception.DuplicateResourceException;
 import com.example.hotel.exception.ResourceNotFoundException;
@@ -82,10 +82,13 @@ class RoomTypeUnitTest {
     @DisplayName("FN-RTY-001: Thêm loại phòng (UC-RTY-001, V(G)=3 + 1 biên)")
     class CreateRoomTypeTests {
 
+
         /**
-         * UT-RTY-001 | Đường đi P1 (D1 = Đúng) | Loại: Abnormal (A)
-         * Đầu vào: Giá thuê theo ngày (150.000) < Giá thuê theo giờ (200.000).
-         * Kết quả mong đợi: Ném IllegalArgumentException; không kiểm tra trùng tên và không lưu.
+         * Test Case: UT-RTY-001 - Giá thuê theo ngày nhỏ hơn giá thuê theo giờ | Loại: Abnormal (A) | Hàm: FN-RTY-001
+         * Tiền điều kiện: Tên loại phòng cần tạo chưa tồn tại trong hệ thống
+         * Dữ liệu đầu vào: Tên loại phòng / Số giường / Sức chứa: name = "Deluxe", numberOfBeds = 2, maximumOccupancy = 3; Giá thuê theo ngày / giờ: dailyRate = 150.000, hourlyRate = 200.000 (ngày < giờ)
+         * Đường đi Basis Path: P1 (D1 = Đúng)
+         * Kết quả mong đợi: Không kiểm tra trùng tên và không lưu (Lỗi tham số giá không hợp lệ)
          */
         @Test
         @DisplayName("UT-RTY-001: Giá thuê theo ngày nhỏ hơn giá thuê theo giờ")
@@ -98,10 +101,13 @@ class RoomTypeUnitTest {
             verifyNoInteractions(roomTypeRepository, roomTypeMapper);
         }
 
+
         /**
-         * UT-RTY-002 | Đường đi P2 (D1 = Sai, D2 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Tên loại phòng đã tồn tại trong hệ thống (không phân biệt hoa/thường).
-         * Kết quả mong đợi: Ném DuplicateResourceException; không lưu.
+         * Test Case: UT-RTY-002 - Giá hợp lệ nhưng tên loại phòng đã tồn tại | Loại: Abnormal (A) | Hàm: FN-RTY-001
+         * Tiền điều kiện: Tên loại phòng "Deluxe" đã tồn tại trong kho dữ liệu
+         * Dữ liệu đầu vào: Tên loại phòng / Số giường / Sức chứa: name = "Deluxe", numberOfBeds = 2, maximumOccupancy = 3; Giá thuê theo ngày / giờ: dailyRate = 800.000, hourlyRate = 200.000 (ngày > giờ)
+         * Đường đi Basis Path: P2 (D1 = Sai, D2 = Đúng)
+         * Kết quả mong đợi: Không lưu loại phòng (Lỗi trùng lặp tên loại phòng)
          */
         @Test
         @DisplayName("UT-RTY-002: Giá hợp lệ nhưng tên loại phòng đã tồn tại")
@@ -113,10 +119,13 @@ class RoomTypeUnitTest {
             verify(roomTypeRepository, never()).save(any());
         }
 
+
         /**
-         * UT-RTY-003 | Đường đi P3 (D1 = Sai, D2 = Sai) | Loại: Normal (N)
-         * Đầu vào: Giá hợp lệ, tên có khoảng trắng hai đầu và chữ hoa ("  DELUXE VIP  ") chưa tồn tại.
-         * Kết quả mong đợi: Cắt khoảng trắng trước khi lưu 1 lần; trả về loại phòng mới.
+         * Test Case: UT-RTY-003 - Thêm loại phòng thành công với tên có khoảng trắng hai đầu | Loại: Normal (N) | Hàm: FN-RTY-001
+         * Tiền điều kiện: Tên loại phòng cần tạo chưa tồn tại trong hệ thống
+         * Dữ liệu đầu vào: Tên loại phòng / Số giường / Sức chứa: name = "  DELUXE VIP  ", numberOfBeds = 2, maximumOccupancy = 3; Giá thuê theo ngày / giờ: dailyRate = 800.000, hourlyRate = 200.000 (ngày > giờ)
+         * Đường đi Basis Path: P3 (D1 = Sai, D2 = Sai)
+         * Kết quả mong đợi: Cắt khoảng trắng thành "DELUXE VIP", lưu một lần và trả về thông tin loại phòng mới ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-RTY-003: Thêm loại phòng thành công với tên có khoảng trắng hai đầu")
@@ -141,10 +150,13 @@ class RoomTypeUnitTest {
             assertEquals("DELUXE VIP", res.getRoomTypeName());
         }
 
+
         /**
-         * UT-RTY-004 | Biên D1 | Loại: Boundary (B)
-         * Đầu vào: Giá thuê theo ngày bằng đúng giá thuê theo giờ (300.000 == 300.000).
-         * Kết quả mong đợi: Được chấp nhận (không rơi vào nhánh lỗi giá ngày < giá giờ) và tạo thành công.
+         * Test Case: UT-RTY-004 - Biên D1 - Giá thuê theo ngày bằng đúng giá thuê theo giờ | Loại: Boundary (B) | Hàm: FN-RTY-001
+         * Tiền điều kiện: Tên loại phòng cần tạo chưa tồn tại trong hệ thống
+         * Dữ liệu đầu vào: Tên loại phòng / Số giường / Sức chứa: name = "Deluxe", numberOfBeds = 2, maximumOccupancy = 3; Giá thuê theo ngày / giờ: dailyRate = 300.000, hourlyRate = 300.000 (biên ngày = giờ)
+         * Đường đi Basis Path: Basis Path
+         * Kết quả mong đợi: Chấp nhận giá bằng nhau 300.000 = 300.000, lưu loại phòng "Deluxe" thành công ((Không phát sinh lỗi))
          */
         @Test
         @DisplayName("UT-RTY-004: Biên D1 - Giá thuê theo ngày bằng đúng giá thuê theo giờ")
@@ -172,27 +184,61 @@ class RoomTypeUnitTest {
     @DisplayName("FN-RTY-002: Cập nhật loại phòng (UC-RTY-002, V(G)=5)")
     class UpdateRoomTypeTests {
 
+
         /**
-         * UT-RTY-005 | Đường đi P1 (D1 = Đúng) | Loại: Abnormal (A)
-         * Đầu vào: Mã loại phòng null, 0 hoặc số âm.
-         * Kết quả mong đợi: Ném IllegalArgumentException; không truy vấn và không lưu.
+         * Test Case: UT-RTY-005 - Mã loại phòng cập nhật = null | Loại: Abnormal (A) | Hàm: FN-RTY-002
+         * Tiền điều kiện: Hệ thống sẵn sàng (kiểm tra id <= 0 trước khi truy vấn kho dữ liệu)
+         * Dữ liệu đầu vào: Mã loại phòng: roomTypeId = null; Tên / Số giường / Sức chứa mới: name = "Deluxe", beds = 2, maxOccupancy = 3; Giá thuê theo ngày / giờ mới: dailyRate = 800.000, hourlyRate = 200.000
+         * Đường đi Basis Path: P1 (D1 = Đúng)
+         * Kết quả mong đợi: Không truy vấn kho dữ liệu và không lưu (Lỗi mã loại phòng không hợp lệ)
          */
         @Test
-        @DisplayName("UT-RTY-005: Mã loại phòng null, 0 hoặc số âm")
-        void utRty005_invalidId() {
+        @DisplayName("UT-RTY-005: Mã loại phòng cập nhật = null")
+        void utRty005a_nullId() {
             assertThrows(IllegalArgumentException.class, () -> roomTypesService.updateRoomType(null, validReq()));
+            verifyNoInteractions(roomTypeRepository);
+        }
+
+
+        /**
+         * Test Case: UT-RTY-006 - Biên mã loại phòng cập nhật = 0 | Loại: Boundary (B) | Hàm: FN-RTY-002
+         * Tiền điều kiện: Hệ thống sẵn sàng (kiểm tra id <= 0 trước khi truy vấn kho dữ liệu)
+         * Dữ liệu đầu vào: Mã loại phòng: roomTypeId = 0 (biên dưới); Tên / Số giường / Sức chứa mới: name = "Deluxe", beds = 2, maxOccupancy = 3; Giá thuê theo ngày / giờ mới: dailyRate = 800.000, hourlyRate = 200.000
+         * Đường đi Basis Path: Basis Path
+         * Kết quả mong đợi: Không truy vấn kho dữ liệu và không lưu (Lỗi mã loại phòng không hợp lệ)
+         */
+        @Test
+        @DisplayName("UT-RTY-006: Biên mã loại phòng cập nhật = 0")
+        void utRty005b_zeroId() {
             assertThrows(IllegalArgumentException.class, () -> roomTypesService.updateRoomType(0, validReq()));
+            verifyNoInteractions(roomTypeRepository);
+        }
+
+
+        /**
+         * Test Case: UT-RTY-007 - Mã loại phòng cập nhật số âm (-3) | Loại: Abnormal (A) | Hàm: FN-RTY-002
+         * Tiền điều kiện: Hệ thống sẵn sàng (kiểm tra id <= 0 trước khi truy vấn kho dữ liệu)
+         * Dữ liệu đầu vào: Mã loại phòng: roomTypeId = -3 (số âm); Tên / Số giường / Sức chứa mới: name = "Deluxe", beds = 2, maxOccupancy = 3; Giá thuê theo ngày / giờ mới: dailyRate = 800.000, hourlyRate = 200.000
+         * Đường đi Basis Path: Basis Path
+         * Kết quả mong đợi: Không truy vấn kho dữ liệu và không lưu (Lỗi mã loại phòng không hợp lệ)
+         */
+        @Test
+        @DisplayName("UT-RTY-007: Mã loại phòng cập nhật số âm (-3)")
+        void utRty005c_negativeId() {
             assertThrows(IllegalArgumentException.class, () -> roomTypesService.updateRoomType(-3, validReq()));
             verifyNoInteractions(roomTypeRepository);
         }
 
+
         /**
-         * UT-RTY-006 | Đường đi P2 (D1 = Sai, D2 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Mã hợp lệ nhưng kho dữ liệu không có bản ghi loại phòng.
-         * Kết quả mong đợi: Ném ResourceNotFoundException; không lưu.
+         * Test Case: UT-RTY-008 - Không tìm thấy loại phòng theo mã | Loại: Abnormal (A) | Hàm: FN-RTY-002
+         * Tiền điều kiện: Không tìm thấy loại phòng với id = 99
+         * Dữ liệu đầu vào: Mã loại phòng: roomTypeId = 99; Tên / Số giường / Sức chứa mới: name = "Deluxe", beds = 2, maxOccupancy = 3; Giá thuê theo ngày / giờ mới: dailyRate = 800.000, hourlyRate = 200.000
+         * Đường đi Basis Path: P2 (D1 = Sai, D2 = Sai)
+         * Kết quả mong đợi: Không lưu dữ liệu (Lỗi không tìm thấy loại phòng)
          */
         @Test
-        @DisplayName("UT-RTY-006: Không tìm thấy loại phòng theo mã")
+        @DisplayName("UT-RTY-008: Không tìm thấy loại phòng theo mã")
         void utRty006_notFound() {
             when(roomTypeRepository.findById(99)).thenReturn(Optional.empty());
 
@@ -204,13 +250,16 @@ class RoomTypeUnitTest {
             verify(roomTypeRepository, never()).save(any());
         }
 
+
         /**
-         * UT-RTY-007 | Đường đi P3 (D1 = Sai, D2 = Đúng, D3 = Đúng) | Loại: Abnormal (A)
-         * Đầu vào: Tìm thấy loại phòng nhưng giá ngày < giá giờ.
-         * Kết quả mong đợi: Ném IllegalArgumentException; không kiểm tra trùng tên và không lưu.
+         * Test Case: UT-RTY-009 - Giá thuê theo ngày nhỏ hơn giá thuê theo giờ khi cập nhật | Loại: Abnormal (A) | Hàm: FN-RTY-002
+         * Tiền điều kiện: Loại phòng id = 1 ("Standard", 500.000/150.000) tồn tại
+         * Dữ liệu đầu vào: Mã loại phòng: roomTypeId = 1; Tên / Số giường / Sức chứa mới: name = "Deluxe", beds = 2, maxOccupancy = 3; Giá thuê theo ngày / giờ mới: dailyRate = 100.000, hourlyRate = 200.000 (ngày < giờ)
+         * Đường đi Basis Path: P3 (D1 = Sai, D2 = Đúng, D3 = Đúng)
+         * Kết quả mong đợi: Không kiểm tra trùng tên và không lưu (Lỗi tham số giá không hợp lệ)
          */
         @Test
-        @DisplayName("UT-RTY-007: Giá thuê theo ngày nhỏ hơn giá thuê theo giờ khi cập nhật")
+        @DisplayName("UT-RTY-009: Giá thuê theo ngày nhỏ hơn giá thuê theo giờ khi cập nhật")
         void utRty007_dailyLessThanHourlyOnUpdate() {
             when(roomTypeRepository.findById(1)).thenReturn(Optional.of(entity(1, "Standard")));
             RoomTypeRequest req = validReq();
@@ -222,13 +271,16 @@ class RoomTypeUnitTest {
             verify(roomTypeRepository, never()).save(any());
         }
 
+
         /**
-         * UT-RTY-008 | Đường đi P4 (D1 = Sai, D2 = Đúng, D3 = Sai, D4 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Tên mới trùng loại phòng khác.
-         * Kết quả mong đợi: Ném DuplicateResourceException; không lưu.
+         * Test Case: UT-RTY-010 - Tên loại phòng mới trùng với loại phòng khác | Loại: Abnormal (A) | Hàm: FN-RTY-002
+         * Tiền điều kiện: Loại phòng id = 1 ("Standard", 500.000/150.000) tồn tại; Tên mới "Suite" đã thuộc về loại phòng khác (id != 1)
+         * Dữ liệu đầu vào: Mã loại phòng: roomTypeId = 1; Tên / Số giường / Sức chứa mới: name = "Suite", beds = 2, maxOccupancy = 3; Giá thuê theo ngày / giờ mới: dailyRate = 800.000, hourlyRate = 200.000
+         * Đường đi Basis Path: P4 (D1 = Sai, D2 = Đúng, D3 = Sai, D4 = Đúng)
+         * Kết quả mong đợi: Dừng xử lý, không lưu (Lỗi trùng lặp tên loại phòng)
          */
         @Test
-        @DisplayName("UT-RTY-008: Tên loại phòng mới trùng với loại phòng khác")
+        @DisplayName("UT-RTY-010: Tên loại phòng mới trùng với loại phòng khác")
         void utRty008_duplicateNameOtherRoomType() {
             when(roomTypeRepository.findById(1)).thenReturn(Optional.of(entity(1, "Standard")));
             when(roomTypeRepository.existsByRoomTypeNameIgnoreCaseAndRoomTypeIdNot("Suite", 1)).thenReturn(true);
@@ -240,13 +292,16 @@ class RoomTypeUnitTest {
             verify(roomTypeRepository, never()).save(any());
         }
 
+
         /**
-         * UT-RTY-009 | Đường đi P5 (D1 = Sai, D2 = Đúng, D3 = Sai, D4 = Sai) | Loại: Normal (N)
-         * Đầu vào: Tất cả 5 trường thông tin mới hợp lệ, không trùng loại phòng khác.
-         * Kết quả mong đợi: Kiểm tra trùng loại trừ ID=1; cập nhật cả 5 trường và lưu 1 lần.
+         * Test Case: UT-RTY-011 - Cập nhật đủ 5 trường loại phòng thành công | Loại: Normal (N) | Hàm: FN-RTY-002
+         * Tiền điều kiện: Loại phòng id = 1 ("Standard", 500.000/150.000) tồn tại
+         * Dữ liệu đầu vào: Mã loại phòng: roomTypeId = 1; Tên / Số giường / Sức chứa mới: name = "  Deluxe Plus  ", beds = 3, maxOccupancy = 5; Giá thuê theo ngày / giờ mới: dailyRate = 1.200.000, hourlyRate = 350.000
+         * Đường đi Basis Path: P5 (D1 = Sai, D2 = Đúng, D3 = Sai, D4 = Sai)
+         * Kết quả mong đợi: Kiểm tra trùng loại trừ id = 1, cập nhật đủ 5 trường ("Deluxe Plus", 3, 5, 1.200.000, 350.000) và lưu một lần ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-RTY-009: Cập nhật đủ 5 trường loại phòng thành công")
+        @DisplayName("UT-RTY-011: Cập nhật đủ 5 trường loại phòng thành công")
         void utRty009_updateSuccess() {
             room_types cur = entity(1, "Standard");
             when(roomTypeRepository.findById(1)).thenReturn(Optional.of(cur));
@@ -280,27 +335,61 @@ class RoomTypeUnitTest {
     @DisplayName("FN-RTY-003: Xóa loại phòng (UC-RTY-003, V(G)=4)")
     class DeleteRoomTypeTests {
 
+
         /**
-         * UT-RTY-010 | Đường đi P1 (D1 = Đúng) | Loại: Abnormal (A)
-         * Đầu vào: Mã loại phòng null, 0 hoặc số âm.
-         * Kết quả mong đợi: Ném IllegalArgumentException; không truy vấn và không xóa.
+         * Test Case: UT-RTY-012 - Mã loại phòng xóa = null | Loại: Abnormal (A) | Hàm: FN-RTY-003
+         * Tiền điều kiện: Hệ thống sẵn sàng (kiểm tra id <= 0 trước khi truy vấn kho dữ liệu)
+         * Dữ liệu đầu vào: Mã loại phòng: roomTypeId = null
+         * Đường đi Basis Path: P1 (D1 = Đúng)
+         * Kết quả mong đợi: Không truy vấn và không gọi thao tác xóa (Lỗi mã loại phòng không hợp lệ)
          */
         @Test
-        @DisplayName("UT-RTY-010: Mã loại phòng null, 0 hoặc số âm khi xóa")
-        void utRty010_invalidIdOnDelete() {
+        @DisplayName("UT-RTY-012: Mã loại phòng xóa = null")
+        void utRty010a_nullIdOnDelete() {
             assertThrows(IllegalArgumentException.class, () -> roomTypesService.deleteRoomType(null));
+            verifyNoInteractions(roomTypeRepository, roomRepository);
+        }
+
+
+        /**
+         * Test Case: UT-RTY-013 - Biên mã loại phòng xóa = 0 | Loại: Boundary (B) | Hàm: FN-RTY-003
+         * Tiền điều kiện: Hệ thống sẵn sàng (kiểm tra id <= 0 trước khi truy vấn kho dữ liệu)
+         * Dữ liệu đầu vào: Mã loại phòng: roomTypeId = 0 (biên dưới)
+         * Đường đi Basis Path: Basis Path
+         * Kết quả mong đợi: Không truy vấn và không gọi thao tác xóa (Lỗi mã loại phòng không hợp lệ)
+         */
+        @Test
+        @DisplayName("UT-RTY-013: Biên mã loại phòng xóa = 0")
+        void utRty010b_zeroIdOnDelete() {
             assertThrows(IllegalArgumentException.class, () -> roomTypesService.deleteRoomType(0));
+            verifyNoInteractions(roomTypeRepository, roomRepository);
+        }
+
+
+        /**
+         * Test Case: UT-RTY-014 - Mã loại phòng xóa số âm (-1) | Loại: Abnormal (A) | Hàm: FN-RTY-003
+         * Tiền điều kiện: Hệ thống sẵn sàng (kiểm tra id <= 0 trước khi truy vấn kho dữ liệu)
+         * Dữ liệu đầu vào: Mã loại phòng: roomTypeId = -1 (số âm)
+         * Đường đi Basis Path: Basis Path
+         * Kết quả mong đợi: Không truy vấn và không gọi thao tác xóa (Lỗi mã loại phòng không hợp lệ)
+         */
+        @Test
+        @DisplayName("UT-RTY-014: Mã loại phòng xóa số âm (-1)")
+        void utRty010c_negativeIdOnDelete() {
             assertThrows(IllegalArgumentException.class, () -> roomTypesService.deleteRoomType(-1));
             verifyNoInteractions(roomTypeRepository, roomRepository);
         }
 
+
         /**
-         * UT-RTY-011 | Đường đi P2 (D1 = Sai, D2 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Không tìm thấy loại phòng theo mã 99.
-         * Kết quả mong đợi: Ném ResourceNotFoundException; không kiểm tra phòng tham chiếu và không xóa.
+         * Test Case: UT-RTY-015 - Không tìm thấy loại phòng theo mã khi xóa | Loại: Abnormal (A) | Hàm: FN-RTY-003
+         * Tiền điều kiện: Không tìm thấy loại phòng theo id = 99
+         * Dữ liệu đầu vào: Mã loại phòng: roomTypeId = 99
+         * Đường đi Basis Path: P2 (D1 = Sai, D2 = Sai)
+         * Kết quả mong đợi: Không kiểm tra tham chiếu phòng và không gọi xóa (Lỗi không tìm thấy loại phòng)
          */
         @Test
-        @DisplayName("UT-RTY-011: Không tìm thấy loại phòng theo mã khi xóa")
+        @DisplayName("UT-RTY-015: Không tìm thấy loại phòng theo mã khi xóa")
         void utRty011_notFoundOnDelete() {
             when(roomTypeRepository.findById(99)).thenReturn(Optional.empty());
 
@@ -313,13 +402,16 @@ class RoomTypeUnitTest {
             verify(roomTypeRepository, never()).delete(any());
         }
 
+
         /**
-         * UT-RTY-012 | Đường đi P3 (D1 = Sai, D2 = Đúng, D3 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Loại phòng đang được ít nhất một phòng sử dụng.
-         * Kết quả mong đợi: Ném IllegalStateException (thông báo chứa tên loại phòng); không gọi xóa.
+         * Test Case: UT-RTY-016 - Loại phòng đang được phòng sử dụng -> từ chối xóa | Loại: Abnormal (A) | Hàm: FN-RTY-003
+         * Tiền điều kiện: Loại phòng id = 1 ("Standard") tồn tại và đang có phòng tham chiếu
+         * Dữ liệu đầu vào: Mã loại phòng: roomTypeId = 1
+         * Đường đi Basis Path: P3 (D1 = Sai, D2 = Đúng, D3 = Đúng)
+         * Kết quả mong đợi: Từ chối xóa, giữ nguyên dữ liệu loại phòng "Standard" (Lỗi xung đột do loại phòng đang được sử dụng)
          */
         @Test
-        @DisplayName("UT-RTY-012: Loại phòng đang được phòng sử dụng -> từ chối xóa")
+        @DisplayName("UT-RTY-016: Loại phòng đang được phòng sử dụng -> từ chối xóa")
         void utRty012_inUseByRooms() {
             room_types rt = entity(1, "Standard");
             when(roomTypeRepository.findById(1)).thenReturn(Optional.of(rt));
@@ -333,13 +425,16 @@ class RoomTypeUnitTest {
             verify(roomTypeRepository, never()).delete(any());
         }
 
+
         /**
-         * UT-RTY-013 | Đường đi P4 (D1 = Sai, D2 = Đúng, D3 = Sai) | Loại: Normal (N)
-         * Tiền điều kiện: Loại phòng tồn tại và chưa có phòng nào sử dụng.
-         * Kết quả mong đợi: Thực hiện xóa đúng 1 lần; không phát sinh ngoại lệ.
+         * Test Case: UT-RTY-017 - Xóa loại phòng thành công khi chưa có phòng sử dụng | Loại: Normal (N) | Hàm: FN-RTY-003
+         * Tiền điều kiện: Loại phòng id = 1 ("Standard") tồn tại và chưa có phòng nào tham chiếu
+         * Dữ liệu đầu vào: Mã loại phòng: roomTypeId = 1
+         * Đường đi Basis Path: P4 (D1 = Sai, D2 = Đúng, D3 = Sai)
+         * Kết quả mong đợi: Thực hiện xóa loại phòng id = 1 đúng một lần thành công ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-RTY-013: Xóa loại phòng thành công khi chưa có phòng sử dụng")
+        @DisplayName("UT-RTY-017: Xóa loại phòng thành công khi chưa có phòng sử dụng")
         void utRty013_deleteSuccess() {
             room_types rt = entity(1, "Standard");
             when(roomTypeRepository.findById(1)).thenReturn(Optional.of(rt));

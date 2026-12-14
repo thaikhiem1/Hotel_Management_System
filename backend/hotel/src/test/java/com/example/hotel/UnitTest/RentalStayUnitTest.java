@@ -1,4 +1,4 @@
-package com.example.hotel.unittest;
+package com.example.hotel.UnitTest;
 
 import com.example.hotel.Enums.BookingStatus;
 import com.example.hotel.Enums.InvoiceStatus;
@@ -208,61 +208,142 @@ class RentalStayUnitTest {
     @DisplayName("FN-REN-001: Tính đơn vị thời lượng thuê phòng (UC-REN-010, V(G)=4)")
     class BilledUnitsTests {
 
+
         /**
-         * UT-REN-001 | Đường đi P1 (D1 = Sai) | Loại: Abnormal (A)
-         * Đầu vào: Giờ nhận phòng bằng hoặc lớn hơn giờ trả phòng.
-         * Kết quả mong đợi: Ném IllegalArgumentException("Thời gian nhận phòng phải trước thời gian trả phòng").
+         * Test Case: UT-REN-001 - Giờ nhận bằng giờ trả (14:00 -> 14:00) -> báo lỗi | Loại: Abnormal (A) | Hàm: FN-REN-001
+         * Tiền điều kiện: Hệ thống sẵn sàng.
+         * Dữ liệu đầu vào: Phương thức tính giá (pricingMethod): GIO (Theo giờ); Thời gian Nhận phòng -> Trả phòng cụ thể: 2026-12-02 14:00:00 -> 2026-12-02 14:00:00 (nhận = trả)
+         * Đường đi Basis Path: P1 (D1 = Sai)
+         * Kết quả mong đợi: Không trả về kết quả số đơn vị (Lỗi tham số thời gian không hợp lệ)
          */
         @Test
-        @DisplayName("UT-REN-001: Giờ nhận bằng hoặc lớn hơn giờ trả -> báo lỗi")
-        void utRen001_checkInNotBeforeCheckOut() {
+        @DisplayName("UT-REN-001: Giờ nhận bằng giờ trả (14:00 -> 14:00) -> báo lỗi")
+        void utRen001a_checkInEqualsCheckOut() {
             LocalDateTime t = LocalDateTime.of(2026, 12, 2, 14, 0);
             assertEquals("Thời gian nhận phòng phải trước thời gian trả phòng",
                     assertThrows(IllegalArgumentException.class,
                             () -> RentalPricing.billedUnits(PricingMethod.GIO, t, t)).getMessage());
+        }
+
+
+        /**
+         * Test Case: UT-REN-002 - Giờ nhận lớn hơn giờ trả (15:00 -> 14:00) -> báo lỗi | Loại: Abnormal (A) | Hàm: FN-REN-001
+         * Tiền điều kiện: Hệ thống sẵn sàng.
+         * Dữ liệu đầu vào: Phương thức tính giá (pricingMethod): NGAY (Theo ngày); Thời gian Nhận phòng -> Trả phòng cụ thể: 2026-12-02 15:00:00 -> 2026-12-02 14:00:00 (nhận > trả)
+         * Đường đi Basis Path: Basis Path
+         * Kết quả mong đợi: Không trả về kết quả số đơn vị (Lỗi tham số thời gian không hợp lệ)
+         */
+        @Test
+        @DisplayName("UT-REN-002: Giờ nhận lớn hơn giờ trả (15:00 -> 14:00) -> báo lỗi")
+        void utRen001b_checkInAfterCheckOut() {
+            LocalDateTime t = LocalDateTime.of(2026, 12, 2, 14, 0);
             assertThrows(IllegalArgumentException.class,
                     () -> RentalPricing.billedUnits(PricingMethod.NGAY, t.plusHours(1), t));
         }
 
+
         /**
-         * UT-REN-002 | Đường đi P2 (D1 = Đúng, D2 = Đúng, D3 = Sai) | Loại: Boundary (B)
-         * Đầu vào: Thuê theo giờ với 30 phút, đúng 60 phút, 61 phút và 3 giờ 30 phút.
-         * Kết quả mong đợi: Làm tròn lên theo từng giờ, trả về lần lượt: 1, 1, 2 và 4 đơn vị giờ.
+         * Test Case: UT-REN-003 - Thuê theo giờ 30 phút (10:00 -> 10:30) -> làm tròn 1 giờ | Loại: Boundary (B) | Hàm: FN-REN-001
+         * Tiền điều kiện: Hệ thống sẵn sàng.
+         * Dữ liệu đầu vào: Phương thức tính giá (pricingMethod): GIO (Theo giờ); Thời gian Nhận phòng -> Trả phòng cụ thể: 2026-12-02 10:00:00 -> 2026-12-02 10:30:00 (30 phút)
+         * Đường đi Basis Path: Basis Path
+         * Kết quả mong đợi: Trả về 1 đơn vị giờ ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REN-002: Biên giờ - Làm tròn lên theo giờ (30p->1, 60p->1, 61p->2, 3h30p->4)")
-        void utRen002_hourlyCeilingRounding() {
+        @DisplayName("UT-REN-003: Thuê theo giờ 30 phút (10:00 -> 10:30) -> làm tròn 1 giờ")
+        void utRen002a_hourly30Minutes() {
             LocalDateTime start = LocalDateTime.of(2026, 12, 2, 10, 0);
             assertEquals(1, RentalPricing.billedUnits(PricingMethod.GIO, start, start.plusMinutes(30)));
+        }
+
+
+        /**
+         * Test Case: UT-REN-004 - Biên thuê theo giờ đúng 60 phút (10:00 -> 11:00) -> 1 giờ | Loại: Boundary (B) | Hàm: FN-REN-001
+         * Tiền điều kiện: Hệ thống sẵn sàng.
+         * Dữ liệu đầu vào: Phương thức tính giá (pricingMethod): GIO (Theo giờ); Thời gian Nhận phòng -> Trả phòng cụ thể: 2026-12-02 10:00:00 -> 2026-12-02 11:00:00 (biên đúng 60 phút)
+         * Đường đi Basis Path: Basis Path
+         * Kết quả mong đợi: Trả về 1 đơn vị giờ ((Không phát sinh lỗi))
+         */
+        @Test
+        @DisplayName("UT-REN-004: Biên thuê theo giờ đúng 60 phút (10:00 -> 11:00) -> 1 giờ")
+        void utRen002b_hourly60Minutes() {
+            LocalDateTime start = LocalDateTime.of(2026, 12, 2, 10, 0);
             assertEquals(1, RentalPricing.billedUnits(PricingMethod.GIO, start, start.plusMinutes(60)));
+        }
+
+
+        /**
+         * Test Case: UT-REN-005 - Biên thuê theo giờ 61 phút (10:00 -> 11:01) -> làm tròn 2 giờ | Loại: Boundary (B) | Hàm: FN-REN-001
+         * Tiền điều kiện: Hệ thống sẵn sàng.
+         * Dữ liệu đầu vào: Phương thức tính giá (pricingMethod): GIO (Theo giờ); Thời gian Nhận phòng -> Trả phòng cụ thể: 2026-12-02 10:00:00 -> 2026-12-02 11:01:00 (biên 61 phút)
+         * Đường đi Basis Path: Basis Path
+         * Kết quả mong đợi: Làm tròn lên từng giờ, trả về 2 đơn vị giờ ((Không phát sinh lỗi))
+         */
+        @Test
+        @DisplayName("UT-REN-005: Biên thuê theo giờ 61 phút (10:00 -> 11:01) -> làm tròn 2 giờ")
+        void utRen002c_hourly61Minutes() {
+            LocalDateTime start = LocalDateTime.of(2026, 12, 2, 10, 0);
             assertEquals(2, RentalPricing.billedUnits(PricingMethod.GIO, start, start.plusMinutes(61)));
+        }
+
+
+        /**
+         * Test Case: UT-REN-006 - Thuê theo giờ 3 giờ 30 phút (10:00 -> 13:30) -> làm tròn 4 giờ | Loại: Normal (N) | Hàm: FN-REN-001
+         * Tiền điều kiện: Hệ thống sẵn sàng.
+         * Dữ liệu đầu vào: Phương thức tính giá (pricingMethod): GIO (Theo giờ); Thời gian Nhận phòng -> Trả phòng cụ thể: 2026-12-02 10:00:00 -> 2026-12-02 13:30:00 (3 giờ 30 phút)
+         * Đường đi Basis Path: Basis Path
+         * Kết quả mong đợi: Làm tròn lên từng giờ, trả về 4 đơn vị giờ ((Không phát sinh lỗi))
+         */
+        @Test
+        @DisplayName("UT-REN-006: Thuê theo giờ 3 giờ 30 phút (10:00 -> 13:30) -> làm tròn 4 giờ")
+        void utRen002d_hourly3Hours30Minutes() {
+            LocalDateTime start = LocalDateTime.of(2026, 12, 2, 10, 0);
             assertEquals(4, RentalPricing.billedUnits(PricingMethod.GIO, start, start.plusHours(3).plusMinutes(30)));
         }
 
+
         /**
-         * UT-REN-003 | Đường đi P3 (D1 = Đúng, D2 = Sai, D3 = Đúng) | Loại: Boundary (B)
-         * Đầu vào: Thuê theo ngày từ 09:00 đến 17:00 cùng ngày.
-         * Kết quả mong đợi: Hiệu số ngày lịch = 0 -> áp ngưỡng tối thiểu trả về 1 đêm.
+         * Test Case: UT-REN-007 - Biên ngày - Thuê theo ngày trong cùng ngày (09:00 -> 17:00) -> tối thiểu 1 đêm | Loại: Boundary (B) | Hàm: FN-REN-001
+         * Tiền điều kiện: Hệ thống sẵn sàng.
+         * Dữ liệu đầu vào: Phương thức tính giá (pricingMethod): NGAY (Theo ngày); Thời gian Nhận phòng -> Trả phòng cụ thể: 2026-12-02 09:00:00 -> 2026-12-02 17:00:00 (cùng ngày)
+         * Đường đi Basis Path: Basis Path
+         * Kết quả mong đợi: Hiệu số ngày lịch = 0 -> áp mức tối thiểu trả về 1 đêm ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REN-003: Biên ngày - Thuê theo ngày trong cùng ngày -> tối thiểu 1 đêm")
+        @DisplayName("UT-REN-007: Biên ngày - Thuê theo ngày trong cùng ngày (09:00 -> 17:00) -> tối thiểu 1 đêm")
         void utRen003_dailySameDayMinimumOne() {
             LocalDateTime in = LocalDateTime.of(2026, 12, 2, 9, 0);
             LocalDateTime out = LocalDateTime.of(2026, 12, 2, 17, 0);
             assertEquals(1, RentalPricing.billedUnits(PricingMethod.NGAY, in, out));
         }
 
+
         /**
-         * UT-REN-004 | Đường đi P4 (D1 = Đúng, D2 = Sai, D3 = Sai) | Loại: Normal (N)
-         * Đầu vào: Thuê theo ngày từ 23:00 ngày 20 -> 01:00 ngày 21 và 14:00 ngày 20 -> 12:00 ngày 22.
-         * Kết quả mong đợi: Trả về lần lượt 1 đêm và 2 đêm chính xác theo ngày lịch.
+         * Test Case: UT-REN-008 - Thuê theo ngày qua đêm (20/12 23:00 -> 21/12 01:00) -> 1 đêm | Loại: Normal (N) | Hàm: FN-REN-001
+         * Tiền điều kiện: Hệ thống sẵn sàng.
+         * Dữ liệu đầu vào: Phương thức tính giá (pricingMethod): NGAY (Theo ngày); Thời gian Nhận phòng -> Trả phòng cụ thể: 2026-12-20 23:00:00 -> 2026-12-21 01:00:00 (qua 1 đêm)
+         * Đường đi Basis Path: Basis Path
+         * Kết quả mong đợi: Tính đúng số ngày lịch, trả về 1 đêm ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REN-004: Thuê theo ngày qua đêm tính đúng theo ngày lịch (1 đêm và 2 đêm)")
-        void utRen004_dailyAcrossCalendarDays() {
+        @DisplayName("UT-REN-008: Thuê theo ngày qua đêm (20/12 23:00 -> 21/12 01:00) -> 1 đêm")
+        void utRen004a_dailyOneOvernight() {
             assertEquals(1, RentalPricing.billedUnits(PricingMethod.NGAY,
                     LocalDateTime.of(2026, 12, 20, 23, 0),
                     LocalDateTime.of(2026, 12, 21, 1, 0)));
+        }
+
+
+        /**
+         * Test Case: UT-REN-009 - Thuê theo ngày 2 ngày lịch (20/12 14:00 -> 22/12 12:00) -> 2 đêm | Loại: Normal (N) | Hàm: FN-REN-001
+         * Tiền điều kiện: Hệ thống sẵn sàng.
+         * Dữ liệu đầu vào: Phương thức tính giá (pricingMethod): NGAY (Theo ngày); Thời gian Nhận phòng -> Trả phòng cụ thể: 2026-12-20 14:00:00 -> 2026-12-22 12:00:00 (qua 2 đêm)
+         * Đường đi Basis Path: Basis Path
+         * Kết quả mong đợi: Tính đúng số ngày lịch, trả về 2 đêm ((Không phát sinh lỗi))
+         */
+        @Test
+        @DisplayName("UT-REN-009: Thuê theo ngày 2 ngày lịch (20/12 14:00 -> 22/12 12:00) -> 2 đêm")
+        void utRen004b_dailyTwoNights() {
             assertEquals(2, RentalPricing.billedUnits(PricingMethod.NGAY,
                     LocalDateTime.of(2026, 12, 20, 14, 0),
                     LocalDateTime.of(2026, 12, 22, 12, 0)));
@@ -294,13 +375,16 @@ class RentalStayUnitTest {
             return req;
         }
 
+
         /**
-         * UT-REN-005 | Đường đi P1 (D1 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Phiên không có người dùng hoặc nhân viên đã bị khóa.
-         * Kết quả mong đợi: Ném AccessDeniedException; không truy vấn khách hàng và không lưu.
+         * Test Case: UT-REN-010 - Phiên thiếu người dùng hoặc nhân viên bị khóa -> AccessDeniedException | Loại: Abnormal (A) | Hàm: FN-REN-002
+         * Tiền điều kiện: Phiên người dùng chưa đăng nhập (SecurityContext rỗng)
+         * Dữ liệu đầu vào: Chi tiết phòng trong phiếu thuê (mốc 2026-12-02 10:00:00): [] (danh sách rỗng, customerId = 1); Tổng tiền dự kiến xác nhận (expectedTotalAmount): null (không gửi)
+         * Đường đi Basis Path: P1 (D1 = Sai)
+         * Kết quả mong đợi: Dừng xử lý, không truy vấn khách hàng / không khóa phòng / không lưu (Lỗi từ chối quyền nhân viên lập phiếu)
          */
         @Test
-        @DisplayName("UT-REN-005: Phiên thiếu người dùng hoặc nhân viên bị khóa -> AccessDeniedException")
+        @DisplayName("UT-REN-010: Phiên thiếu người dùng hoặc nhân viên bị khóa -> AccessDeniedException")
         void utRen005_unauthenticatedOrInactiveEmployee() {
             SecurityContextHolder.clearContext();
             RentalReceiptCreateRequest req = createReq(1, List.of(), null);
@@ -309,13 +393,16 @@ class RentalStayUnitTest {
             verifyNoInteractions(customerRepository, rentalReceiptRepository);
         }
 
+
         /**
-         * UT-REN-006 | Đường đi P2 (D1 = Đúng, D2 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Nhân viên hợp lệ nhưng không tìm thấy khách hàng đại diện.
-         * Kết quả mong đợi: Ném ResourceNotFoundException; không khóa phòng.
+         * Test Case: UT-REN-011 - Khách hàng đại diện không tồn tại | Loại: Abnormal (A) | Hàm: FN-REN-002
+         * Tiền điều kiện: Nhân viên id = 10 hoạt động; không tìm thấy khách hàng customerId = 99
+         * Dữ liệu đầu vào: Chi tiết phòng trong phiếu thuê (mốc 2026-12-02 10:00:00): [] (danh sách rỗng, customerId = 99); Tổng tiền dự kiến xác nhận (expectedTotalAmount): null (không gửi)
+         * Đường đi Basis Path: P2 (D1 = Đúng, D2 = Sai)
+         * Kết quả mong đợi: Dừng xử lý, không truy vấn khách hàng / không khóa phòng / không lưu (Lỗi không tìm thấy khách hàng)
          */
         @Test
-        @DisplayName("UT-REN-006: Khách hàng đại diện không tồn tại")
+        @DisplayName("UT-REN-011: Khách hàng đại diện không tồn tại")
         void utRen006_customerNotFound() {
             when(customerRepository.findById(99)).thenReturn(Optional.empty());
             RentalReceiptCreateRequest req = createReq(99, List.of(), null);
@@ -324,13 +411,16 @@ class RentalStayUnitTest {
             verifyNoInteractions(roomRepository, rentalReceiptRepository);
         }
 
+
         /**
-         * UT-REN-007 | Đường đi P3 (D4 = Sai, D10 = Đúng) | Loại: Abnormal (A)
-         * Đầu vào: Chi tiết mang mã phòng không có trong kho dữ liệu.
-         * Kết quả mong đợi: Ném BusinessValidationException gom lỗi phòng không tồn tại; không lưu.
+         * Test Case: UT-REN-012 - Chi tiết mang mã phòng không tồn tại | Loại: Abnormal (A) | Hàm: FN-REN-002
+         * Tiền điều kiện: Nhân viên id = 10 & khách hàng id = 1 hợp lệ; Phòng roomId = 999 không tồn tại trong kho dữ liệu
+         * Dữ liệu đầu vào: Chi tiết phòng trong phiếu thuê (mốc 2026-12-02 10:00:00): [{roomId=999, guests=1, 2026-12-02 11:00 -> 2026-12-03 10:00, NGAY}]; Tổng tiền dự kiến xác nhận (expectedTotalAmount): null (không gửi)
+         * Đường đi Basis Path: P3 (D4 = Sai, D10 = Đúng)
+         * Kết quả mong đợi: Gom lỗi nghiệp vụ chi tiết phòng và không lưu phiếu (Lỗi nghiệp vụ chi tiết phiếu thuê không hợp lệ)
          */
         @Test
-        @DisplayName("UT-REN-007: Chi tiết mang mã phòng không tồn tại")
+        @DisplayName("UT-REN-012: Chi tiết mang mã phòng không tồn tại")
         void utRen007_roomNotFoundInDetail() {
             when(customerRepository.findById(1)).thenReturn(Optional.of(customerEntity(1)));
             when(roomRepository.findAllByIdForUpdate(anyCollection())).thenReturn(List.of());
@@ -346,13 +436,16 @@ class RentalStayUnitTest {
             verifyNoInteractions(rentalReceiptRepository);
         }
 
+
         /**
-         * UT-REN-008 | Đường đi P4 (D4 = Đúng, D5 = Sai, D10 = Đúng) | Loại: Abnormal (A)
-         * Đầu vào: Hai dòng đặt cùng một mã phòng 1 trong cùng phiếu thuê.
-         * Kết quả mong đợi: Gom lỗi phòng đã có trong danh sách; không kiểm tra chồng lấn và không lưu.
+         * Test Case: UT-REN-013 - Chọn trùng cùng một phòng hai lần trong phiếu thuê | Loại: Abnormal (A) | Hàm: FN-REN-002
+         * Tiền điều kiện: Nhân viên id = 10 & khách hàng id = 1 hợp lệ
+         * Dữ liệu đầu vào: Chi tiết phòng trong phiếu thuê (mốc 2026-12-02 10:00:00): [{roomId=1, guests=1, 11:00->13:00, GIO}, {roomId=1, guests=1, 14:00->16:00, GIO}]; Tổng tiền dự kiến xác nhận (expectedTotalAmount): null (không gửi)
+         * Đường đi Basis Path: P4 (D4 = Đúng, D5 = Sai, D10 = Đúng)
+         * Kết quả mong đợi: Gom lỗi nghiệp vụ chi tiết phòng và không lưu phiếu (Lỗi nghiệp vụ chi tiết phiếu thuê không hợp lệ)
          */
         @Test
-        @DisplayName("UT-REN-008: Chọn trùng cùng một phòng hai lần trong phiếu thuê")
+        @DisplayName("UT-REN-013: Chọn trùng cùng một phòng hai lần trong phiếu thuê")
         void utRen008_duplicateRoomInReceipt() {
             rooms r1 = roomEntity(1, "P101", RoomStatus.AVAILABLE, standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2));
             when(customerRepository.findById(1)).thenReturn(Optional.of(customerEntity(1)));
@@ -369,13 +462,16 @@ class RentalStayUnitTest {
             verifyNoInteractions(bookingDetailRepository, rentalReceiptRepository);
         }
 
+
         /**
-         * UT-REN-009 | Đường đi P5 (D6 = Đúng, D10 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Phòng đang ở trạng thái Đang bảo trì (hoặc Đang dọn dẹp).
-         * Kết quả mong đợi: Gom lỗi phòng đang bảo trì/dọn dẹp; từ chối tạo phiếu.
+         * Test Case: UT-REN-014 - Phòng đang ở trạng thái bảo trì -> từ chối đặt | Loại: Abnormal (A) | Hàm: FN-REN-002
+         * Tiền điều kiện: Nhân viên id = 10 & khách hàng id = 1 hợp lệ; Phòng id = 1 ("P101") đang ở trạng thái UNDER_MAINTENANCE
+         * Dữ liệu đầu vào: Chi tiết phòng trong phiếu thuê (mốc 2026-12-02 10:00:00): [{roomId=1 (MAINTENANCE), guests=1, 11:00 -> 2026-12-03 10:00, NGAY}]; Tổng tiền dự kiến xác nhận (expectedTotalAmount): null (không gửi)
+         * Đường đi Basis Path: P5 (D6 = Đúng, D10 = Đúng)
+         * Kết quả mong đợi: Gom lỗi nghiệp vụ chi tiết phòng và không lưu phiếu (Lỗi nghiệp vụ chi tiết phiếu thuê không hợp lệ)
          */
         @Test
-        @DisplayName("UT-REN-009: Phòng đang ở trạng thái bảo trì -> từ chối đặt")
+        @DisplayName("UT-REN-014: Phòng đang ở trạng thái bảo trì -> từ chối đặt")
         void utRen009_roomUnderMaintenance() {
             rooms r1 = roomEntity(1, "P101", RoomStatus.UNDER_MAINTENANCE, standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2));
             when(customerRepository.findById(1)).thenReturn(Optional.of(customerEntity(1)));
@@ -390,13 +486,16 @@ class RentalStayUnitTest {
             verifyNoInteractions(rentalReceiptRepository);
         }
 
+
         /**
-         * UT-REN-010 | Đường đi P6 (D7 = Sai, D10 = Đúng) | Loại: Abnormal (A)
-         * Đầu vào: Thời gian nhận bằng hoặc sau thời gian trả.
-         * Kết quả mong đợi: Gom lỗi thời gian nhận phải trước thời gian trả; không lưu.
+         * Test Case: UT-REN-015 - Thời gian nhận bằng hoặc sau thời gian trả | Loại: Abnormal (A) | Hàm: FN-REN-002
+         * Tiền điều kiện: Nhân viên id = 10 & khách hàng id = 1 hợp lệ
+         * Dữ liệu đầu vào: Chi tiết phòng trong phiếu thuê (mốc 2026-12-02 10:00:00): [{roomId=1, guests=1, 2026-12-02 12:00 -> 2026-12-02 12:00, GIO}]; Tổng tiền dự kiến xác nhận (expectedTotalAmount): null (không gửi)
+         * Đường đi Basis Path: P6 (D7 = Sai, D10 = Đúng)
+         * Kết quả mong đợi: Gom lỗi nghiệp vụ chi tiết phòng và không lưu phiếu (Lỗi nghiệp vụ chi tiết phiếu thuê không hợp lệ)
          */
         @Test
-        @DisplayName("UT-REN-010: Thời gian nhận bằng hoặc sau thời gian trả")
+        @DisplayName("UT-REN-015: Thời gian nhận bằng hoặc sau thời gian trả")
         void utRen010_invalidTimeRange() {
             rooms r1 = roomEntity(1, "P101", RoomStatus.AVAILABLE, standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2));
             when(customerRepository.findById(1)).thenReturn(Optional.of(customerEntity(1)));
@@ -412,13 +511,16 @@ class RentalStayUnitTest {
             verifyNoInteractions(rentalReceiptRepository);
         }
 
+
         /**
-         * UT-REN-011 | Đường đi P7 (D8 = Đúng, D10 = Đúng) | Loại: Boundary (B)
-         * Đầu vào: Biên sức chứa tối đa + 1 (nhập 3 khách cho phòng tối đa 2 khách).
-         * Kết quả mong đợi: Gom lỗi vượt sức chứa tối đa của phòng; không lưu.
+         * Test Case: UT-REN-016 - Biên sức chứa - Số khách = sức chứa tối đa + 1 | Loại: Boundary (B) | Hàm: FN-REN-002
+         * Tiền điều kiện: Nhân viên id = 10 & khách hàng id = 1 hợp lệ
+         * Dữ liệu đầu vào: Chi tiết phòng trong phiếu thuê (mốc 2026-12-02 10:00:00): [{roomId=1, guests=3 (biên > max 2), 11:00 -> 2026-12-03 10:00, NGAY}]; Tổng tiền dự kiến xác nhận (expectedTotalAmount): null (không gửi)
+         * Đường đi Basis Path: P7 (D8 = Đúng, D10 = Đúng)
+         * Kết quả mong đợi: Gom lỗi nghiệp vụ chi tiết phòng và không lưu phiếu (Lỗi nghiệp vụ chi tiết phiếu thuê không hợp lệ)
          */
         @Test
-        @DisplayName("UT-REN-011: Biên sức chứa - Số khách = sức chứa tối đa + 1")
+        @DisplayName("UT-REN-016: Biên sức chứa - Số khách = sức chứa tối đa + 1")
         void utRen011_exceedsMaxOccupancy() {
             rooms r1 = roomEntity(1, "P101", RoomStatus.AVAILABLE, standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2));
             when(customerRepository.findById(1)).thenReturn(Optional.of(customerEntity(1)));
@@ -433,13 +535,16 @@ class RentalStayUnitTest {
             verifyNoInteractions(rentalReceiptRepository);
         }
 
+
         /**
-         * UT-REN-012 | Đường đi P8 (D9 = Đúng, D10 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Chọn thuê theo giờ nhưng giá giờ của loại phòng = 0.
-         * Kết quả mong đợi: Gom lỗi không xác định được đơn giá hợp lệ; không lưu.
+         * Test Case: UT-REN-017 - Đơn giá phòng theo phương thức chọn bằng 0 hoặc chưa cấu hình | Loại: Abnormal (A) | Hàm: FN-REN-002
+         * Tiền điều kiện: Nhân viên id = 10 & khách hàng id = 1 hợp lệ; Phòng id = 1 ("P101") có giá 500.000/ngày, 0/giờ (chưa cấu hình giá giờ)
+         * Dữ liệu đầu vào: Chi tiết phòng trong phiếu thuê (mốc 2026-12-02 10:00:00): [{roomId=1 (hourlyRate=0), guests=1, 11:00 -> 13:00, GIO}]; Tổng tiền dự kiến xác nhận (expectedTotalAmount): null (không gửi)
+         * Đường đi Basis Path: P8 (D9 = Đúng, D10 = Đúng)
+         * Kết quả mong đợi: Gom lỗi nghiệp vụ chi tiết phòng và không lưu phiếu (Lỗi nghiệp vụ chi tiết phiếu thuê không hợp lệ)
          */
         @Test
-        @DisplayName("UT-REN-012: Đơn giá phòng theo phương thức chọn bằng 0 hoặc chưa cấu hình")
+        @DisplayName("UT-REN-017: Đơn giá phòng theo phương thức chọn bằng 0 hoặc chưa cấu hình")
         void utRen012_zeroUnitPrice() {
             rooms r1 = roomEntity(1, "P101", RoomStatus.AVAILABLE, standardType(new BigDecimal("500000"), BigDecimal.ZERO, 2));
             when(customerRepository.findById(1)).thenReturn(Optional.of(customerEntity(1)));
@@ -454,13 +559,16 @@ class RentalStayUnitTest {
             verifyNoInteractions(rentalReceiptRepository);
         }
 
+
         /**
-         * UT-REN-013 | Đường đi P9 (D10 = Sai, D11 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Kiểm tra chi tiết đạt nhưng phòng bị chồng lấn lịch với lượt RESERVED/CHECKED_IN hiện có.
-         * Kết quả mong đợi: Ném RoomUnavailableException kèm ID phòng không khả dụng; không lưu.
+         * Test Case: UT-REN-018 - Phòng bị chồng lấn lịch đặt/lưu trú -> RoomUnavailableException | Loại: Abnormal (A) | Hàm: FN-REN-002
+         * Tiền điều kiện: Nhân viên id = 10 & khách hàng id = 1 hợp lệ; Phòng id = 1 ("P101") đang có lịch đặt/lưu trú chồng lấn [2026-12-02 11:00, 2026-12-03 10:00)
+         * Dữ liệu đầu vào: Chi tiết phòng trong phiếu thuê (mốc 2026-12-02 10:00:00): [{roomId=1, guests=1, 2026-12-02 11:00 -> 2026-12-03 10:00, NGAY}]; Tổng tiền dự kiến xác nhận (expectedTotalAmount): null (không gửi)
+         * Đường đi Basis Path: P9 (D10 = Sai, D11 = Đúng)
+         * Kết quả mong đợi: Không lưu phiếu thuê do phòng trùng lịch hoặc biến động giá (Lỗi phòng không còn khả dụng / trùng lịch đặt)
          */
         @Test
-        @DisplayName("UT-REN-013: Phòng bị chồng lấn lịch đặt/lưu trú -> RoomUnavailableException")
+        @DisplayName("UT-REN-018: Phòng bị chồng lấn lịch đặt/lưu trú -> RoomUnavailableException")
         void utRen013_scheduleOverlap() {
             rooms r1 = roomEntity(1, "P101", RoomStatus.AVAILABLE, standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2));
             LocalDateTime in = FIXED_NOW.plusHours(1);
@@ -479,13 +587,16 @@ class RentalStayUnitTest {
             verifyNoInteractions(rentalReceiptRepository);
         }
 
+
         /**
-         * UT-REN-014 | Đường đi P10 (D11 = Sai, D12 = Đúng) | Loại: Abnormal (A)
-         * Đầu vào: Máy chủ tính tổng = 500.000 nhưng người dùng xác nhận expectedTotalAmount = 400.000.
-         * Kết quả mong đợi: Ném PriceChangedException kèm bảng tính mới; không lưu.
+         * Test Case: UT-REN-019 - Tổng tiền máy chủ tính khác tổng tiền dự kiến gửi kèm | Loại: Abnormal (A) | Hàm: FN-REN-002
+         * Tiền điều kiện: Nhân viên id = 10 & khách hàng id = 1 hợp lệ; Phòng id = 1 ("P101") có đơn giá ngày = 600.000/ngày (cao hơn giá cũ 500.000)
+         * Dữ liệu đầu vào: Chi tiết phòng trong phiếu thuê (mốc 2026-12-02 10:00:00): [{roomId=1, guests=1, 2026-12-02 11:00 -> 2026-12-03 10:00, NGAY}]; Tổng tiền dự kiến xác nhận (expectedTotalAmount): 500.000 (lệch giá máy chủ tính 600.000)
+         * Đường đi Basis Path: P10 (D11 = Sai, D12 = Đúng)
+         * Kết quả mong đợi: Không lưu phiếu thuê do phòng trùng lịch hoặc biến động giá (Lỗi biến động chi phí cần xác nhận lại)
          */
         @Test
-        @DisplayName("UT-REN-014: Tổng tiền máy chủ tính khác tổng tiền dự kiến gửi kèm")
+        @DisplayName("UT-REN-019: Tổng tiền máy chủ tính khác tổng tiền dự kiến gửi kèm")
         void utRen014_priceChanged() {
             rooms r1 = roomEntity(1, "P101", RoomStatus.AVAILABLE, standardType(new BigDecimal("600000"), new BigDecimal("150000"), 2));
             LocalDateTime in = FIXED_NOW.plusHours(1);
@@ -503,13 +614,16 @@ class RentalStayUnitTest {
             verifyNoInteractions(rentalReceiptRepository);
         }
 
+
         /**
-         * UT-REN-015 | Đường đi P11 (D12 = Sai, D13 = Đúng SQLState 23P01) | Loại: Abnormal (A)
-         * Tiền điều kiện: Kho dữ liệu ném ngoại lệ loại trừ (23P01) do đặt đồng thời khi lưu.
-         * Kết quả mong đợi: Dịch thành RoomUnavailableException.
+         * Test Case: UT-REN-020 - Kho dữ liệu báo chồng lấn đồng thời khi lưu (SQLState 23P01) | Loại: Abnormal (A) | Hàm: FN-REN-002
+         * Tiền điều kiện: Nhân viên id = 10 & khách hàng id = 1 hợp lệ; Kho dữ liệu ném SQLState 23P01 (vi phạm loại trừ chồng lấn đồng thời) khi lưu
+         * Dữ liệu đầu vào: Chi tiết phòng trong phiếu thuê (mốc 2026-12-02 10:00:00): [{roomId=1, guests=1, 2026-12-02 11:00 -> 2026-12-03 10:00, NGAY}]; Tổng tiền dự kiến xác nhận (expectedTotalAmount): null (không gửi)
+         * Đường đi Basis Path: P11 (D12 = Sai, D13 = Đúng SQLState 23P01)
+         * Kết quả mong đợi: Hoàn tác giao dịch toàn bộ phiếu thuê (Lỗi phòng không còn khả dụng / trùng lịch đặt)
          */
         @Test
-        @DisplayName("UT-REN-015: Kho dữ liệu báo chồng lấn đồng thời khi lưu (SQLState 23P01)")
+        @DisplayName("UT-REN-020: Kho dữ liệu báo chồng lấn đồng thời khi lưu (SQLState 23P01)")
         void utRen015_concurrentOverlap23P01() {
             rooms r1 = roomEntity(1, "P101", RoomStatus.AVAILABLE, standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2));
             when(customerRepository.findById(1)).thenReturn(Optional.of(customerEntity(1)));
@@ -523,13 +637,16 @@ class RentalStayUnitTest {
                             detailReq(1, 1, FIXED_NOW.plusHours(1), FIXED_NOW.plusDays(1), PricingMethod.NGAY)), null)));
         }
 
+
         /**
-         * UT-REN-016 | Đường đi P12 (D12 = Sai, D13 = Đúng SQLState 23514) | Loại: Abnormal (A)
-         * Tiền điều kiện: Kho dữ liệu ném ngoại lệ CHECK constraint (23514) với thông điệp tiếng Việt.
-         * Kết quả mong đợi: Dịch thành BusinessValidationException chứa thông điệp tiếng Việt hợp lệ.
+         * Test Case: UT-REN-021 - Kho dữ liệu báo vi phạm ràng buộc kiểm tra (SQLState 23514) | Loại: Abnormal (A) | Hàm: FN-REN-002
+         * Tiền điều kiện: Nhân viên id = 10 & khách hàng id = 1 hợp lệ; Kho dữ liệu ném SQLState 23514 ("Vi phạm quy tắc ngày") khi lưu
+         * Dữ liệu đầu vào: Chi tiết phòng trong phiếu thuê (mốc 2026-12-02 10:00:00): [{roomId=1, guests=1, 2026-12-02 11:00 -> 2026-12-03 10:00, NGAY}]; Tổng tiền dự kiến xác nhận (expectedTotalAmount): null (không gửi)
+         * Đường đi Basis Path: P12 (D12 = Sai, D13 = Đúng SQLState 23514)
+         * Kết quả mong đợi: Hoàn tác giao dịch toàn bộ phiếu thuê (Lỗi vi phạm ràng buộc dữ liệu ở kho lưu trữ)
          */
         @Test
-        @DisplayName("UT-REN-016: Kho dữ liệu báo vi phạm ràng buộc kiểm tra (SQLState 23514)")
+        @DisplayName("UT-REN-021: Kho dữ liệu báo vi phạm ràng buộc kiểm tra (SQLState 23514)")
         void utRen016_dbCheckConstraint23514() {
             rooms r1 = roomEntity(1, "P101", RoomStatus.AVAILABLE, standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2));
             when(customerRepository.findById(1)).thenReturn(Optional.of(customerEntity(1)));
@@ -546,13 +663,16 @@ class RentalStayUnitTest {
             assertEquals("Vi phạm quy tắc ngày", ex.getMessage());
         }
 
+
         /**
-         * UT-REN-017 | Đường đi P13 (D12 = Sai, không gửi expectedTotalAmount) | Loại: Normal (N)
-         * Đầu vào: 1 phòng hợp lệ, bỏ qua expectedTotalAmount (null).
-         * Kết quả mong đợi: Tạo phiếu DA_XAC_NHAN, chi tiết RESERVED, gắn đúng nhân viên và làm mới kết quả.
+         * Test Case: UT-REN-022 - Tạo phiếu thuê 1 phòng hợp lệ (bỏ qua tổng tiền dự kiến) | Loại: Normal (N) | Hàm: FN-REN-002
+         * Tiền điều kiện: Nhân viên id = 10 & khách hàng id = 1 hợp lệ
+         * Dữ liệu đầu vào: Chi tiết phòng trong phiếu thuê (mốc 2026-12-02 10:00:00): [{roomId=1, guests=2, 2026-12-02 11:00 -> 2026-12-03 10:00, NGAY}]; Tổng tiền dự kiến xác nhận (expectedTotalAmount): null (không gửi)
+         * Đường đi Basis Path: P13 (D12 = Sai, không gửi expectedTotalAmount)
+         * Kết quả mong đợi: Tạo phiếu DA_XAC_NHAN, chi tiết RESERVED, tổng dự kiến 500.000 và đọc lại mã phiếu ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REN-017: Tạo phiếu thuê 1 phòng hợp lệ (bỏ qua tổng tiền dự kiến)")
+        @DisplayName("UT-REN-022: Tạo phiếu thuê 1 phòng hợp lệ (bỏ qua tổng tiền dự kiến)")
         void utRen017_createSingleRoomWithoutExpectedTotal() {
             rooms r1 = roomEntity(1, "P101", RoomStatus.AVAILABLE, standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2));
             when(customerRepository.findById(1)).thenReturn(Optional.of(customerEntity(1)));
@@ -576,13 +696,16 @@ class RentalStayUnitTest {
             verify(entityManager).refresh(any(rental_receipts.class));
         }
 
+
         /**
-         * UT-REN-018 | Đường đi P14 (nhiều phòng, tổng tiền khớp) | Loại: Normal (N)
-         * Đầu vào: 2 phòng hợp lệ (1 phòng thuê NGAY = 500.000, 1 phòng thuê GIO 2 giờ = 300.000), tổng dự kiến 800.000.
-         * Kết quả mong đợi: Lưu nguyên tử cả 2 chi tiết; trả về tổng tiền khớp = 800.000.
+         * Test Case: UT-REN-023 - Tạo phiếu gồm 2 phòng (1 thuê ngày, 1 thuê giờ) với tổng tiền khớp máy chủ | Loại: Normal (N) | Hàm: FN-REN-002
+         * Tiền điều kiện: Nhân viên id = 10 & khách hàng id = 1 hợp lệ
+         * Dữ liệu đầu vào: Chi tiết phòng trong phiếu thuê (mốc 2026-12-02 10:00:00): [{roomId=1, guests=1, 11:00->2026-12-03 10:00, NGAY}, {roomId=2, guests=1, 11:00->13:00, GIO}]; Tổng tiền dự kiến xác nhận (expectedTotalAmount): 800.000 (khớp 500.000 + 300.000)
+         * Đường đi Basis Path: P14 (nhiều phòng, tổng tiền khớp)
+         * Kết quả mong đợi: Lưu nguyên tử 2 chi tiết (NGAY 500.000 + GIO 300.000); trả về tổng tiền = 800.000 ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REN-018: Tạo phiếu gồm 2 phòng (1 thuê ngày, 1 thuê giờ) với tổng tiền khớp máy chủ")
+        @DisplayName("UT-REN-023: Tạo phiếu gồm 2 phòng (1 thuê ngày, 1 thuê giờ) với tổng tiền khớp máy chủ")
         void utRen018_createMultipleRoomsWithMatchingTotal() {
             rooms r1 = roomEntity(1, "P101", RoomStatus.AVAILABLE, standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2));
             rooms r2 = roomEntity(2, "P102", RoomStatus.AVAILABLE, standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2));
@@ -622,13 +745,16 @@ class RentalStayUnitTest {
             return r;
         }
 
+
         /**
-         * UT-REN-019 | Đường đi P1 (D1 = Sai) | Loại: Abnormal (A)
-         * Đầu vào: Chi tiết thuộc phiếu số 2 nhưng gọi hủy dưới mã phiếu số 1.
-         * Kết quả mong đợi: Ném ResourceNotFoundException; không khóa và không lưu.
+         * Test Case: UT-REN-024 - Chi tiết đặt phòng không thuộc mã phiếu thuê yêu cầu | Loại: Abnormal (A) | Hàm: FN-REN-003
+         * Tiền điều kiện: Chi tiết id = 100 thuộc phiếu số 2 nhưng gọi hủy dưới mã phiếu số 1
+         * Dữ liệu đầu vào: Lý do hủy chi tiết: "Khách đổi lịch"
+         * Đường đi Basis Path: P1 (D1 = Sai)
+         * Kết quả mong đợi: Không khóa bản ghi và không lưu (Lỗi không tìm thấy phiếu thuê hoặc chi tiết)
          */
         @Test
-        @DisplayName("UT-REN-019: Chi tiết đặt phòng không thuộc mã phiếu thuê yêu cầu")
+        @DisplayName("UT-REN-024: Chi tiết đặt phòng không thuộc mã phiếu thuê yêu cầu")
         void utRen019_detailBelongsToDifferentReceipt() {
             when(bookingDetailRepository.findReceiptIdById(100)).thenReturn(Optional.of(2));
 
@@ -637,13 +763,16 @@ class RentalStayUnitTest {
             verifyNoInteractions(roomRepository, rentalReceiptRepository);
         }
 
+
         /**
-         * UT-REN-020 | Đường đi P2 (D1 = Đúng, D2 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Không tìm thấy phiếu thuê khi thực hiện khóa bản ghi.
-         * Kết quả mong đợi: Ném ResourceNotFoundException; không lưu.
+         * Test Case: UT-REN-025 - Không tìm thấy phiếu thuê khi khóa bản ghi | Loại: Abnormal (A) | Hàm: FN-REN-003
+         * Tiền điều kiện: Chi tiết id = 100 thuộc phiếu số 1 nhưng không tìm thấy phiếu khi khóa bản ghi
+         * Dữ liệu đầu vào: Lý do hủy chi tiết: "Khách hủy"
+         * Đường đi Basis Path: P2 (D1 = Đúng, D2 = Sai)
+         * Kết quả mong đợi: Dừng xử lý, giữ nguyên trạng thái chi tiết và phiếu (Lỗi không tìm thấy phiếu thuê hoặc chi tiết)
          */
         @Test
-        @DisplayName("UT-REN-020: Không tìm thấy phiếu thuê khi khóa bản ghi")
+        @DisplayName("UT-REN-025: Không tìm thấy phiếu thuê khi khóa bản ghi")
         void utRen020_receiptNotFoundOnLock() {
             when(bookingDetailRepository.findReceiptIdById(100)).thenReturn(Optional.of(1));
             when(bookingDetailRepository.findRoomIdById(100)).thenReturn(Optional.of(5));
@@ -654,13 +783,16 @@ class RentalStayUnitTest {
             verify(bookingDetailRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-REN-021 | Đường đi P3 (D2 = Đúng, D3 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Chi tiết đang ở CHECKED_IN (không ở RESERVED).
-         * Kết quả mong đợi: Ném BusinessValidationException; giữ nguyên trạng thái.
+         * Test Case: UT-REN-026 - Chi tiết không ở trạng thái RESERVED -> từ chối hủy | Loại: Abnormal (A) | Hàm: FN-REN-003
+         * Tiền điều kiện: Phiếu DANG_LUU_TRU có chi tiết id = 100 ("P201") đang ở CHECKED_IN
+         * Dữ liệu đầu vào: Lý do hủy chi tiết: "Khách hủy"
+         * Đường đi Basis Path: P3 (D2 = Đúng, D3 = Sai)
+         * Kết quả mong đợi: Dừng xử lý, giữ nguyên trạng thái chi tiết và phiếu (Lỗi chi tiết không hợp lệ hoặc đã được xử lý)
          */
         @Test
-        @DisplayName("UT-REN-021: Chi tiết không ở trạng thái RESERVED -> từ chối hủy")
+        @DisplayName("UT-REN-026: Chi tiết không ở trạng thái RESERVED -> từ chối hủy")
         void utRen021_detailNotReserved() {
             rental_receipts rec = receipt(1, ReceiptStatus.DANG_LUU_TRU);
             rooms r1 = roomEntity(5, "P201", RoomStatus.AVAILABLE, standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2));
@@ -676,13 +808,16 @@ class RentalStayUnitTest {
             verify(bookingDetailRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-REN-022 | Đường đi P4 (D3 = Đúng, D4 = Đúng) | Loại: Normal (N)
-         * Tiền điều kiện: Phiếu có 1 chi tiết RESERVED + 1 chi tiết CHECKED_IN; hủy chi tiết RESERVED.
-         * Kết quả mong đợi: Chi tiết -> CANCELLED (cắt khoảng trắng lý do); phiếu giữ DANG_LUU_TRU.
+         * Test Case: UT-REN-027 - Hủy 1 chi tiết RESERVED khi phiếu còn chi tiết CHECKED_IN -> phiếu giữ DANG_LUU_TRU | Loại: Normal (N) | Hàm: FN-REN-003
+         * Tiền điều kiện: Phiếu DANG_LUU_TRU có id = 100 (RESERVED) và id = 101 (CHECKED_IN)
+         * Dữ liệu đầu vào: Lý do hủy chi tiết: "  Khách bận việc  "
+         * Đường đi Basis Path: P4 (D3 = Đúng, D4 = Đúng)
+         * Kết quả mong đợi: Chi tiết id = 100 -> CANCELLED (lý do cắt thành "Khách bận việc"); phiếu giữ DANG_LUU_TRU ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REN-022: Hủy 1 chi tiết RESERVED khi phiếu còn chi tiết CHECKED_IN -> phiếu giữ DANG_LUU_TRU")
+        @DisplayName("UT-REN-027: Hủy 1 chi tiết RESERVED khi phiếu còn chi tiết CHECKED_IN -> phiếu giữ DANG_LUU_TRU")
         void utRen022_cancelDetailKeepsInStayStatus() {
             rental_receipts rec = receipt(1, ReceiptStatus.DANG_LUU_TRU);
             room_types rt = standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2);
@@ -703,13 +838,16 @@ class RentalStayUnitTest {
             assertEquals(ReceiptStatus.DANG_LUU_TRU, res.getReceiptStatus());
         }
 
+
         /**
-         * UT-REN-023 | Đường đi P5 (D4 = Sai, D5 = Đúng) | Loại: Normal (N)
-         * Tiền điều kiện: Phiếu có 2 chi tiết RESERVED; hủy 1 chi tiết.
-         * Kết quả mong đợi: Phiếu giữ nguyên trạng thái DA_XAC_NHAN.
+         * Test Case: UT-REN-028 - Hủy 1 trong 2 chi tiết RESERVED -> phiếu giữ DA_XAC_NHAN | Loại: Normal (N) | Hàm: FN-REN-003
+         * Tiền điều kiện: Phiếu DA_XAC_NHAN có id = 100 (RESERVED) và id = 101 (RESERVED)
+         * Dữ liệu đầu vào: Lý do hủy chi tiết: "Đổi kế hoạch"
+         * Đường đi Basis Path: P5 (D4 = Sai, D5 = Đúng)
+         * Kết quả mong đợi: Chi tiết id = 100 -> CANCELLED; phiếu giữ nguyên DA_XAC_NHAN ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REN-023: Hủy 1 trong 2 chi tiết RESERVED -> phiếu giữ DA_XAC_NHAN")
+        @DisplayName("UT-REN-028: Hủy 1 trong 2 chi tiết RESERVED -> phiếu giữ DA_XAC_NHAN")
         void utRen023_cancelOneOfTwoReservedKeepsConfirmed() {
             rental_receipts rec = receipt(1, ReceiptStatus.DA_XAC_NHAN);
             room_types rt = standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2);
@@ -729,13 +867,16 @@ class RentalStayUnitTest {
             assertEquals(ReceiptStatus.DA_XAC_NHAN, res.getReceiptStatus());
         }
 
+
         /**
-         * UT-REN-024 | Đường đi P6 (D4 = Sai, D5 = Sai, D6 = Đúng) | Loại: Normal (N)
-         * Tiền điều kiện: Phiếu có 1 chi tiết CHECKED_OUT + 1 chi tiết RESERVED; hủy chi tiết RESERVED.
-         * Kết quả mong đợi: Phiếu tự động chuyển sang DA_TRA_PHONG.
+         * Test Case: UT-REN-029 - Hủy chi tiết RESERVED khi chi tiết còn lại đã CHECKED_OUT -> phiếu DA_TRA_PHONG | Loại: Normal (N) | Hàm: FN-REN-003
+         * Tiền điều kiện: Phiếu DA_XAC_NHAN có id = 100 (RESERVED) và id = 101 (CHECKED_OUT)
+         * Dữ liệu đầu vào: Lý do hủy chi tiết: "Không dùng thêm"
+         * Đường đi Basis Path: P6 (D4 = Sai, D5 = Sai, D6 = Đúng)
+         * Kết quả mong đợi: Chi tiết id = 100 -> CANCELLED; phiếu tự động chuyển sang DA_TRA_PHONG ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REN-024: Hủy chi tiết RESERVED khi chi tiết còn lại đã CHECKED_OUT -> phiếu DA_TRA_PHONG")
+        @DisplayName("UT-REN-029: Hủy chi tiết RESERVED khi chi tiết còn lại đã CHECKED_OUT -> phiếu DA_TRA_PHONG")
         void utRen024_cancelReservedWithCheckedOutBecomesCheckedOutReceipt() {
             rental_receipts rec = receipt(1, ReceiptStatus.DA_XAC_NHAN);
             room_types rt = standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2);
@@ -754,13 +895,16 @@ class RentalStayUnitTest {
             assertEquals(ReceiptStatus.DA_TRA_PHONG, res.getReceiptStatus());
         }
 
+
         /**
-         * UT-REN-025 | Đường đi P7 (D4..D6 = Sai) | Loại: Normal (N)
-         * Tiền điều kiện: Hủy chi tiết RESERVED cuối cùng của phiếu (các chi tiết khác đã CANCELLED).
-         * Kết quả mong đợi: Phiếu chuyển sang DA_HUY và ghi nhận thời điểm, người và lý do hủy phiếu.
+         * Test Case: UT-REN-030 - Hủy chi tiết RESERVED cuối cùng -> phiếu chuyển sang DA_HUY | Loại: Normal (N) | Hàm: FN-REN-003
+         * Tiền điều kiện: Phiếu DA_XAC_NHAN chỉ còn chi tiết cuối cùng id = 100 (RESERVED)
+         * Dữ liệu đầu vào: Lý do hủy chi tiết: "Hủy toàn bộ"
+         * Đường đi Basis Path: P7 (D4..D6 = Sai)
+         * Kết quả mong đợi: Chi tiết id = 100 -> CANCELLED; phiếu chuyển sang DA_HUY kèm lý do "Hủy toàn bộ" ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REN-025: Hủy chi tiết RESERVED cuối cùng -> phiếu chuyển sang DA_HUY")
+        @DisplayName("UT-REN-030: Hủy chi tiết RESERVED cuối cùng -> phiếu chuyển sang DA_HUY")
         void utRen025_cancelLastReservedCancelsReceipt() {
             rental_receipts rec = receipt(1, ReceiptStatus.DA_XAC_NHAN);
             room_types rt = standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2);
@@ -779,13 +923,16 @@ class RentalStayUnitTest {
             assertEquals("Hủy toàn bộ", res.getCancelReason());
         }
 
+
         /**
-         * UT-REN-026 | Đường đi P8 (D3 = Đúng, D7 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Quá trình lưu xuống kho dữ liệu ném ngoại lệ ràng buộc DB (23514).
-         * Kết quả mong đợi: Dịch thành BusinessValidationException phù hợp và hoàn tác.
+         * Test Case: UT-REN-031 - Lỗi ràng buộc DB khi lưu cập nhật hủy chi tiết (SQLState 23514) | Loại: Abnormal (A) | Hàm: FN-REN-003
+         * Tiền điều kiện: Phiếu DA_XAC_NHAN có id = 100 (RESERVED); lưu DB ném SQLState 23514 ("Lý do không hợp lệ")
+         * Dữ liệu đầu vào: Lý do hủy chi tiết: "Lý do"
+         * Đường đi Basis Path: P8 (D3 = Đúng, D7 = Đúng)
+         * Kết quả mong đợi: Hoàn tác giao dịch hủy chi tiết (Lỗi vi phạm ràng buộc dữ liệu khi lưu)
          */
         @Test
-        @DisplayName("UT-REN-026: Lỗi ràng buộc DB khi lưu cập nhật hủy chi tiết (SQLState 23514)")
+        @DisplayName("UT-REN-031: Lỗi ràng buộc DB khi lưu cập nhật hủy chi tiết (SQLState 23514)")
         void utRen026_dbConstraintOnCancelDetail() {
             rental_receipts rec = receipt(1, ReceiptStatus.DA_XAC_NHAN);
             room_types rt = standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2);
@@ -820,13 +967,16 @@ class RentalStayUnitTest {
             return r;
         }
 
+
         /**
-         * UT-REN-027 | Đường đi P1 (D1 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Mã phiếu thuê không tồn tại.
-         * Kết quả mong đợi: Ném ResourceNotFoundException; không khóa và không lưu.
+         * Test Case: UT-REN-032 - Mã phiếu thuê không tồn tại | Loại: Abnormal (A) | Hàm: FN-REN-004
+         * Tiền điều kiện: Mã phiếu thuê receiptId = 99 không tồn tại trong hệ thống
+         * Dữ liệu đầu vào: Lý do hủy toàn bộ phiếu: "Hủy"
+         * Đường đi Basis Path: P1 (D1 = Sai)
+         * Kết quả mong đợi: Không khóa phòng và không lưu (Lỗi không tìm thấy phiếu thuê)
          */
         @Test
-        @DisplayName("UT-REN-027: Mã phiếu thuê không tồn tại")
+        @DisplayName("UT-REN-032: Mã phiếu thuê không tồn tại")
         void utRen027_receiptNotFound() {
             when(bookingDetailRepository.findRoomIdsByReceiptId(99)).thenReturn(List.of());
 
@@ -835,13 +985,16 @@ class RentalStayUnitTest {
             verifyNoInteractions(roomRepository, rentalReceiptRepository);
         }
 
+
         /**
-         * UT-REN-028 | Đường đi P2 (D1 = Đúng, D2 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Phiếu có 1 chi tiết RESERVED và 1 chi tiết CHECKED_IN.
-         * Kết quả mong đợi: Ném BusinessValidationException; không thay đổi trạng thái nào.
+         * Test Case: UT-REN-033 - Phiếu đã có phòng CHECKED_IN -> từ chối hủy toàn bộ | Loại: Abnormal (A) | Hàm: FN-REN-004
+         * Tiền điều kiện: Phiếu id = 1 (DANG_LUU_TRU) có id = 100 (RESERVED) và id = 101 (CHECKED_IN)
+         * Dữ liệu đầu vào: Lý do hủy toàn bộ phiếu: "Hủy"
+         * Đường đi Basis Path: P2 (D1 = Đúng, D2 = Sai)
+         * Kết quả mong đợi: Không thay đổi trạng thái phiếu hoặc bất kỳ chi tiết nào (Lỗi phiếu thuê không đủ điều kiện hủy toàn bộ)
          */
         @Test
-        @DisplayName("UT-REN-028: Phiếu đã có phòng CHECKED_IN -> từ chối hủy toàn bộ")
+        @DisplayName("UT-REN-033: Phiếu đã có phòng CHECKED_IN -> từ chối hủy toàn bộ")
         void utRen028_hasCheckedInDetailRejected() {
             rental_receipts rec = receipt(1, ReceiptStatus.DANG_LUU_TRU);
             room_types rt = standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2);
@@ -859,13 +1012,16 @@ class RentalStayUnitTest {
             verify(bookingDetailRepository, never()).saveAllAndFlush(anyList());
         }
 
+
         /**
-         * UT-REN-029 | Đường đi P3 (D2 = Đúng, mọi chi tiết RESERVED) | Loại: Normal (N)
-         * Tiền điều kiện: Phiếu DA_XAC_NHAN có 2 chi tiết đều ở RESERVED.
-         * Kết quả mong đợi: Chuyển cả 2 chi tiết sang CANCELLED, phiếu sang DA_HUY trong cùng giao dịch.
+         * Test Case: UT-REN-034 - Hủy toàn bộ phiếu DA_XAC_NHAN gồm 2 chi tiết RESERVED | Loại: Normal (N) | Hàm: FN-REN-004
+         * Tiền điều kiện: Phiếu id = 1 (DA_XAC_NHAN) gồm 2 chi tiết id = 100, id = 101 đều đang RESERVED
+         * Dữ liệu đầu vào: Lý do hủy toàn bộ phiếu: "  Đoàn hủy lịch  "
+         * Đường đi Basis Path: P3 (D2 = Đúng, mọi chi tiết RESERVED)
+         * Kết quả mong đợi: Chuyển cả id = 100, id = 101 sang CANCELLED, phiếu sang DA_HUY (lý do "Đoàn hủy lịch") ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REN-029: Hủy toàn bộ phiếu DA_XAC_NHAN gồm 2 chi tiết RESERVED")
+        @DisplayName("UT-REN-034: Hủy toàn bộ phiếu DA_XAC_NHAN gồm 2 chi tiết RESERVED")
         void utRen029_cancelAllReservedDetailsSuccess() {
             rental_receipts rec = receipt(1, ReceiptStatus.DA_XAC_NHAN);
             room_types rt = standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2);
@@ -888,13 +1044,16 @@ class RentalStayUnitTest {
             verify(rentalReceiptRepository).saveAndFlush(rec);
         }
 
+
         /**
-         * UT-REN-030 | Đường đi P4 (có chi tiết đã CANCELLED trước đó) | Loại: Normal (N)
-         * Tiền điều kiện: Phiếu DA_XAC_NHAN có 1 chi tiết đã CANCELLED trước đó và 1 chi tiết RESERVED.
-         * Kết quả mong đợi: Chi tiết đã hủy trước giữ nguyên thời điểm & lý do cũ; chi tiết còn lại chuyển CANCELLED.
+         * Test Case: UT-REN-035 - Chi tiết đã hủy trước giữ nguyên lịch sử hủy cũ; chi tiết RESERVED chuyển CANCELLED | Loại: Normal (N) | Hàm: FN-REN-004
+         * Tiền điều kiện: Phiếu id = 1 (DA_XAC_NHAN) gồm id = 100 đã CANCELLED từ 2026-12-01 10:00 và id = 101 (RESERVED)
+         * Dữ liệu đầu vào: Lý do hủy toàn bộ phiếu: "Hủy"
+         * Đường đi Basis Path: P4 (có chi tiết đã CANCELLED trước đó)
+         * Kết quả mong đợi: Giữ nguyên thời điểm/lý do hủy cũ (2026-12-01 10:00) của id = 100; chỉ hủy id = 101 còn lại ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REN-030: Chi tiết đã hủy trước giữ nguyên lịch sử hủy cũ; chi tiết RESERVED chuyển CANCELLED")
+        @DisplayName("UT-REN-035: Chi tiết đã hủy trước giữ nguyên lịch sử hủy cũ; chi tiết RESERVED chuyển CANCELLED")
         void utRen030_preservesPreviouslyCancelledDetailHistory() {
             rental_receipts rec = receipt(1, ReceiptStatus.DA_XAC_NHAN);
             room_types rt = standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2);
@@ -919,13 +1078,16 @@ class RentalStayUnitTest {
             assertEquals("Lý do mới", reserved.getCancelReason());
         }
 
+
         /**
-         * UT-REN-031 | Đường đi P5 (D5 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Kho dữ liệu phát sinh lỗi vi phạm ràng buộc khi lưu.
-         * Kết quả mong đợi: Dịch lỗi nghiệp vụ để hoàn tác toàn bộ giao dịch hủy.
+         * Test Case: UT-REN-036 - Lỗi ràng buộc DB khi lưu hủy toàn bộ phiếu (SQLState 23514) | Loại: Abnormal (A) | Hàm: FN-REN-004
+         * Tiền điều kiện: Phiếu id = 1 (DA_XAC_NHAN) có id = 100 (RESERVED); DB ném SQLState 23514 ("Vi phạm hủy")
+         * Dữ liệu đầu vào: Lý do hủy toàn bộ phiếu: "Hủy"
+         * Đường đi Basis Path: P5 (D5 = Đúng)
+         * Kết quả mong đợi: Hoàn tác toàn bộ giao dịch hủy phiếu (Lỗi vi phạm ràng buộc dữ liệu khi lưu)
          */
         @Test
-        @DisplayName("UT-REN-031: Lỗi ràng buộc DB khi lưu hủy toàn bộ phiếu (SQLState 23514)")
+        @DisplayName("UT-REN-036: Lỗi ràng buộc DB khi lưu hủy toàn bộ phiếu (SQLState 23514)")
         void utRen031_dbConstraintOnCancelReceipt() {
             rental_receipts rec = receipt(1, ReceiptStatus.DA_XAC_NHAN);
             room_types rt = standardType(new BigDecimal("500000"), new BigDecimal("150000"), 2);
@@ -941,13 +1103,16 @@ class RentalStayUnitTest {
                     () -> rentalReceiptService.cancelReceipt(1, reasonReq("Hủy")));
         }
 
+
         /**
-         * UT-REN-032 | Đường đi P6 (Biên D2: phiếu đã DA_HUY hoặc DA_TRA_PHONG) | Loại: Boundary (B)
-         * Tiền điều kiện: Phiếu đã ở trạng thái DA_HUY (không còn DA_XAC_NHAN).
-         * Kết quả mong đợi: Ném BusinessValidationException; không lưu.
+         * Test Case: UT-REN-037 - Biên D2 - Phiếu đã ở trạng thái DA_HUY hoặc DA_TRA_PHONG | Loại: Boundary (B) | Hàm: FN-REN-004
+         * Tiền điều kiện: Biên trạng thái phiếu: Phiếu id = 1 đã ở trạng thái DA_HUY trước đó
+         * Dữ liệu đầu vào: Lý do hủy toàn bộ phiếu: "Hủy lại"
+         * Đường đi Basis Path: P6 (Biên D2: phiếu đã DA_HUY hoặc DA_TRA_PHONG)
+         * Kết quả mong đợi: Không thay đổi trạng thái phiếu hoặc bất kỳ chi tiết nào (Lỗi phiếu thuê không đủ điều kiện hủy toàn bộ)
          */
         @Test
-        @DisplayName("UT-REN-032: Biên D2 - Phiếu đã ở trạng thái DA_HUY hoặc DA_TRA_PHONG")
+        @DisplayName("UT-REN-037: Biên D2 - Phiếu đã ở trạng thái DA_HUY hoặc DA_TRA_PHONG")
         void utRen032_receiptAlreadyCancelledOrCheckedOut() {
             rental_receipts rec = receipt(1, ReceiptStatus.DA_HUY);
             when(bookingDetailRepository.findRoomIdsByReceiptId(1)).thenReturn(List.of(5));
@@ -987,13 +1152,16 @@ class RentalStayUnitTest {
             return d;
         }
 
+
         /**
-         * UT-REN-033 | Đường đi P1 (D1 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Chi tiết đặt phòng không tồn tại.
-         * Kết quả mong đợi: Ném ResourceNotFoundException; không khóa phòng và không lưu.
+         * Test Case: UT-REN-038 - Chi tiết đặt phòng không tồn tại | Loại: Abnormal (A) | Hàm: FN-REN-005
+         * Tiền điều kiện: Chi tiết bookingDetailId = 999 không tồn tại
+         * Dữ liệu đầu vào: Số khách thực tế nhận phòng (actualGuests): 2 (hợp lệ <= sức chứa tối đa 2)
+         * Đường đi Basis Path: P1 (D1 = Sai)
+         * Kết quả mong đợi: Không khóa phòng và không lưu (Lỗi không tìm thấy chi tiết đặt phòng)
          */
         @Test
-        @DisplayName("UT-REN-033: Chi tiết đặt phòng không tồn tại")
+        @DisplayName("UT-REN-038: Chi tiết đặt phòng không tồn tại")
         void utRen033_detailNotFound() {
             when(bookingDetailRepository.findRoomIdById(999)).thenReturn(Optional.empty());
 
@@ -1002,13 +1170,16 @@ class RentalStayUnitTest {
             verifyNoInteractions(roomRepository, rentalReceiptRepository);
         }
 
+
         /**
-         * UT-REN-034 | Đường đi P2 (D1 = Đúng, D2 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Chi tiết đã CHECKED_IN (không còn ở RESERVED).
-         * Kết quả mong đợi: Ném BusinessValidationException; không lưu.
+         * Test Case: UT-REN-039 - Chi tiết không ở trạng thái RESERVED | Loại: Abnormal (A) | Hàm: FN-REN-005
+         * Tiền điều kiện: Chi tiết id = 100 ("P201") đang ở trạng thái CHECKED_IN
+         * Dữ liệu đầu vào: Số khách thực tế nhận phòng (actualGuests): 2 (hợp lệ <= sức chứa tối đa 2)
+         * Đường đi Basis Path: P2 (D1 = Đúng, D2 = Sai)
+         * Kết quả mong đợi: Dừng xử lý, không lưu thay đổi trạng thái (Lỗi điều kiện nhận phòng không hợp lệ (trạng thái/giờ/phòng/sức chứa))
          */
         @Test
-        @DisplayName("UT-REN-034: Chi tiết không ở trạng thái RESERVED")
+        @DisplayName("UT-REN-039: Chi tiết không ở trạng thái RESERVED")
         void utRen034_notReserved() {
             stubLockAndDetail(BookingStatus.CHECKED_IN, RoomStatus.AVAILABLE, FIXED_NOW, 2);
 
@@ -1020,13 +1191,16 @@ class RentalStayUnitTest {
             verify(bookingDetailRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-REN-035 | Đường đi P3 (D2 = Đúng, D3 = Đúng) | Loại: Boundary (B)
-         * Tiền điều kiện: Biên thời gian - thời điểm hiện tại sớm hơn giờ nhận dự kiến đúng 1 giây.
-         * Kết quả mong đợi: Ném BusinessValidationException("Chưa đến thời gian nhận phòng."); không lưu.
+         * Test Case: UT-REN-040 - Biên thời gian - Hiện tại sớm hơn giờ nhận dự kiến 1 giây | Loại: Boundary (B) | Hàm: FN-REN-005
+         * Tiền điều kiện: Chi tiết id = 100 (RESERVED), checkInAt = 2026-12-02 10:00:01 (sớm hơn hiện tại đúng 1 giây)
+         * Dữ liệu đầu vào: Số khách thực tế nhận phòng (actualGuests): 2 (hợp lệ <= sức chứa tối đa 2)
+         * Đường đi Basis Path: P3 (D2 = Đúng, D3 = Đúng)
+         * Kết quả mong đợi: Dừng xử lý, không lưu thay đổi trạng thái (Lỗi điều kiện nhận phòng không hợp lệ (trạng thái/giờ/phòng/sức chứa))
          */
         @Test
-        @DisplayName("UT-REN-035: Biên thời gian - Hiện tại sớm hơn giờ nhận dự kiến 1 giây")
+        @DisplayName("UT-REN-040: Biên thời gian - Hiện tại sớm hơn giờ nhận dự kiến 1 giây")
         void utRen035_oneSecondTooEarly() {
             stubLockAndDetail(BookingStatus.RESERVED, RoomStatus.AVAILABLE, FIXED_NOW.plusSeconds(1), 2);
 
@@ -1038,13 +1212,16 @@ class RentalStayUnitTest {
             verify(bookingDetailRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-REN-036 | Đường đi P4 (D3 = Sai, D4 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Phòng đang ở trạng thái Đang bảo trì (UNDER_MAINTENANCE).
-         * Kết quả mong đợi: Ném BusinessValidationException không thể tiếp nhận khách.
+         * Test Case: UT-REN-041 - Phòng đang ở trạng thái bảo trì | Loại: Abnormal (A) | Hàm: FN-REN-005
+         * Tiền điều kiện: Chi tiết id = 100 (RESERVED, checkInAt = 10:00:00), phòng "P201" đang UNDER_MAINTENANCE
+         * Dữ liệu đầu vào: Số khách thực tế nhận phòng (actualGuests): 2 (hợp lệ <= sức chứa tối đa 2)
+         * Đường đi Basis Path: P4 (D3 = Sai, D4 = Đúng)
+         * Kết quả mong đợi: Dừng xử lý, không lưu thay đổi trạng thái (Lỗi điều kiện nhận phòng không hợp lệ (trạng thái/giờ/phòng/sức chứa))
          */
         @Test
-        @DisplayName("UT-REN-036: Phòng đang ở trạng thái bảo trì")
+        @DisplayName("UT-REN-041: Phòng đang ở trạng thái bảo trì")
         void utRen036_roomUnderMaintenance() {
             stubLockAndDetail(BookingStatus.RESERVED, RoomStatus.UNDER_MAINTENANCE, FIXED_NOW, 2);
 
@@ -1056,13 +1233,16 @@ class RentalStayUnitTest {
             verify(bookingDetailRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-REN-037 | Đường đi P5 (D4 = Sai, D5 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Phòng đang ở trạng thái Đang dọn dẹp (CLEANING).
-         * Kết quả mong đợi: Ném BusinessValidationException không thể tiếp nhận khách.
+         * Test Case: UT-REN-042 - Phòng đang ở trạng thái dọn dẹp | Loại: Abnormal (A) | Hàm: FN-REN-005
+         * Tiền điều kiện: Chi tiết id = 100 (RESERVED, checkInAt = 10:00:00), phòng "P201" đang CLEANING
+         * Dữ liệu đầu vào: Số khách thực tế nhận phòng (actualGuests): 2 (hợp lệ <= sức chứa tối đa 2)
+         * Đường đi Basis Path: P5 (D4 = Sai, D5 = Đúng)
+         * Kết quả mong đợi: Dừng xử lý, không lưu thay đổi trạng thái (Lỗi điều kiện nhận phòng không hợp lệ (trạng thái/giờ/phòng/sức chứa))
          */
         @Test
-        @DisplayName("UT-REN-037: Phòng đang ở trạng thái dọn dẹp")
+        @DisplayName("UT-REN-042: Phòng đang ở trạng thái dọn dẹp")
         void utRen037_roomCleaning() {
             stubLockAndDetail(BookingStatus.RESERVED, RoomStatus.CLEANING, FIXED_NOW, 2);
 
@@ -1074,13 +1254,16 @@ class RentalStayUnitTest {
             verify(bookingDetailRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-REN-038 | Đường đi P6 (D5 = Sai, D6 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Phòng đang có một lượt lưu trú khác ở trạng thái CHECKED_IN.
-         * Kết quả mong đợi: Ném BusinessValidationException; không lưu.
+         * Test Case: UT-REN-043 - Phòng đang có lượt lưu trú khác chưa trả | Loại: Abnormal (A) | Hàm: FN-REN-005
+         * Tiền điều kiện: Chi tiết id = 100 (RESERVED, checkInAt = 10:00:00), "P201" AVAILABLE nhưng đang có lượt CHECKED_IN khác
+         * Dữ liệu đầu vào: Số khách thực tế nhận phòng (actualGuests): 2 (hợp lệ <= sức chứa tối đa 2)
+         * Đường đi Basis Path: P6 (D5 = Sai, D6 = Đúng)
+         * Kết quả mong đợi: Dừng xử lý, không lưu thay đổi trạng thái (Lỗi điều kiện nhận phòng không hợp lệ (trạng thái/giờ/phòng/sức chứa))
          */
         @Test
-        @DisplayName("UT-REN-038: Phòng đang có lượt lưu trú khác chưa trả")
+        @DisplayName("UT-REN-043: Phòng đang có lượt lưu trú khác chưa trả")
         void utRen038_roomHasOtherActiveStay() {
             stubLockAndDetail(BookingStatus.RESERVED, RoomStatus.AVAILABLE, FIXED_NOW, 2);
             when(bookingDetailRepository.existsByRoomRoomIdAndBookingStatus(5, BookingStatus.CHECKED_IN)).thenReturn(true);
@@ -1093,13 +1276,16 @@ class RentalStayUnitTest {
             verify(bookingDetailRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-REN-039 | Đường đi P7 (D6 = Sai, D7 = Đúng) | Loại: Boundary (B)
-         * Đầu vào: Biên số khách thực tế = sức chứa tối đa + 1 (3 > 2).
-         * Kết quả mong đợi: Ném BusinessValidationException vượt sức chứa tối đa; không lưu.
+         * Test Case: UT-REN-044 - Biên sức chứa - Số khách thực tế = sức chứa tối đa + 1 | Loại: Boundary (B) | Hàm: FN-REN-005
+         * Tiền điều kiện: Chi tiết id = 100 (RESERVED, checkInAt = 10:00:00), phòng "P201" AVAILABLE, không có lượt ở khác
+         * Dữ liệu đầu vào: Số khách thực tế nhận phòng (actualGuests): 3 (biên vượt sức chứa tối đa = 2)
+         * Đường đi Basis Path: P7 (D6 = Sai, D7 = Đúng)
+         * Kết quả mong đợi: Dừng xử lý, không lưu thay đổi trạng thái (Lỗi điều kiện nhận phòng không hợp lệ (trạng thái/giờ/phòng/sức chứa))
          */
         @Test
-        @DisplayName("UT-REN-039: Biên sức chứa - Số khách thực tế = sức chứa tối đa + 1")
+        @DisplayName("UT-REN-044: Biên sức chứa - Số khách thực tế = sức chứa tối đa + 1")
         void utRen039_actualGuestsExceedMax() {
             stubLockAndDetail(BookingStatus.RESERVED, RoomStatus.AVAILABLE, FIXED_NOW, 2);
             when(bookingDetailRepository.existsByRoomRoomIdAndBookingStatus(5, BookingStatus.CHECKED_IN)).thenReturn(false);
@@ -1112,13 +1298,16 @@ class RentalStayUnitTest {
             verify(bookingDetailRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-REN-040 | Đường đi P8 (D7 = Sai, D8 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: DB báo vi phạm chỉ mục duy nhất (SQLState 23505) do nhận phòng đồng thời.
-         * Kết quả mong đợi: Hoàn tác giao dịch và ném ConcurrentUpdateException.
+         * Test Case: UT-REN-045 - Vi phạm chỉ mục duy nhất đồng thời khi lưu nhận phòng (SQLState 23505) | Loại: Abnormal (A) | Hàm: FN-REN-005
+         * Tiền điều kiện: Chi tiết id = 100 (RESERVED, checkInAt = 10:00:00), "P201" AVAILABLE; DB ném SQLState 23505 (uq_room_active_stay)
+         * Dữ liệu đầu vào: Số khách thực tế nhận phòng (actualGuests): 2 (hợp lệ <= sức chứa tối đa 2)
+         * Đường đi Basis Path: P8 (D7 = Sai, D8 = Đúng)
+         * Kết quả mong đợi: Hoàn tác giao dịch nhận phòng (Lỗi xung đột cập nhật đồng thời từ kho dữ liệu)
          */
         @Test
-        @DisplayName("UT-REN-040: Vi phạm chỉ mục duy nhất đồng thời khi lưu nhận phòng (SQLState 23505)")
+        @DisplayName("UT-REN-045: Vi phạm chỉ mục duy nhất đồng thời khi lưu nhận phòng (SQLState 23505)")
         void utRen040_concurrentCheckIn23505() {
             stubLockAndDetail(BookingStatus.RESERVED, RoomStatus.AVAILABLE, FIXED_NOW, 2);
             when(bookingDetailRepository.existsByRoomRoomIdAndBookingStatus(5, BookingStatus.CHECKED_IN)).thenReturn(false);
@@ -1129,13 +1318,16 @@ class RentalStayUnitTest {
                     () -> stayService.checkIn(100, checkInReq(2)));
         }
 
+
         /**
-         * UT-REN-041 | Đường đi P9 (D2 = Đúng, D3..D8 = Sai) | Loại: Normal (N)
-         * Tiền điều kiện: Chi tiết RESERVED, đúng giờ hẹn (checkInAt == now), phòng AVAILABLE, số khách <= sức chứa.
-         * Kết quả mong đợi: Ghi nhận actualCheckInAt từ đồng hồ hệ thống; chi tiết -> CHECKED_IN; phiếu -> DANG_LUU_TRU.
+         * Test Case: UT-REN-046 - Nhận phòng thành công đúng giờ hẹn với số khách hợp lệ | Loại: Normal (N) | Hàm: FN-REN-005
+         * Tiền điều kiện: Chi tiết id = 100 (RESERVED, checkInAt = 10:00:00), phòng "P201" AVAILABLE, không có lượt ở khác
+         * Dữ liệu đầu vào: Số khách thực tế nhận phòng (actualGuests): 2 (hợp lệ <= sức chứa tối đa 2)
+         * Đường đi Basis Path: P9 (D2 = Đúng, D3..D8 = Sai)
+         * Kết quả mong đợi: Ghi actualCheckIn = 2026-12-02 10:00:00; chi tiết -> CHECKED_IN; phiếu -> DANG_LUU_TRU; lưu một lần ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REN-041: Nhận phòng thành công đúng giờ hẹn với số khách hợp lệ")
+        @DisplayName("UT-REN-046: Nhận phòng thành công đúng giờ hẹn với số khách hợp lệ")
         void utRen041_checkInSuccess() {
             stubLockAndDetail(BookingStatus.RESERVED, RoomStatus.AVAILABLE, FIXED_NOW, 2);
             when(bookingDetailRepository.existsByRoomRoomIdAndBookingStatus(5, BookingStatus.CHECKED_IN)).thenReturn(false);
@@ -1180,13 +1372,16 @@ class RentalStayUnitTest {
             return d;
         }
 
+
         /**
-         * UT-REN-042 | Đường đi P1 (D1 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Chi tiết lưu trú không tồn tại.
-         * Kết quả mong đợi: Ném ResourceNotFoundException; không tạo hóa đơn.
+         * Test Case: UT-REN-047 - Chi tiết lưu trú không tồn tại | Loại: Abnormal (A) | Hàm: FN-REN-006
+         * Tiền điều kiện: Chi tiết lưu trú bookingDetailId = 999 không tồn tại
+         * Dữ liệu đầu vào: Tổng tiền dự kiến lễ tân xác nhận (expectedTotalAmount): null (không gửi)
+         * Đường đi Basis Path: P1 (D1 = Sai)
+         * Kết quả mong đợi: Không tạo hóa đơn và không lưu (Lỗi không tìm thấy hoặc không đủ điều kiện trả phòng)
          */
         @Test
-        @DisplayName("UT-REN-042: Chi tiết lưu trú không tồn tại")
+        @DisplayName("UT-REN-047: Chi tiết lưu trú không tồn tại")
         void utRen042_detailNotFound() {
             when(bookingDetailRepository.findRoomIdById(999)).thenReturn(Optional.empty());
 
@@ -1198,13 +1393,16 @@ class RentalStayUnitTest {
             verifyNoInteractions(invoiceRepository);
         }
 
+
         /**
-         * UT-REN-043 | Đường đi P2 (D1 = Đúng, D2 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Chi tiết đang CHECKED_IN nhưng đã tồn tại hóa đơn gắn kèm (chặn trả phòng 2 lần).
-         * Kết quả mong đợi: Ném BusinessValidationException; không tạo hóa đơn trùng.
+         * Test Case: UT-REN-048 - Chi tiết đã có hóa đơn gắn kèm (chặn trả 2 lần) | Loại: Abnormal (A) | Hàm: FN-REN-006
+         * Tiền điều kiện: Chi tiết id = 100 (actualCheckIn = 2026-12-01 10:00) đã có hóa đơn gắn kèm
+         * Dữ liệu đầu vào: Tổng tiền dự kiến lễ tân xác nhận (expectedTotalAmount): null (không gửi)
+         * Đường đi Basis Path: P2 (D1 = Đúng, D2 = Sai)
+         * Kết quả mong đợi: Không tạo hóa đơn và không lưu (Lỗi không tìm thấy hoặc không đủ điều kiện trả phòng)
          */
         @Test
-        @DisplayName("UT-REN-043: Chi tiết đã có hóa đơn gắn kèm (chặn trả 2 lần)")
+        @DisplayName("UT-REN-048: Chi tiết đã có hóa đơn gắn kèm (chặn trả 2 lần)")
         void utRen043_alreadyHasInvoice() {
             stubCheckOutDetail(BookingStatus.CHECKED_IN, FIXED_NOW.minusDays(1));
             when(invoiceRepository.existsByBookingDetailBookingDetailId(100)).thenReturn(true);
@@ -1217,13 +1415,16 @@ class RentalStayUnitTest {
             verify(invoiceRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-REN-044 | Đường đi P3 (D2 = Đúng, D3 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Thời điểm hiện tại của máy chủ sớm hơn hoặc bằng giờ nhận phòng thực tế.
-         * Kết quả mong đợi: Ném BusinessValidationException("Thời gian trả phòng không hợp lệ."); không lưu.
+         * Test Case: UT-REN-049 - Thời điểm trả phòng thực tế <= giờ nhận thực tế | Loại: Abnormal (A) | Hàm: FN-REN-006
+         * Tiền điều kiện: Chi tiết id = 100 (CHECKED_IN) có actualCheckIn = 2026-12-02 10:00:00 (bằng giờ trả máy chủ)
+         * Dữ liệu đầu vào: Tổng tiền dự kiến lễ tân xác nhận (expectedTotalAmount): null (không gửi)
+         * Đường đi Basis Path: P3 (D2 = Đúng, D3 = Sai)
+         * Kết quả mong đợi: Không tạo hóa đơn và không lưu (Lỗi thời gian trả phòng không hợp lệ)
          */
         @Test
-        @DisplayName("UT-REN-044: Thời điểm trả phòng thực tế <= giờ nhận thực tế")
+        @DisplayName("UT-REN-049: Thời điểm trả phòng thực tế <= giờ nhận thực tế")
         void utRen044_checkOutNotAfterActualCheckIn() {
             stubCheckOutDetail(BookingStatus.CHECKED_IN, FIXED_NOW);
             when(invoiceRepository.existsByBookingDetailBookingDetailId(100)).thenReturn(false);
@@ -1236,13 +1437,16 @@ class RentalStayUnitTest {
             verify(invoiceRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-REN-045 | Đường đi P4 (D3 = Đúng, D4 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Vừa phát sinh thêm dịch vụ (30.000) nên tổng tiền dự kiến gửi lên (500.000) lệch máy chủ (530.000).
-         * Kết quả mong đợi: Ném CheckOutAmountChangedException kèm bảng kê mới; không cập nhật trạng thái và không tạo hóa đơn.
+         * Test Case: UT-REN-050 - Tổng tiền dự kiến lệch với máy chủ -> CheckOutAmountChangedException | Loại: Abnormal (A) | Hàm: FN-REN-006
+         * Tiền điều kiện: Chi tiết id = 100 (actualCheckIn = 2026-12-01 10:00); phát sinh 2 x Nước suối = 30.000 (tổng 530.000)
+         * Dữ liệu đầu vào: Tổng tiền dự kiến lễ tân xác nhận (expectedTotalAmount): 500.000 (lệch với máy chủ 530.000)
+         * Đường đi Basis Path: P4 (D3 = Đúng, D4 = Đúng)
+         * Kết quả mong đợi: Không tạo hóa đơn và không lưu (Lỗi biến động chi phí cần xác nhận lại)
          */
         @Test
-        @DisplayName("UT-REN-045: Tổng tiền dự kiến lệch với máy chủ -> CheckOutAmountChangedException")
+        @DisplayName("UT-REN-050: Tổng tiền dự kiến lệch với máy chủ -> CheckOutAmountChangedException")
         void utRen045_amountChangedException() {
             booking_details d = stubCheckOutDetail(BookingStatus.CHECKED_IN, FIXED_NOW.minusDays(1));
             when(invoiceRepository.existsByBookingDetailBookingDetailId(100)).thenReturn(false);
@@ -1270,13 +1474,16 @@ class RentalStayUnitTest {
             verify(invoiceRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-REN-046 | Đường đi P5 (D4 = Sai, D5 = Sai) | Loại: Abnormal (A)
-         * Tiền điều kiện: Phiên người dùng không gắn nhân viên đang hoạt động.
-         * Kết quả mong đợi: Ném AccessDeniedException; không lưu.
+         * Test Case: UT-REN-051 - Phiên người dùng không gắn nhân viên đang hoạt động | Loại: Abnormal (A) | Hàm: FN-REN-006
+         * Tiền điều kiện: Chi tiết id = 100 (actualCheckIn = 2026-12-01 10:00); phiên thiếu nhân viên id = 10 hoạt động
+         * Dữ liệu đầu vào: Tổng tiền dự kiến lễ tân xác nhận (expectedTotalAmount): 500.000 (khớp máy chủ)
+         * Đường đi Basis Path: P5 (D4 = Sai, D5 = Sai)
+         * Kết quả mong đợi: Không tạo hóa đơn và không lưu (Lỗi từ chối quyền nhân viên thực hiện)
          */
         @Test
-        @DisplayName("UT-REN-046: Phiên người dùng không gắn nhân viên đang hoạt động")
+        @DisplayName("UT-REN-051: Phiên người dùng không gắn nhân viên đang hoạt động")
         void utRen046_inactiveOrMissingStaff() {
             stubCheckOutDetail(BookingStatus.CHECKED_IN, FIXED_NOW.minusDays(1));
             when(invoiceRepository.existsByBookingDetailBookingDetailId(100)).thenReturn(false);
@@ -1288,13 +1495,16 @@ class RentalStayUnitTest {
             verify(invoiceRepository, never()).saveAndFlush(any());
         }
 
+
         /**
-         * UT-REN-047 | Đường đi P6 (D5 = Đúng, D6 = Đúng) | Loại: Normal (N)
-         * Tiền điều kiện: Phiếu gồm 2 phòng đang ở; trả 1 phòng có 2 dòng dịch vụ đã dùng (20.000 + 30.000 = 50.000).
-         * Kết quả mong đợi: Phòng trả -> CLEANING; hóa đơn UNPAID = 550.000; phiếu vẫn giữ DANG_LUU_TRU.
+         * Test Case: UT-REN-052 - Trả 1 phòng có dịch vụ khi phiếu còn phòng khác CHECKED_IN -> phiếu giữ DANG_LUU_TRU | Loại: Normal (N) | Hàm: FN-REN-006
+         * Tiền điều kiện: Phiếu có 2 phòng CHECKED_IN; id = 100 có 2 dòng DV (20.000 + 30.000 = 50.000, tổng 550.000)
+         * Dữ liệu đầu vào: Tổng tiền dự kiến lễ tân xác nhận (expectedTotalAmount): 550.000 (khớp 500.000 + 50.000 dịch vụ)
+         * Đường đi Basis Path: P6 (D5 = Đúng, D6 = Đúng)
+         * Kết quả mong đợi: Phòng -> CLEANING; lập hóa đơn UNPAID (550.000); phiếu giữ DANG_LUU_TRU ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REN-047: Trả 1 phòng có dịch vụ khi phiếu còn phòng khác CHECKED_IN -> phiếu giữ DANG_LUU_TRU")
+        @DisplayName("UT-REN-052: Trả 1 phòng có dịch vụ khi phiếu còn phòng khác CHECKED_IN -> phiếu giữ DANG_LUU_TRU")
         void utRen047_checkOutWithServicesReceiptStaysInStay() {
             booking_details d = stubCheckOutDetail(BookingStatus.CHECKED_IN, FIXED_NOW.minusDays(1));
             when(invoiceRepository.existsByBookingDetailBookingDetailId(100)).thenReturn(false);
@@ -1325,13 +1535,16 @@ class RentalStayUnitTest {
             verify(invoiceRepository).saveAndFlush(any(invoices.class));
         }
 
+
         /**
-         * UT-REN-048 | Đường đi P7 (D6 = Sai, D7 = Đúng) | Loại: Normal (N)
-         * Tiền điều kiện: Phiếu có 1 phòng CHECKED_IN và 1 phòng RESERVED; trả phòng CHECKED_IN.
-         * Kết quả mong đợi: Chi tiết trả -> CHECKED_OUT; phòng -> CLEANING; phiếu chuyển về DA_XAC_NHAN.
+         * Test Case: UT-REN-053 - Trả phòng đang ở khi phiếu còn phòng RESERVED -> phiếu về DA_XAC_NHAN | Loại: Normal (N) | Hàm: FN-REN-006
+         * Tiền điều kiện: Phiếu có id = 100 (CHECKED_IN) và id = 101 (RESERVED), không dịch vụ (tổng 500.000)
+         * Dữ liệu đầu vào: Tổng tiền dự kiến lễ tân xác nhận (expectedTotalAmount): 500.000 (khớp máy chủ)
+         * Đường đi Basis Path: P7 (D6 = Sai, D7 = Đúng)
+         * Kết quả mong đợi: Chi tiết -> CHECKED_OUT; phòng -> CLEANING; phiếu chuyển về DA_XAC_NHAN ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REN-048: Trả phòng đang ở khi phiếu còn phòng RESERVED -> phiếu về DA_XAC_NHAN")
+        @DisplayName("UT-REN-053: Trả phòng đang ở khi phiếu còn phòng RESERVED -> phiếu về DA_XAC_NHAN")
         void utRen048_checkOutWithRemainingReservedRevertsReceiptToConfirmed() {
             stubCheckOutDetail(BookingStatus.CHECKED_IN, FIXED_NOW.minusDays(1));
             when(invoiceRepository.existsByBookingDetailBookingDetailId(100)).thenReturn(false);
@@ -1346,13 +1559,16 @@ class RentalStayUnitTest {
             assertEquals(ReceiptStatus.DA_XAC_NHAN, res.getReceiptStatus());
         }
 
+
         /**
-         * UT-REN-049 | Đường đi P8 (D6 = Sai, D7 = Sai) | Loại: Normal (N)
-         * Tiền điều kiện: Phòng cuối cùng của phiếu, không phát sinh dịch vụ.
-         * Kết quả mong đợi: Tiền dịch vụ = 0; tổng tiền = tiền phòng (500.000); hóa đơn UNPAID; phiếu -> DA_TRA_PHONG.
+         * Test Case: UT-REN-054 - Trả phòng cuối cùng không dịch vụ -> phiếu DA_TRA_PHONG | Loại: Normal (N) | Hàm: FN-REN-006
+         * Tiền điều kiện: Phòng cuối cùng id = 100 (CHECKED_IN), các phòng khác CHECKED_OUT, không dịch vụ (tổng 500.000)
+         * Dữ liệu đầu vào: Tổng tiền dự kiến lễ tân xác nhận (expectedTotalAmount): 500.000 (khớp máy chủ)
+         * Đường đi Basis Path: P8 (D6 = Sai, D7 = Sai)
+         * Kết quả mong đợi: Tiền dịch vụ = 0; lập hóa đơn UNPAID (500.000); phiếu chuyển sang DA_TRA_PHONG ((Không phát sinh lỗi))
          */
         @Test
-        @DisplayName("UT-REN-049: Trả phòng cuối cùng không dịch vụ -> phiếu DA_TRA_PHONG")
+        @DisplayName("UT-REN-054: Trả phòng cuối cùng không dịch vụ -> phiếu DA_TRA_PHONG")
         void utRen049_checkOutFinalRoomNoServices() {
             stubCheckOutDetail(BookingStatus.CHECKED_IN, FIXED_NOW.minusDays(1));
             when(invoiceRepository.existsByBookingDetailBookingDetailId(100)).thenReturn(false);
@@ -1368,13 +1584,16 @@ class RentalStayUnitTest {
             assertEquals(ReceiptStatus.DA_TRA_PHONG, res.getReceiptStatus());
         }
 
+
         /**
-         * UT-REN-050 | Đường đi P9 (D5 = Đúng, D8 = Đúng) | Loại: Abnormal (A)
-         * Tiền điều kiện: Kho dữ liệu báo vi phạm chỉ mục duy nhất hóa đơn khi lưu đồng thời (SQLState 23505).
-         * Kết quả mong đợi: Dịch lỗi sang ConcurrentUpdateException để hoàn tác toàn bộ giao dịch.
+         * Test Case: UT-REN-055 - Vi phạm chỉ mục duy nhất hóa đơn đồng thời (SQLState 23505) | Loại: Abnormal (A) | Hàm: FN-REN-006
+         * Tiền điều kiện: Phòng cuối cùng id = 100 (500.000); DB ném SQLState 23505 (uq_invoice_booking_detail)
+         * Dữ liệu đầu vào: Tổng tiền dự kiến lễ tân xác nhận (expectedTotalAmount): 500.000 (khớp máy chủ)
+         * Đường đi Basis Path: P9 (D5 = Đúng, D8 = Đúng)
+         * Kết quả mong đợi: Hoàn tác toàn bộ thay đổi trạng thái phòng, chi tiết và hóa đơn (Lỗi xung đột lập hóa đơn đồng thời)
          */
         @Test
-        @DisplayName("UT-REN-050: Vi phạm chỉ mục duy nhất hóa đơn đồng thời (SQLState 23505)")
+        @DisplayName("UT-REN-055: Vi phạm chỉ mục duy nhất hóa đơn đồng thời (SQLState 23505)")
         void utRen050_concurrentInvoice23505() {
             stubCheckOutDetail(BookingStatus.CHECKED_IN, FIXED_NOW.minusDays(1));
             when(invoiceRepository.existsByBookingDetailBookingDetailId(100)).thenReturn(false);
