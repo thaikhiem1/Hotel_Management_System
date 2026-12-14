@@ -1,155 +1,156 @@
 /**
- * Reusable Backend REST API helpers for Playwright API & setup/teardown steps.
- * Endpoints match frontend/src/services/api.js and Spring Boot controllers.
+ * Helper gọi trực tiếp REST API Spring Boot cho toàn bộ test API và thiết lập tiền điều kiện.
+ * Toàn bộ đường dẫn & field JSON khớp 100% với Controllers & Request DTOs trong backend.
  */
 import { API_BASE, CREDENTIALS } from "./env.js";
-
-export async function loginApi(
-  request,
-  username = CREDENTIALS.ADMIN.username,
-  password = CREDENTIALS.ADMIN.password
-) {
-  const res = await request.post(`${API_BASE}/auth/login`, {
-    data: { username, password },
-  });
-  return res;
-}
-
-export async function getAuthToken(request, role = "ADMIN") {
-  const cred = CREDENTIALS[role];
-  const res = await loginApi(request, cred.username, cred.password);
-  const body = await res.json();
-  const data = body?.data ?? body;
-  return {
-    token: data?.accessToken,
-    user: data?.user,
-    raw: body,
-    status: res.status(),
-  };
-}
+import { uniqueCitizenId, uniqueEmail, uniqueLetters, uniquePhone, uniqueRoomCode, uniqueSuffix } from "./test-data.js";
 
 export function bearer(token) {
   return { Authorization: `Bearer ${token}` };
 }
 
-export async function createEmployeeApi(request, token, overrides = {}) {
+export async function loginApi(request, username, password) {
+  return request.post(`${API_BASE}/auth/login`, {
+    data: { username, password },
+  });
+}
+
+export async function getAuthToken(request, credKey = "ADMIN") {
+  const cred = CREDENTIALS[credKey];
+  const res = await loginApi(request, cred.username, cred.password);
+  const body = await res.json();
+  const data = body?.data ?? body;
+  return {
+    status: res.status(),
+    token: data?.accessToken,
+    user: data?.user,
+    raw: body,
+  };
+}
+
+export async function createEmployeeApi(request, mgrToken, overrides = {}) {
   const payload = {
-    fullName: overrides.fullName ?? `Nhan Vien Test`,
-    position: overrides.position ?? "Lễ tân",
-    email: overrides.email ?? `emp.${Date.now()}@grandpalace.vn`,
-    phone: overrides.phone ?? `09${String(Date.now()).slice(-8)}`,
-    citizenId: overrides.citizenId ?? `0${String(Date.now()).slice(-11).padStart(11, "0")}`,
-    dateOfBirth: overrides.dateOfBirth ?? "1996-05-15",
-    gender: overrides.gender ?? "Nam",
-    salary: overrides.salary ?? 8000000,
-    address: overrides.address ?? "123 Đường Lê Lợi, TP.HCM",
-    isActive: overrides.isActive ?? true,
+    fullName: uniqueLetters(14, "NV Test"),
+    position: "RECEPTIONIST",
+    salary: 12000000,
+    phone: uniquePhone(),
+    citizenId: uniqueCitizenId(12),
+    dateOfBirth: "2001-12-02",
+    gender: "Nam",
+    address: "12 Lê Lợi, Quận 1",
+    email: uniqueEmail("emp"),
     ...overrides,
   };
   return request.post(`${API_BASE}/employees`, {
-    headers: bearer(token),
+    headers: bearer(mgrToken),
     data: payload,
   });
 }
 
-export async function createAccountApi(request, token, payload) {
+export async function createAccountApi(request, adminToken, payload) {
   return request.post(`${API_BASE}/accounts`, {
-    headers: bearer(token),
+    headers: bearer(adminToken),
     data: payload,
   });
 }
 
-export async function createCustomerApi(request, token, overrides = {}) {
+export async function createCustomerApi(request, recToken, overrides = {}) {
   const payload = {
-    fullName: "Nguyễn Văn Khách",
-    phone: `09${String(Date.now()).slice(-8)}`,
-    citizenId: `079${String(Date.now()).slice(-9).padStart(9, "0")}`,
+    fullName: uniqueLetters(14, "Khach Hang"),
+    phone: uniquePhone(),
+    citizenId: uniqueCitizenId(12),
     nationality: "Việt Nam",
-    gender: "Nam",
+    gender: "Nữ",
     ...overrides,
   };
   return request.post(`${API_BASE}/customers`, {
-    headers: bearer(token),
+    headers: bearer(recToken),
     data: payload,
   });
 }
 
-export async function createRoomTypeApi(request, token, overrides = {}) {
+export async function createRoomTypeApi(request, mgrToken, overrides = {}) {
   const payload = {
-    roomTypeName: `Deluxe ${Date.now()}`,
+    roomTypeName: uniqueLetters(16, "Loai Phong"),
     numberOfBeds: 2,
-    maximumOccupancy: 2,
-    dailyRate: 1200000,
-    hourlyRate: 250000,
+    maximumOccupancy: 4,
+    dailyRate: 800000,
+    hourlyRate: 160000,
     ...overrides,
   };
-  return request.post(`${API_BASE}/room-types`, {
-    headers: bearer(token),
+  return request.post(`${API_BASE}/roomTypes`, {
+    headers: bearer(mgrToken),
     data: payload,
   });
 }
 
-export async function createRoomApi(request, token, overrides = {}) {
+export async function createRoomApi(request, mgrToken, roomTypeId, overrides = {}) {
   const payload = {
-    roomCode: `P${String(Date.now()).slice(-4)}`,
-    roomTypeId: overrides.roomTypeId ?? 1,
-    roomStatus: overrides.roomStatus ?? "AVAILABLE",
-    note: overrides.note ?? "Phòng kiểm thử tự động",
+    room_code: uniqueRoomCode(6, true),
+    room_type_id: roomTypeId,
+    room_status: "AVAILABLE",
+    note: "Phòng kiểm thử",
     ...overrides,
   };
   return request.post(`${API_BASE}/rooms`, {
-    headers: bearer(token),
+    headers: bearer(mgrToken),
     data: payload,
   });
 }
 
-export async function createCategoryApi(request, token, overrides = {}) {
-  const payload = {
-    categoryName: `Danh mục ${Date.now()}`,
-    ...overrides,
-  };
+export async function createCategoryApi(request, mgrToken, name) {
   return request.post(`${API_BASE}/service-categories`, {
-    headers: bearer(token),
-    data: payload,
+    headers: bearer(mgrToken),
+    data: { serviceCategoryName: name ?? uniqueLetters(16, "Danh Muc") },
   });
 }
 
-export async function createServiceApi(request, token, overrides = {}) {
+export async function createServiceApi(request, mgrToken, serviceCategoryId, overrides = {}) {
   const payload = {
-    serviceName: `Dịch vụ ${Date.now()}`,
-    categoryId: overrides.categoryId ?? 1,
-    unitPrice: 100000,
-    unit: "lần",
-    stockQuantity: 50,
-    isAvailable: true,
+    serviceName: uniqueLetters(14, "Dich Vu") + " " + uniqueLetters(4),
+    serviceCategoryId,
+    unitPrice: 25000,
+    stockQuantity: 10,
+    unit: "Lon",
+    isActive: true,
     ...overrides,
   };
   return request.post(`${API_BASE}/services`, {
-    headers: bearer(token),
+    headers: bearer(mgrToken),
     data: payload,
   });
 }
 
-export async function createRentalApi(request, token, payload) {
+export async function createRentalReceiptApi(request, recToken, customerId, details, expectedTotalAmount) {
+  const data = { customerId, details };
+  if (expectedTotalAmount !== undefined) data.expectedTotalAmount = expectedTotalAmount;
   return request.post(`${API_BASE}/rental-receipts`, {
-    headers: bearer(token),
-    data: payload,
+    headers: bearer(recToken),
+    data,
   });
 }
 
-export function buildPagePayload(items, page = 0, size = 16, totalElements = items.length) {
-  const totalPages = totalElements === 0 ? 0 : Math.ceil(totalElements / size);
-  return {
-    success: true,
-    message: "Thành công",
-    data: {
-      content: items,
-      page,
-      size,
-      totalElements,
-      totalPages,
-      first: page === 0,
-      last: page >= totalPages - 1,
-    },
-  };
+/**
+ * Helper tạo nhanh trọn bộ nhân viên chưa có tài khoản (phục vụ UC-ACC-001)
+ */
+export async function setupUnlinkedEmployee(request, mgrToken) {
+  const res = await createEmployeeApi(request, mgrToken);
+  const body = await res.json();
+  return body.data;
+}
+
+/**
+ * Helper tạo nhanh nhân viên + tài khoản riêng để sửa/khóa không đụng seed V4/V7
+ */
+export async function setupStandaloneAccount(request, mgrToken, adminToken, position = "RECEPTIONIST") {
+  const empRes = await createEmployeeApi(request, mgrToken, { position });
+  const emp = (await empRes.json()).data;
+  const uname = `u_${uniqueSuffix()}`;
+  const accRes = await createAccountApi(request, adminToken, {
+    username: uname,
+    password: "MatKhau@123",
+    employeeId: emp.employeeId,
+  });
+  const acc = (await accRes.json()).data;
+  return { emp, acc };
 }

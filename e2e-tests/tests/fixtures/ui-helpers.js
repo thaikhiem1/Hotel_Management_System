@@ -1,67 +1,57 @@
 /**
- * Reusable Playwright UI Page Object helpers verified directly against
- * Hotel_Management_System/frontend/src components.
+ * UI Playwright helpers khớp với components & pages trong frontend/src/.
  */
 import { expect } from "@playwright/test";
-import { CREDENTIALS, FRONTEND_URL, ROUTES } from "./env.js";
+import { CREDENTIALS, ROUTES } from "./env.js";
 
-/**
- * Performs real UI login via LoginForm (#username, #password, "Đăng Nhập Quản Trị").
- */
-export async function loginViaUi(page, roleOrCreds = "ADMIN", { remember = true } = {}) {
-  const creds =
-    typeof roleOrCreds === "string" ? CREDENTIALS[roleOrCreds] : roleOrCreds;
-
+export async function loginViaUI(page, username = CREDENTIALS.MANAGER.username, password = CREDENTIALS.MANAGER.password) {
   await page.goto(ROUTES.LOGIN);
-  await page.locator("#username").fill(creds.username);
-  await page.locator("#password").fill(creds.password);
-
-  const rememberBox = page.locator("#rememberMe");
-  if ((await rememberBox.isChecked()) !== remember) {
-    await rememberBox.click();
-  }
-
-  await page.getByRole("button", { name: "Đăng Nhập Quản Trị" }).click();
-  await expect(page).toHaveURL(/\/dashboard/, { timeout: 10_000 });
+  await page.locator("#username").fill(username);
+  await page.locator("#password").fill(password);
+  await page.locator('button[type="submit"]').click();
+  await page.waitForURL(/\/dashboard/, { timeout: 10_000 });
 }
 
-/**
- * Seeds auth directly into localStorage/sessionStorage for fast UI setup
- * after mocking or after API login.
- */
-export async function seedAuthStorage(page, token, user, { remember = true } = {}) {
-  await page.goto(FRONTEND_URL + ROUTES.LOGIN);
-  await page.evaluate(
-    ({ t, u, rem }) => {
-      localStorage.clear();
-      sessionStorage.clear();
-      const store = rem ? localStorage : sessionStorage;
-      store.setItem("accessToken", t);
-      store.setItem("authUser", JSON.stringify(u));
-    },
-    { t: token, u: user, rem: remember }
-  );
+export async function logoutViaUI(page) {
+  // Mở dropdown profile trên Header (nút có ảnh avatar + icon expand)
+  const avatarBtn = page.locator("header button").filter({ has: page.locator("img") }).first();
+  await avatarBtn.click();
+  const logoutItem = page.getByRole("button", { name: /Đăng xuất/i }).or(page.locator("text=Đăng xuất")).first();
+  await logoutItem.click();
+  await page.waitForURL(/\/login/, { timeout: 8_000 });
 }
 
-/**
- * Logs out via Sidebar button ("Đăng xuất").
- */
-export async function logoutViaSidebar(page) {
-  await page.locator("aside").getByRole("button", { name: /Đăng xuất/i }).click();
-  await expect(page).toHaveURL(/\/login/);
+export async function expectAnyToast(page, regex) {
+  const toast = page.locator('[role="alert"], .toast, [class*="toast"], [class*="Toast"]').filter({ hasText: regex }).first();
+  const textMatch = page.getByText(regex).first();
+  await expect(toast.or(textMatch)).toBeVisible({ timeout: 6_000 });
 }
 
-/**
- * Clicks a navigation item in the Sidebar by visible label.
- */
-export async function navigateViaSidebar(page, label) {
-  await page.locator("aside nav").getByRole("link", { name: label }).click();
-}
-
-/**
- * Locates Toast notification container items rendered by Toast.jsx / ToastContainer.jsx.
- */
-export function toastLocator(page, textMatcher) {
-  const base = page.locator("div.fixed").filter({ hasText: textMatcher });
-  return base.first();
+export async function mockPageApi(page, urlPattern, content, totalElements, pageSize = 16, wrapped = true) {
+  await page.route(urlPattern, async (route) => {
+    const reqUrl = new URL(route.request().url());
+    const p = Number(reqUrl.searchParams.get("page") || 0);
+    const totalPages = totalElements === 0 ? 0 : Math.ceil(totalElements / pageSize);
+    const start = p * pageSize;
+    const end = Math.min(start + pageSize, totalElements);
+    const slice = content.slice(start, end);
+    const pageObj = {
+      content: slice,
+      pageable: { pageNumber: p, pageSize },
+      totalElements,
+      totalPages,
+      size: pageSize,
+      number: p,
+      numberOfElements: slice.length,
+      first: p === 0,
+      last: p >= totalPages - 1,
+      empty: slice.length === 0,
+    };
+    const body = wrapped ? { status: 200, message: "OK", data: pageObj } : pageObj;
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(body),
+    });
+  });
 }

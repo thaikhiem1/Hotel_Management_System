@@ -1,143 +1,153 @@
 /**
- * Deterministic test data & boundary generators matching TestDesignSpecification_V2.docx
- * and Lab1_V2.xls BVA/EP rules.
+ * Bộ sinh dữ liệu kiểm thử xác định (EP / BVA / chuỗi biên độ dài chính xác)
+ * và định dạng ngày giờ theo Asia/Ho_Chi_Minh.
  */
+import zlib from "node:zlib";
 
 let seq = 0;
 
-export function uniqueSuffix() {
+export function nextSeq() {
   seq += 1;
-  return `${Date.now().toString(36)}${seq}`;
+  return seq;
 }
 
-export function uniqueAlpha(prefix = "Test", length = 12) {
-  const letters = "abcdefghijklmnopqrstuvwxyz";
-  let seed = Date.now() + (seq += 1) * 97;
-  let suffix = "";
-  while (suffix.length < 6) {
-    suffix += letters[seed % letters.length];
-    seed = Math.floor(seed / letters.length) + 7;
+export function uniqueSuffix() {
+  const n = nextSeq();
+  return `${Date.now().toString(36).slice(-4)}${n}`;
+}
+
+export function uniqueLetters(len = 12, prefix = "") {
+  const alphabet = "abcdefghijklmnopqrstuvwxyz";
+  const n = nextSeq();
+  let tag = "";
+  let x = (Date.now() % 100000) + n * 73;
+  for (let i = 0; i < 6; i += 1) {
+    tag += alphabet[x % 26];
+    x = Math.floor(x / 26) + 11;
   }
-  const combined = `${prefix} ${suffix}`.replace(/[^A-Za-zÀ-ỹ\s]/g, "");
-  return combined.slice(0, length).padEnd(length, "a");
+  const cleanPre = prefix.replace(/[^A-Za-zÀ-ỹ\s]/g, "");
+  if (len <= 0) return "";
+  if (len === 1) return String.fromCharCode(65 + (n % 26));
+  const raw = cleanPre ? `${cleanPre} ${tag}` : tag;
+  if (raw.length >= len) return raw.slice(0, len).trimEnd().padEnd(len, "a");
+  return raw + "a".repeat(len - raw.length);
+}
+
+export function uniqueVnLetters(len = 100) {
+  const n = nextSeq();
+  const tail = String.fromCharCode(65 + (n % 26)) + String.fromCharCode(97 + ((n * 7) % 26));
+  const core = ("Ánh Dương Đẹp " .repeat(10)).slice(0, Math.max(0, len - 2));
+  const out = (core + tail).slice(0, len);
+  return out.endsWith(" ") ? out.slice(0, -1) + "Ả" : out;
 }
 
 export function uniquePhone() {
-  seq += 1;
-  const tail = String((Date.now() + seq * 131) % 1_000_000_000).padStart(9, "0");
-  return `0${tail}`;
+  const n = nextSeq();
+  const val = String((Math.floor(Date.now() / 10) + n * 197) % 1_000_000_000).padStart(9, "0");
+  return `0${val}`;
 }
 
-export function uniqueCitizenId() {
-  seq += 1;
-  const partA = String(Math.floor(Date.now() / 1000) % 1_000_000).padStart(6, "0");
-  const partB = String(seq % 100_000).padStart(5, "0");
-  return `0${partA}${partB}`; // 12 digits starting with 0
+export function uniqueCitizenId(len = 12) {
+  const n = nextSeq();
+  const body = String((Date.now() % 10_000_000) * 10000 + n).padStart(len - 1, "0").slice(-(len - 1));
+  return `0${body}`;
 }
 
-export function uniqueEmail(prefix = "emp") {
-  return `${prefix}.${uniqueSuffix()}@grandpalace.vn`;
-}
-
-export function repeatChar(char = "a", count = 10) {
-  return char.repeat(count);
-}
-
-/**
- * Generates a unique alphabetic string of exact length using A-Z/a-z only.
- */
-export function exactAlphaString(length, prefix = "") {
-  const cleanPrefix = prefix.replace(/[^A-Za-z]/g, "");
-  const randLetters = () => {
-    seq += 1;
-    let n = Date.now() + seq * 37;
-    let out = "";
-    for (let i = 0; i < 6; i += 1) {
-      out += String.fromCharCode(97 + (n % 26));
-      n = Math.floor(n / 26) + 3;
+export function uniqueEmail(prefix = "nv", exactTotalLen = null) {
+  if (exactTotalLen) {
+    if (exactTotalLen <= 57) {
+      const dom = "@hotel.vn";
+      return `${uniqueLetters(exactTotalLen - dom.length)}${dom}`;
     }
-    return out;
-  };
-  if (length <= 0) return "";
-  if (length === 1) return String.fromCharCode(65 + ((seq += 1) % 26));
-  const base = cleanPrefix || randLetters();
-  if (base.length >= length) return base.slice(0, length);
-  return (base + "a".repeat(length)).slice(0, length);
-}
-
-/**
- * Generates an email of exact total length (minimum 12 chars).
- */
-export function exactEmailOfLength(totalLength) {
-  const domain = "@hotel.vn";
-  const localLen = Math.max(1, totalLength - domain.length);
-  const tag = uniqueSuffix().replace(/[^a-z0-9]/g, "");
-  const local = (tag + "a".repeat(localLen)).slice(0, localLen);
-  return `${local}${domain}`;
-}
-
-/**
- * Computes YYYY-MM-DD relative to today.
- * e.g. dateYearsAgo(18, 0) -> exactly 18 years ago today.
- * dateYearsAgo(18, -1) -> 18 years minus 1 day (17 years 364 days -> born 1 day later).
- * dateYearsAgo(18, +1) -> 18 years plus 1 day (born 1 day earlier).
- */
-export function dateYearsAgo(years, extraOlderDays = 0) {
-  const now = new Date();
-  const target = new Date(
-    now.getFullYear() - years,
-    now.getMonth(),
-    now.getDate() - extraOlderDays
-  );
-  const y = target.getFullYear();
-  const m = String(target.getMonth() + 1).padStart(2, "0");
-  const d = String(target.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
-export function isoDateOffsetDays(offsetDays = 0) {
-  const d = new Date();
-  d.setDate(d.getDate() + offsetDays);
-  return d.toISOString().slice(0, 10);
-}
-
-export function isoDateTimeOffsetHours(offsetHours = 0) {
-  const d = new Date(Date.now() + offsetHours * 3600_000);
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
-    d.getHours()
-  )}:${pad(d.getMinutes())}`;
-}
-
-/**
- * Valid minimal 1x1 PNG buffer and optional size padding for avatar upload boundary tests.
- */
-const MIN_PNG_HEADER = Buffer.from([
-  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
-  0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
-  0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
-  0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53,
-  0xde, 0x00, 0x00, 0x00, 0x0c, 0x49, 0x44, 0x41,
-  0x54, 0x08, 0xd7, 0x63, 0xf8, 0xcf, 0xc0, 0x00,
-  0x00, 0x03, 0x01, 0x01, 0x00, 0x18, 0xdd, 0x8d,
-  0xb0, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e,
-  0x44, 0xae, 0x42, 0x60, 0x82,
-]);
-
-export function makePngBuffer(targetBytes = 1024) {
-  if (targetBytes <= MIN_PNG_HEADER.length) {
-    return Buffer.from(MIN_PNG_HEADER);
+    const localLen = 40;
+    const remDomain = exactTotalLen - localLen - 1; // excluding '@'
+    const tail = ".hotel.vn";
+    const subLen = remDomain - tail.length;
+    const sub = subLen > 0 ? "h".repeat(subLen) : "";
+    return `${uniqueLetters(localLen)}@${sub}${tail}`;
   }
-  const buf = Buffer.alloc(targetBytes, 0);
-  MIN_PNG_HEADER.copy(buf, 0);
-  return buf;
+  return `${prefix}.${uniqueSuffix()}@hotel.vn`;
 }
 
-export function makeJpgBuffer(targetBytes = 1024) {
-  const jpgHeader = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46]);
-  const buf = Buffer.alloc(Math.max(targetBytes, jpgHeader.length + 2), 0);
-  jpgHeader.copy(buf, 0);
-  buf[buf.length - 2] = 0xff;
-  buf[buf.length - 1] = 0xd9;
-  return buf;
+export function uniqueRoomCode(len = 6, startsWithP = true) {
+  const n = nextSeq();
+  const num = String((Date.now() % 100000) * 100 + n);
+  const head = startsWithP ? "P" : "R";
+  if (len <= 3) return `${head}${num.slice(0, len - 1)}`;
+  const raw = `${head}${num}`;
+  if (raw.length >= len) return raw.slice(0, len);
+  return raw + "1".repeat(len - raw.length);
+}
+
+export function formatIsoLocal(date) {
+  const pad = (v) => String(v).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+export function formatDateOnly(date) {
+  const pad = (v) => String(v).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export function addDays(days, hour = 14, minute = 0, second = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  d.setHours(hour, minute, second, 0);
+  return d;
+}
+
+export function addMinutesFromNow(minutes) {
+  return new Date(Date.now() + minutes * 60_000);
+}
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n += 1) {
+    let c = n;
+    for (let k = 0; k < 8; k += 1) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i += 1) c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function pngChunk(type, data) {
+  const len = Buffer.alloc(4);
+  len.writeUInt32BE(data.length, 0);
+  const typeBuf = Buffer.from(type, "ascii");
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(Buffer.concat([typeBuf, data])), 0);
+  return Buffer.concat([len, typeBuf, data, crc]);
+}
+
+function buildValidPng(paddingLen = 0) {
+  const sig = Buffer.from("89504e470d0a1a0a", "hex");
+  const ihdrData = Buffer.from([0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0]);
+  const idatData = zlib.deflateSync(Buffer.from([0, 255, 0, 0]));
+  const chunks = [pngChunk("IHDR", ihdrData), pngChunk("IDAT", idatData)];
+  if (paddingLen > 0) {
+    const padData = Buffer.alloc(paddingLen, 0x61); // 'a' inside tEXt chunk before IEND
+    chunks.push(pngChunk("tEXt", padData));
+  }
+  chunks.push(pngChunk("IEND", Buffer.alloc(0)));
+  return Buffer.concat([sig, ...chunks]);
+}
+
+export const VALID_PNG_BYTES = buildValidPng(0);
+
+export const VALID_JPG_BYTES = Buffer.from(
+  "ffd8ffe000104a46494600010101004800480000ffdb0043000302020302020303030304030304050805050404050a070706080c0a0c0c0b0a0b0b0d0e12100d0e110e0b0b1016101113141515150c0f171816141812141514ffc0000b080001000101011100ffc40014000100000000000000000000000000000009ffc40014100100000000000000000000000000000000ffda0008010100003f00d2cf20ffd9",
+  "hex",
+);
+
+export function makePaddedPng(targetBytes) {
+  if (targetBytes <= VALID_PNG_BYTES.length) return VALID_PNG_BYTES.subarray(0, targetBytes);
+  const overhead = VALID_PNG_BYTES.length + 12; // tEXt chunk header+crc = 12 bytes
+  if (targetBytes <= overhead) return Buffer.concat([VALID_PNG_BYTES, Buffer.alloc(targetBytes - VALID_PNG_BYTES.length, 0)]);
+  return buildValidPng(targetBytes - overhead);
 }

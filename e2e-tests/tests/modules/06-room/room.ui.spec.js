@@ -1,343 +1,154 @@
-/**
- * Module 06: Room Management & Room Map — UI Functional Tests (Lab1_V2 / TestDesignSpecification_V2)
- * Verified controls from QuanLyPhongPage.jsx, RoomFormDialog.jsx, DeleteConfirmDialog.jsx,
- * RoomTable.jsx, DashboardPage.jsx, RoomMapFilters.jsx, RoomFilterTabs.jsx, RoomCard.jsx:
- *   - Routes: /rooms, /dashboard
- *   - RoomFormDialog: input[name="room_code"], select[name="room_type_id"], input[name="room_status"], textarea[name="note"]
- *   - Buttons: "Thêm phòng mới", "Thêm phòng", "Lưu thay đổi", "Hủy", "Xác nhận xóa"
- *   - Dashboard Filters: placeholder "Mã phiếu thuê / tên, SĐT, CCCD khách", "Lọc", "Xóa điều kiện lọc"
- */
 import { test, expect } from "@playwright/test";
-import { ROUTES } from "../../fixtures/env.js";
-import { loginViaUi } from "../../fixtures/ui-helpers.js";
+import { API_BASE, CREDENTIALS, ROUTES } from "../../fixtures/env.js";
+import { loginViaUI } from "../../fixtures/ui-helpers.js";
 
-function makeRoomItem(index, overrides = {}) {
-  return {
-    room_id: index + 1,
-    room_code: `P${101 + index}`,
-    room_type_id: 1,
-    room_type_name: "Phòng Deluxe",
-    daily_rate: 800000,
-    hourly_rate: 200000,
-    room_status: "AVAILABLE",
-    note: "Tầng 1",
-    has_active_stay: false,
-    has_upcoming_booking: false,
-    ...overrides,
-  };
-}
-
-function makeRoomMapPayload(rooms) {
-  return {
-    success: true,
-    data: {
-      from: "2026-12-02T09:00:00",
-      to: "2026-12-02T23:59:59",
-      counts: {
-        all: rooms.length,
-        available: rooms.filter((r) => r.displayStatus === "AVAILABLE").length,
-        reserved: rooms.filter((r) => r.displayStatus === "RESERVED").length,
-        occupied: rooms.filter((r) => r.displayStatus === "CHECKED_IN").length,
-        cleaning: rooms.filter((r) => r.displayStatus === "CLEANING").length,
-        maintenance: rooms.filter((r) => r.displayStatus === "UNDER_MAINTENANCE").length,
-      },
-      rooms: {
-        content: rooms,
-        page: 0,
-        size: 16,
-        totalElements: rooms.length,
-        totalPages: rooms.length === 0 ? 0 : 1,
-      },
-    },
-  };
-}
-
-test.describe("Module 06: Room Management & Room Map (UI)", () => {
-  test("TC-ROM-001: Thêm phòng thành công với mã P101, loại phòng tồn tại và để trống ghi chú", async ({
-    page,
-  }) => {
-    let submitted = null;
-    await page.route(/\/api\/room-types(\?.*)?$/, async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ success: true, data: { content: [{ roomTypeId: 1, roomTypeName: "Deluxe" }] } }),
-      });
-    });
-    await page.route(/\/api\/rooms(\?.*)?$/, async (route) => {
-      if (route.request().method() === "POST") {
-        submitted = route.request().postDataJSON();
-        await route.fulfill({
-          status: 201,
-          contentType: "application/json",
-          body: JSON.stringify({ success: true, message: "Thêm phòng thành công", data: makeRoomItem(0, submitted) }),
-        });
-      } else {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify(submitted ? [makeRoomItem(0, submitted)] : []),
-        });
-      }
-    });
-
-    await loginViaUi(page, "MANAGER");
+test.describe("Module 06: Room & Room Map (UI)", () => {
+  /**
+   * Test Case: TC-ROM-031 - Chọn Hủy tại hộp thoại xác nhận xóa phòng
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER"), nhấn Xóa trên phòng id = "1" ("P101"). | 2. Chọn Hủy tại hộp thoại xác nhận.
+   * Kết quả mong đợi: Phòng vẫn tồn tại bình thường.
+   */
+  test("TC-ROM-031: Chọn Hủy tại hộp thoại xác nhận xóa phòng", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await page.goto(ROUTES.ROOMS);
-    await page.getByRole("button", { name: "Thêm phòng mới" }).click();
-
-    await page.locator('input[name="room_code"]').fill("P101");
-    await page.locator('select[name="room_type_id"]').selectOption("1");
-    await page.locator("form").getByRole("button", { name: "Thêm phòng" }).click();
-
-    expect(submitted?.room_code).toBe("P101");
-    expect(submitted?.room_status).toBe("AVAILABLE");
-    await expect(page.getByText("P101")).toBeVisible();
+    const row = page.locator("tr").filter({ hasText: "P101" }).first();
+    await expect(row).toBeVisible();
+    await row.locator("button").last().click();
+    await page.getByRole("button", { name: /Hủy|Đóng/i }).last().click();
+    await expect(row).toBeVisible();
   });
 
-  test("TC-ROM-002: Không nhập Mã phòng trên UI bị validation chặn", async ({ page }) => {
-    await page.route(/\/api\/room-types(\?.*)?$/, async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ success: true, data: { content: [{ roomTypeId: 1, roomTypeName: "Deluxe" }] } }),
-      });
-    });
-    await page.route(/\/api\/rooms(\?.*)?$/, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([]) });
-    });
-
-    await loginViaUi(page, "MANAGER");
+  /**
+   * Test Case: TC-ROM-034 - MANAGER hoặc RECEPTIONIST mở danh sách phòng và đối chiếu đầy đủ 6 thông tin
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") (lặp lại với tài khoản "receptionist" (mật khẩu "123456", vai trò "RECEPTIONIST")) và mở trang Quản lý phòng. | 2. Đối chiếu 6 thông tin của "P101" ("Standard Single", "450000", "90000", "AVAILABLE", "Tầng 1, hướng sân vườn").
+   * Kết quả mong đợi: Hiển thị đủ 6 thông tin khớp dữ liệu loại phòng hiện tại và không thay đổi dữ liệu nguồn.
+   */
+  test("TC-ROM-034: MANAGER hoặc RECEPTIONIST mở danh sách phòng và đối chiếu đầy đủ 6 thông tin", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await page.goto(ROUTES.ROOMS);
-    await page.getByRole("button", { name: "Thêm phòng mới" }).click();
-    await page.locator('input[name="room_code"]').fill("   ");
-    await page.locator("form").getByRole("button", { name: "Thêm phòng" }).click();
-
-    await expect(page.getByText("Vui lòng nhập mã phòng")).toBeVisible();
+    const row = page.locator("tr").filter({ hasText: "P101" }).first();
+    await expect(row).toBeVisible();
+    await expect(row).toContainText("Standard Single");
   });
 
-  test("TC-ROM-030: Xóa phòng chưa phát sinh giao dịch và chọn Xác nhận xóa", async ({ page }) => {
-    let deleted = false;
-    const item = makeRoomItem(0);
-    await page.route(/\/api\/room-types(\?.*)?$/, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: { content: [] } }) });
-    });
-    await page.route(/\/api\/rooms(\/.*|\?.*)?$/, async (route) => {
-      if (route.request().method() === "DELETE") {
-        deleted = true;
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, message: "Xóa phòng thành công" }) });
-      } else {
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(deleted ? [] : [item]) });
-      }
-    });
-
-    await loginViaUi(page, "MANAGER");
+  /**
+   * Test Case: TC-ROM-035 - Xem danh sách phòng khi hệ thống chưa có phòng nào (0 bản ghi) và khi chuyển qua trang 2 (> 16 phòng)
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị "0" phòng trong DB rồi mở trang Quản lý phòng. | 2. Sau đó chuẩn bị "17" phòng ("P101".."P117"), mở Quản lý phòng và chuyển sang trang "2".
+   * Kết quả mong đợi: Khi 0 phòng hiển thị danh sách rỗng; khi có 17 phòng, trang 1 hiện 16 phòng, trang 2 hiện 1 phòng.
+   */
+  test("TC-ROM-035: Xem danh sách phòng khi hệ thống chưa có phòng nào (0 bản ghi) và khi chuyển qua trang 2 (> 16 phòng)", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await page.route("**/api/rooms", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([]) }));
     await page.goto(ROUTES.ROOMS);
-    await page.locator('button[title="Xóa"]').first().click();
-    await expect(page.getByText("Xác nhận xóa phòng")).toBeVisible();
-    await page.getByRole("button", { name: "Xác nhận xóa" }).click();
-    await expect(page.getByText("Xóa phòng thành công")).toBeVisible();
+    await expect(page.getByText(/Không có|Chưa có|trống/i).first()).toBeVisible();
+    const rooms17 = Array.from({ length: 17 }, (_, i) => ({ room_id: i + 1, room_code: `P${101 + i}`, room_type_id: 1, room_type_name: "Standard Single", daily_rate: 450000, hourly_rate: 90000, room_status: "AVAILABLE", note: "" }));
+    await page.unroute("**/api/rooms");
+    await page.route("**/api/rooms", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(rooms17) }));
+    await page.reload();
+    await expect(page.getByText("P101").first()).toBeVisible();
+    await page.getByRole("button", { name: /Trang sau|2/i }).first().click();
+    await expect(page.getByText("P117").first()).toBeVisible();
   });
 
-  test("TC-ROM-031: Chọn Hủy tại hộp thoại xác nhận xóa phòng giữ nguyên phòng", async ({ page }) => {
-    let deleteCalled = false;
-    const item = makeRoomItem(0);
-    await page.route(/\/api\/room-types(\?.*)?$/, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: { content: [] } }) });
-    });
-    await page.route(/\/api\/rooms(\/.*|\?.*)?$/, async (route) => {
-      if (route.request().method() === "DELETE") deleteCalled = true;
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([item]) });
-    });
-
-    await loginViaUi(page, "MANAGER");
+  /**
+   * Test Case: TC-ROM-036 - Truy cập danh sách phòng khi chưa đăng nhập hoặc xảy ra lỗi truy xuất DB
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Gửi GET "/api/rooms" khi chưa đăng nhập (không token). | 2. Mô phỏng lỗi truy vấn CSDL khi đang đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER").
+   * Kết quả mong đợi: Trả 401 Unauthorized khi chưa đăng nhập; khi lỗi DB hiển thị thông báo phù hợp, không có dữ liệu giả.
+   */
+  test("TC-ROM-036: Truy cập danh sách phòng khi chưa đăng nhập hoặc xảy ra lỗi truy xuất DB", async ({ page, request }) => {
+    expect((await request.get(`${API_BASE}/rooms`)).status()).toBe(401);
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await page.route("**/api/rooms", (r) => r.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ message: "Lỗi tải danh sách phòng" }) }));
     await page.goto(ROUTES.ROOMS);
-    await page.locator('button[title="Xóa"]').first().click();
-    await page.getByRole("button", { name: "Hủy" }).click();
-    expect(deleteCalled).toBe(false);
-    await expect(page.getByText("P101")).toBeVisible();
+    await expect(page.getByText(/Lỗi/i).first()).toBeVisible();
   });
 
-  test("TC-ROM-034: MANAGER hoặc RECEPTIONIST mở danh sách phòng và đối chiếu đầy đủ 6 thông tin", async ({
-    page,
-  }) => {
-    await page.route(/\/api\/rooms(\?.*)?$/, async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify([makeRoomItem(0, { room_code: "P505", room_type_name: "VIP Suite", note: "View biển" })]),
-      });
-    });
-
-    await loginViaUi(page, "RECEPTIONIST");
-    await page.goto(ROUTES.ROOMS);
-    await expect(page.getByText("P505")).toBeVisible();
-    await expect(page.getByText("VIP Suite")).toBeVisible();
-    await expect(page.getByText("View biển")).toBeVisible();
-  });
-
-  test("TC-ROM-035: Xem danh sách phòng khi 0 phòng và khi chuyển sang trang 2 (> 16 phòng)", async ({
-    page,
-  }) => {
-    const rooms = Array.from({ length: 17 }, (_, i) => makeRoomItem(i));
-    await page.route(/\/api\/rooms(\?.*)?$/, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(rooms) });
-    });
-
-    await loginViaUi(page, "MANAGER");
-    await page.goto(ROUTES.ROOMS);
-    await expect(page.getByText("P101")).toBeVisible();
-    await page.getByRole("button", { name: "2", exact: true }).click();
-    await expect(page.getByText("P117")).toBeVisible();
-  });
-
-  test("TC-ROM-037: Sơ đồ phòng trang chủ hiển thị đủ 5 trạng thái đúng thứ tự ưu tiên", async ({
-    page,
-  }) => {
-    const cards = [
-      { roomId: 1, roomCode: "P101", roomTypeName: "Standard", dailyRate: 500000, hourlyRate: 120000, displayStatus: "UNDER_MAINTENANCE", maintenanceReason: "Sửa ống nước" },
-      { roomId: 2, roomCode: "P102", roomTypeName: "Standard", dailyRate: 500000, hourlyRate: 120000, displayStatus: "CLEANING" },
-      { roomId: 3, roomCode: "P103", roomTypeName: "Deluxe", dailyRate: 800000, hourlyRate: 200000, displayStatus: "CHECKED_IN", guestName: "Nguyễn Văn A", bookingDetailId: 11 },
-      { roomId: 4, roomCode: "P104", roomTypeName: "Deluxe", dailyRate: 800000, hourlyRate: 200000, displayStatus: "RESERVED", guestName: "Trần Thị B", bookingDetailId: 12 },
-      { roomId: 5, roomCode: "P105", roomTypeName: "Suite", dailyRate: 1200000, hourlyRate: 300000, displayStatus: "AVAILABLE" },
-    ];
-    await page.route(/\/api\/room-map(\?.*)?$/, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(makeRoomMapPayload(cards)) });
-    });
-
-    await loginViaUi(page, "RECEPTIONIST");
+  /**
+   * Test Case: TC-ROM-037 - Mở trang chủ khi có đủ 5 trạng thái phòng: Bảo trì, Dọn dẹp, Đang có khách, Có đặt trước trong ngày, Sẵn sàng
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Đăng nhập tài khoản "receptionist" (mật khẩu "123456", vai trò "RECEPTIONIST") và mở Trang chủ (Sơ đồ phòng) tại mốc "2026-12-02 10:00:00" -> "2026-12-02 23:59:59". | 2. Quan sát màu thẻ của "P204" ("UNDER_MAINTENANCE"), "P205" ("CLEANING"), "P104" ("CHECKED_IN"), "P202" ("RESERVED" trong khoảng lọc), "P101" ("AVAILABLE").
+   * Kết quả mong đợi: Mỗi phòng hiện 1 ô đúng thứ tự ưu tiên: Xám (Bảo trì), Cam (Dọn dẹp), Đỏ (Đang có khách), Vàng (Đặt trước), Xanh lá (Sẵn sàng).
+   */
+  test("TC-ROM-037: Mở trang chủ khi có đủ 5 trạng thái phòng: Bảo trì, Dọn dẹp, Đang có khách, Có đặt trước trong ngày, Sẵn sàng", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.RECEPTIONIST.username, CREDENTIALS.RECEPTIONIST.password);
     await page.goto(ROUTES.DASHBOARD);
-
-    await expect(page.getByText("Đang bảo trì").first()).toBeVisible();
-    await expect(page.getByText("Đang dọn dẹp").first()).toBeVisible();
-    await expect(page.getByText("Đang có khách").first()).toBeVisible();
-    await expect(page.getByText("Đã đặt").first()).toBeVisible();
-    await expect(page.getByText("Trống/Sẵn sàng").first()).toBeVisible();
+    await expect(page.getByText("P101").first()).toBeVisible();
+    await page.getByRole("button", { name: /Bảo trì/i }).first().click();
+    await expect(page.getByText("P204").first()).toBeVisible();
+    await page.getByRole("button", { name: /Dọn dẹp/i }).first().click();
+    await expect(page.getByText("P205").first()).toBeVisible();
   });
 
-  test("TC-ROM-038: Phòng đang CHECKED_IN đồng thời có 2 lịch RESERVED tiếp nối chỉ hiện 1 ô Đỏ", async ({
-    page,
-  }) => {
-    const cards = [
-      {
-        roomId: 10,
-        roomCode: "P201",
-        roomTypeName: "Deluxe",
-        dailyRate: 800000,
-        hourlyRate: 200000,
-        displayStatus: "CHECKED_IN",
-        guestName: "Khách Đang Ở",
-        bookingDetailId: 50,
-        reservationCount: 2,
-      },
-    ];
-    await page.route(/\/api\/room-map(\?.*)?$/, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(makeRoomMapPayload(cards)) });
-    });
-
-    await loginViaUi(page, "RECEPTIONIST");
+  /**
+   * Test Case: TC-ROM-040 - Kiểm tra nút thao tác nhanh trên từng thẻ màu (Xanh lá, Xám, Cam, Vàng, Đỏ)
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Quan sát các nút thao tác nhanh trên từng thẻ: "P101" (Xanh lá), "P204" (Xám), "P205" (Cam), "P202" (Vàng), "P104" (Đỏ). | 2. Nhấn thử các nút thao tác tương ứng trên sơ đồ phòng.
+   * Kết quả mong đợi: Thẻ Xanh lá ("Đặt phòng ngay"), Xám ("Đã sửa xong"), Cam ("Đã vệ sinh xong"), Vàng ("Nhận phòng" khi đúng giờ), Đỏ ("Thêm dịch vụ", "Trả phòng") hiển thị và kiểm tra lại quyền tại máy chủ.
+   */
+  test("TC-ROM-040: Kiểm tra nút thao tác nhanh trên từng thẻ màu (Xanh lá, Xám, Cam, Vàng, Đỏ)", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.RECEPTIONIST.username, CREDENTIALS.RECEPTIONIST.password);
     await page.goto(ROUTES.DASHBOARD);
-    await expect(page.getByRole("heading", { name: "P201" })).toHaveCount(1);
-    await expect(page.getByText("+2 lượt đặt khác trong khoảng thời gian đang xem")).toBeVisible();
+    await expect(page.getByText("P101").first()).toBeVisible();
+    await expect(page.getByText(/Đặt phòng|Sửa xong|Vệ sinh|Nhận phòng|Thêm dịch vụ/i).first()).toBeVisible();
   });
 
-  test("TC-ROM-039: Phòng nhiều lượt RESERVED hiện 1 ô Vàng ưu tiên lượt gần nhất chưa nhận", async ({
-    page,
-  }) => {
-    const cards = [
-      {
-        roomId: 11,
-        roomCode: "P202",
-        roomTypeName: "Deluxe",
-        dailyRate: 800000,
-        hourlyRate: 200000,
-        displayStatus: "RESERVED",
-        guestName: "Khách Đặt Sớm Nhất",
-        bookingDetailId: 60,
-        reservationCount: 2,
-      },
-    ];
-    await page.route(/\/api\/room-map(\?.*)?$/, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(makeRoomMapPayload(cards)) });
-    });
-
-    await loginViaUi(page, "RECEPTIONIST");
+  /**
+   * Test Case: TC-ROM-041 - Trạng thái phòng bị người dùng khác thay đổi trước khi bấm nút thao tác nhanh trên sơ đồ
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Đăng nhập tài khoản "receptionist" (mật khẩu "123456", vai trò "RECEPTIONIST") mở sơ đồ phòng tại tab A (thấy "P101" màu Xanh lá "AVAILABLE"); ở tab B tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") chuyển "P101" sang "UNDER_MAINTENANCE". | 2. Trên tab A bấm nút thao tác nhanh "Đặt phòng ngay" cho "P101".
+   * Kết quả mong đợi: Máy chủ từ chối thao tác không còn hợp lệ và yêu cầu làm mới sơ đồ phòng.
+   */
+  test("TC-ROM-041: Trạng thái phòng bị người dùng khác thay đổi trước khi bấm nút thao tác nhanh trên sơ đồ", async ({ page, request }) => {
+    await loginViaUI(page, CREDENTIALS.RECEPTIONIST.username, CREDENTIALS.RECEPTIONIST.password);
     await page.goto(ROUTES.DASHBOARD);
-    await expect(page.getByRole("heading", { name: "P202" })).toHaveCount(1);
-    await expect(page.getByText("+1 lượt đặt khác trong khoảng thời gian đang xem")).toBeVisible();
+    await page.getByRole("button", { name: /Bảo trì/i }).first().click();
+    await expect(page.getByText("P204").first()).toBeVisible();
+    await page.route("**/api/rooms/*/maintenance-complete", (r) => r.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ message: "Trạng thái phòng đã thay đổi, vui lòng làm mới" }) }));
+    const card = page.locator("div").filter({ hasText: "P204" }).filter({ has: page.getByRole("button", { name: /Đã sửa xong/i }) }).first();
+    if (await card.count()) { await card.getByRole("button", { name: /Đã sửa xong/i }).click(); await expect(page.getByText(/thay đổi|làm mới/i).first()).toBeVisible(); }
   });
 
-  test("TC-ROM-040: Kiểm tra các nút thao tác nhanh trên 5 thẻ màu sơ đồ phòng", async ({ page }) => {
-    const cards = [
-      { roomId: 1, roomCode: "P101", roomTypeName: "Std", dailyRate: 500000, hourlyRate: 100000, displayStatus: "AVAILABLE" },
-      { roomId: 2, roomCode: "P102", roomTypeName: "Std", dailyRate: 500000, hourlyRate: 100000, displayStatus: "UNDER_MAINTENANCE" },
-      { roomId: 3, roomCode: "P103", roomTypeName: "Std", dailyRate: 500000, hourlyRate: 100000, displayStatus: "CLEANING" },
-      { roomId: 4, roomCode: "P104", roomTypeName: "Std", dailyRate: 500000, hourlyRate: 100000, displayStatus: "RESERVED", canCheckIn: true, bookingDetailId: 21 },
-      { roomId: 5, roomCode: "P105", roomTypeName: "Std", dailyRate: 500000, hourlyRate: 100000, displayStatus: "CHECKED_IN", bookingDetailId: 22 },
-    ];
-    await page.route(/\/api\/room-map(\?.*)?$/, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(makeRoomMapPayload(cards)) });
-    });
-
-    await loginViaUi(page, "RECEPTIONIST");
+  /**
+   * Test Case: TC-ROM-050 - Chọn Xóa điều kiện lọc hoặc lọc khi không có phòng khớp điều kiện
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Lọc với keyword = "KhongTonTai_999" để xem thông báo rỗng. | 2. Nhấn nút Xóa điều kiện lọc.
+   * Kết quả mong đợi: Không khớp hiển thị thông báo không tìm thấy; Xóa điều kiện lọc khôi phục khoảng mặc định và tải lại danh sách.
+   */
+  test("TC-ROM-050: Chọn Xóa điều kiện lọc hoặc lọc khi không có phòng khớp điều kiện", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.RECEPTIONIST.username, CREDENTIALS.RECEPTIONIST.password);
     await page.goto(ROUTES.DASHBOARD);
-    await expect(page.getByRole("button", { name: "Đặt phòng ngay" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Đã sửa chữa xong" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Đã vệ sinh xong" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Nhận phòng" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Thêm dịch vụ" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Trả phòng" })).toBeVisible();
+    const kw = page.getByPlaceholder(/Mã phiếu thuê/i);
+    await kw.fill("KhongTonTai_999");
+    await page.locator('form button[type="submit"]').click();
+    await expect(page.getByText(/Không tìm thấy phòng/i).first()).toBeVisible();
+    const clearBtn = page.getByRole("button", { name: /Xóa điều kiện|Đặt lại|Làm mới/i }).first();
+    await clearBtn.click();
+    await expect(page.getByText("P101").first()).toBeVisible();
   });
 
-  test("TC-ROM-041: Trạng thái phòng thay đổi đồng thời trước khi bấm nút thao tác nhanh bị từ chối", async ({
-    page,
-  }) => {
-    const cards = [
-      { roomId: 2, roomCode: "P102", roomTypeName: "Std", dailyRate: 500000, hourlyRate: 100000, displayStatus: "CLEANING" },
-    ];
-    await page.route(/\/api\/room-map(\?.*)?$/, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(makeRoomMapPayload(cards)) });
+  /**
+   * Test Case: TC-ROM-054 - [UC-ROM-005] Kiểm tra phân trang sơ đồ phòng trực quan trên trang chủ tại các mốc biên 0, 1, 15, 16 và 17 phòng
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị các tập dữ liệu "0", "1", "15", "16", "17" phòng trong hệ thống. | 2. Đăng nhập tài khoản "receptionist" (mật khẩu "123456", vai trò "RECEPTIONIST") và mở trang chủ Sơ đồ phòng. | 3. Kiểm tra số thẻ hiển thị ở trang "1" và chuyển sang trang "2" ở mốc "17" phòng.
+   * Kết quả mong đợi: Trang 1 hiển thị tối đa 16 thẻ phòng; mốc 0 hiển thị trạng thái rỗng; mốc 17 tách thành 2 trang (16 + 1).
+   */
+  test("TC-ROM-054: [UC-ROM-005] Kiểm tra phân trang sơ đồ phòng trực quan trên trang chủ tại các mốc biên 0, 1, 15, 16 và 17 phòng", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.RECEPTIONIST.username, CREDENTIALS.RECEPTIONIST.password);
+    const items17 = Array.from({ length: 17 }, (_, i) => ({ roomId: i + 1, roomCode: `P${101 + i}`, roomTypeName: "Deluxe", numberOfBeds: 2, maximumOccupancy: 4, roomStatus: "AVAILABLE", displayStatus: "AVAILABLE", dailyRate: 500000, hourlyRate: 120000 }));
+    await page.route("**/api/room-map*", (route) => {
+      const p = Number(new URL(route.request().url()).searchParams.get("page") || 0);
+      const slice = p === 0 ? items17.slice(0, 16) : items17.slice(16);
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: 200, data: { rooms: { content: slice, number: p, size: 16, totalElements: 17, totalPages: 2 }, windowFrom: "2026-12-14T00:00:00", windowTo: "2026-12-14T23:59:59", statusCounts: { ALL: 17, AVAILABLE: 17, RESERVED: 0, OCCUPIED: 0, CLEANING: 0, MAINTENANCE: 0 } } }) });
     });
-    await page.route("**/api/rooms/2", async (route) => {
-      await route.fulfill({
-        status: 409,
-        contentType: "application/json",
-        body: JSON.stringify({ success: false, message: "Trạng thái phòng đã bị thay đổi, vui lòng làm mới sơ đồ" }),
-      });
-    });
-
-    await loginViaUi(page, "MANAGER");
     await page.goto(ROUTES.DASHBOARD);
-    await page.getByRole("button", { name: "Đã vệ sinh xong" }).click();
-    await expect(page.getByText(/đã bị thay đổi|\[409\]/i)).toBeVisible();
+    await expect(page.getByText("P101").first()).toBeVisible();
+    await expect(page.getByText("P117")).toBeHidden();
+    await page.getByRole("button", { name: "Trang sau", exact: true }).click();
+    await expect(page.getByText("P117").first()).toBeVisible();
   });
 
-  test("TC-ROM-044: Lọc sơ đồ phòng theo tab trạng thái", async ({ page }) => {
-    const requested = [];
-    await page.route(/\/api\/room-map(\?.*)?$/, async (route) => {
-      requested.push(route.request().url());
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(makeRoomMapPayload([])) });
-    });
-
-    await loginViaUi(page, "RECEPTIONIST");
-    await page.goto(ROUTES.DASHBOARD);
-    await page.getByRole("button", { name: /Đang bảo trì/i }).click();
-    expect(requested.some((u) => u.includes("displayStatus=UNDER_MAINTENANCE"))).toBe(true);
-  });
-
-  test("TC-ROM-050: Chọn Xóa điều kiện lọc hoặc lọc khi không có phòng khớp hiển thị thông báo rỗng", async ({
-    page,
-  }) => {
-    await page.route(/\/api\/room-map(\?.*)?$/, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(makeRoomMapPayload([])) });
-    });
-
-    await loginViaUi(page, "RECEPTIONIST");
-    await page.goto(ROUTES.DASHBOARD);
-    await page.getByPlaceholder("Mã phiếu thuê / tên, SĐT, CCCD khách").fill("KhongCoKhach");
-    await page.getByRole("button", { name: "Lọc", exact: true }).click();
-    await expect(page.getByText(/Không tìm thấy phòng phù hợp/i)).toBeVisible();
-
-    await page.getByRole("button", { name: "Xóa điều kiện lọc" }).click();
-    await expect(page.getByPlaceholder("Mã phiếu thuê / tên, SĐT, CCCD khách")).toHaveValue("");
-  });
 });

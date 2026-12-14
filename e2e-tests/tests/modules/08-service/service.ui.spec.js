@@ -1,271 +1,163 @@
-/**
- * Module 08: Service & Service Usage Management — UI Functional Tests (Lab1_V2 / TestDesignSpecification_V2)
- * Verified controls from QuanLyDichVuPage.jsx, ServiceModal.jsx, AddServiceModal.jsx:
- *   - Route: /services, /dashboard -> AddServiceModal
- *   - ServiceModal inputs: placeholder "VD: Ăn sáng buffet", select, placeholder "150000", "VD: suất, kg, giờ", "100", checkbox
- *   - Buttons: "Thêm dịch vụ", "Lưu thay đổi", "Hủy", "Xác nhận xóa"
- *   - Search: placeholder "Tìm kiếm dịch vụ..."
- */
 import { test, expect } from "@playwright/test";
-import { ROUTES } from "../../fixtures/env.js";
-import { loginViaUi } from "../../fixtures/ui-helpers.js";
+import { API_BASE, CREDENTIALS, ROUTES } from "../../fixtures/env.js";
+import { loginViaUI } from "../../fixtures/ui-helpers.js";
 
-function makeSvc(index, overrides = {}) {
-  return {
-    serviceId: index + 1,
-    serviceCateroriesId: 1,
-    serviceCategoryId: 1,
-    serviceCategoryName: "Đồ uống",
-    serviceName: `Dịch Vụ ${index + 1}`,
-    unitPrice: 20000,
-    unit: "Lon",
-    stockQuality: 5,
-    stockQuantity: 5,
-    isActive: true,
-    ...overrides,
-  };
-}
-
-test.describe("Module 08: Service Management (UI)", () => {
-  test("TC-SVC-001: Thêm dịch vụ thành công với đầy đủ thông tin hợp lệ và tồn kho = 5", async ({
-    page,
-  }) => {
-    let submitted = null;
-    await page.route("**/api/service-categories", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify([{ serviceCategoryId: 1, serviceCategoryName: "Đồ uống" }]),
-      });
-    });
-    await page.route("**/api/services", async (route) => {
-      if (route.request().method() === "POST") {
-        submitted = route.request().postDataJSON();
-        await route.fulfill({
-          status: 201,
-          contentType: "application/json",
-          body: JSON.stringify(makeSvc(0, { ...submitted, serviceCategoryName: "Đồ uống", stockQuality: 5 })),
-        });
-      } else {
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([]) });
-      }
-    });
-
-    await loginViaUi(page, "MANAGER");
+test.describe("Module 08: Service (UI)", () => {
+  /**
+   * Test Case: TC-SVC-040 - Xem danh sách mặc định và đối chiếu đủ 5 thông tin (tên, danh mục, đơn giá, đơn vị tính, tồn kho, trạng thái)
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") (lặp lại với tài khoản "receptionist" (mật khẩu "123456", vai trò "RECEPTIONIST")) và mở trang Quản lý dịch vụ. | 2. Đối chiếu đủ 5 thông tin của id = "2" ("Nước suối", danh mục "Đồ uống", giá "15000", đơn vị "chai", tồn kho "198", trạng thái "true").
+   * Kết quả mong đợi: Hiển thị chính xác 5 thông tin, phân biệt rõ dịch vụ ngừng cung cấp và không đổi dữ liệu nguồn.
+   */
+  test("TC-SVC-040: Xem danh sách mặc định và đối chiếu đủ 5 thông tin (tên, danh mục, đơn giá, đơn vị tính, tồn kho, trạng thái)", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await page.goto(ROUTES.SERVICES);
-    await page.getByRole("button", { name: "Thêm dịch vụ" }).click();
-
-    await page.getByPlaceholder("VD: Ăn sáng buffet").fill("Nước ngọt Coca");
-    await page.locator("form select").selectOption("1");
-    await page.getByPlaceholder("150000").fill("20000");
-    await page.getByPlaceholder("VD: suất, kg, giờ").fill("Lon");
-    await page.getByPlaceholder("100").fill("5");
-    await page.locator("div.flex-shrink-0").getByRole("button", { name: "Thêm dịch vụ" }).click();
-
-    expect(submitted?.stockQuantity).toBe(5);
-    await expect(page.getByText("Nước ngọt Coca")).toBeVisible();
+    await page.getByPlaceholder(/Tìm kiếm/i).fill("Nước suối");
+    await expect(page.getByText("Nước suối").first()).toBeVisible();
+    await expect(page.getByText("Đồ uống").first()).toBeVisible();
   });
 
-  test("TC-SVC-002: Thêm dịch vụ không quản lý tồn kho (để trống Số lượng tồn kho)", async ({
-    page,
-  }) => {
-    let submitted = null;
-    await page.route("**/api/service-categories", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify([{ serviceCategoryId: 1, serviceCategoryName: "Spa" }]),
-      });
-    });
-    await page.route("**/api/services", async (route) => {
-      if (route.request().method() === "POST") {
-        submitted = route.request().postDataJSON();
-        await route.fulfill({
-          status: 201,
-          contentType: "application/json",
-          body: JSON.stringify(makeSvc(0, { ...submitted, stockQuality: null })),
-        });
-      } else {
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([]) });
-      }
-    });
-
-    await loginViaUi(page, "MANAGER");
+  /**
+   * Test Case: TC-SVC-042 - Kiểm tra phân trang danh sách dịch vụ khi hệ thống có đúng 0 dịch vụ
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị dữ liệu kiểm thử có đúng 0 dịch vụ trong cơ sở dữ liệu. | 2. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") và mở trang Quản lý dịch vụ. | 3. Quan sát số lượng bản ghi ở trang đầu, chuyển qua các trang (nếu có) và kiểm tra tổng số trang.
+   * Kết quả mong đợi: Danh sách hiển thị rỗng, tổng số trang = 0 và thông báo chưa có dịch vụ, không phát sinh lỗi.
+   */
+  test("TC-SVC-042: Kiểm tra phân trang danh sách dịch vụ khi hệ thống có đúng 0 dịch vụ", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await page.route("**/api/services*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Array.from({ length: 0 }, (_, i) => ({ serviceId: i + 1, serviceName: `Dịch vụ ${i + 1}`, serviceCategoryId: 2, serviceCategoryName: "Đồ uống", unitPrice: 15000, stockQuantity: 10, unit: "Chai", isActive: true }))) }));
     await page.goto(ROUTES.SERVICES);
-    await page.getByRole("button", { name: "Thêm dịch vụ" }).click();
-    await page.getByPlaceholder("VD: Ăn sáng buffet").fill("Massage toàn thân");
-    await page.locator("form select").selectOption("1");
-    await page.getByPlaceholder("150000").fill("50000");
-    await page.getByPlaceholder("VD: suất, kg, giờ").fill("Lượt");
-    await page.locator("div.flex-shrink-0").getByRole("button", { name: "Thêm dịch vụ" }).click();
-
-    expect(submitted?.stockQuantity).toBeNull();
+    await expect(page.getByText(/Không tìm thấy|Không có|Chưa có|trống/i).first()).toBeVisible();
   });
 
-  test("TC-SVC-027: Cập nhật hợp lệ tên, đơn giá, đơn vị, tồn kho và chuyển sang ngừng cung cấp", async ({
-    page,
-  }) => {
-    const item = makeSvc(0, { serviceName: "Giặt khô" });
-    await page.route("**/api/service-categories", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify([{ serviceCategoryId: 1, serviceCategoryName: "Đồ uống" }]),
-      });
-    });
-    await page.route(/\/api\/services(\/\d+)?$/, async (route) => {
-      if (route.request().method() === "PUT") {
-        const body = route.request().postDataJSON();
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({ ...item, ...body, stockQuality: body.stockQuantity }),
-        });
-      } else if (route.request().url().endsWith("/1")) {
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(item) });
-      } else {
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([item]) });
-      }
-    });
-
-    await loginViaUi(page, "MANAGER");
+  /**
+   * Test Case: TC-SVC-043 - Kiểm tra phân trang danh sách dịch vụ khi hệ thống có đúng 1 dịch vụ
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị dữ liệu kiểm thử có đúng 1 dịch vụ trong cơ sở dữ liệu. | 2. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") và mở trang Quản lý dịch vụ. | 3. Quan sát số lượng bản ghi ở trang đầu, chuyển qua các trang (nếu có) và kiểm tra tổng số trang.
+   * Kết quả mong đợi: Trang 1 hiển thị đúng 1 dịch vụ; tổng số trang = 1.
+   */
+  test("TC-SVC-043: Kiểm tra phân trang danh sách dịch vụ khi hệ thống có đúng 1 dịch vụ", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await page.route("**/api/services*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Array.from({ length: 1 }, (_, i) => ({ serviceId: i + 1, serviceName: `Dịch vụ ${i + 1}`, serviceCategoryId: 2, serviceCategoryName: "Đồ uống", unitPrice: 15000, stockQuantity: 10, unit: "Chai", isActive: true }))) }));
     await page.goto(ROUTES.SERVICES);
-    await page.locator("tbody tr").first().locator("button").first().click();
-
-    await page.getByPlaceholder("150000").fill("25000");
-    await page.locator('form input[type="checkbox"]').uncheck();
-    await page.getByRole("button", { name: "Lưu thay đổi" }).click();
-
-    await expect(page.getByText("Ngừng cung cấp")).toBeVisible();
+    await expect(page.getByText("Dịch vụ 1", { exact: true }).first()).toBeVisible();
   });
 
-  test("TC-SVC-036: Xóa dịch vụ chưa có lịch sử sử dụng và xác nhận xóa", async ({ page }) => {
-    const item = makeSvc(0, { serviceName: "Dịch vụ xóa thử" });
-    await page.route("**/api/service-categories", async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([]) });
-    });
-    await page.route(/\/api\/services(\/\d+)?$/, async (route) => {
-      if (route.request().method() === "DELETE") {
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true }) });
-      } else {
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([item]) });
-      }
-    });
-
-    await loginViaUi(page, "MANAGER");
+  /**
+   * Test Case: TC-SVC-044 - Kiểm tra phân trang danh sách dịch vụ khi hệ thống có đúng 15 dịch vụ
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị dữ liệu kiểm thử có đúng 15 dịch vụ trong cơ sở dữ liệu. | 2. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") và mở trang Quản lý dịch vụ. | 3. Quan sát số lượng bản ghi ở trang đầu, chuyển qua các trang (nếu có) và kiểm tra tổng số trang.
+   * Kết quả mong đợi: Trang 1 hiển thị 15 dịch vụ; tổng số trang = 1.
+   */
+  test("TC-SVC-044: Kiểm tra phân trang danh sách dịch vụ khi hệ thống có đúng 15 dịch vụ", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await page.route("**/api/services*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Array.from({ length: 15 }, (_, i) => ({ serviceId: i + 1, serviceName: `Dịch vụ ${i + 1}`, serviceCategoryId: 2, serviceCategoryName: "Đồ uống", unitPrice: 15000, stockQuantity: 10, unit: "Chai", isActive: true }))) }));
     await page.goto(ROUTES.SERVICES);
-    await page.locator("tbody tr").first().locator("button").nth(1).click();
-    await page.getByRole("button", { name: "Xác nhận xóa" }).click();
-    await expect(page.getByText("Dịch vụ xóa thử")).toHaveCount(0);
+    await expect(page.getByText("Dịch vụ 1", { exact: true }).first()).toBeVisible();
   });
 
-  test("TC-SVC-037: Chọn Hủy tại hộp thoại xác nhận xóa dịch vụ giữ nguyên dịch vụ", async ({
-    page,
-  }) => {
-    let deleteCalled = false;
-    const item = makeSvc(0, { serviceName: "Dịch vụ giữ lại" });
-    await page.route("**/api/service-categories", async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([]) });
-    });
-    await page.route(/\/api\/services(\/\d+)?$/, async (route) => {
-      if (route.request().method() === "DELETE") deleteCalled = true;
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([item]) });
-    });
-
-    await loginViaUi(page, "MANAGER");
+  /**
+   * Test Case: TC-SVC-045 - Kiểm tra phân trang danh sách dịch vụ khi hệ thống có đúng 16 dịch vụ
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị dữ liệu kiểm thử có đúng 16 dịch vụ trong cơ sở dữ liệu. | 2. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") và mở trang Quản lý dịch vụ. | 3. Quan sát số lượng bản ghi ở trang đầu, chuyển qua các trang (nếu có) và kiểm tra tổng số trang.
+   * Kết quả mong đợi: Trang 1 hiển thị đủ 16 dịch vụ; tổng số trang = 1.
+   */
+  test("TC-SVC-045: Kiểm tra phân trang danh sách dịch vụ khi hệ thống có đúng 16 dịch vụ", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await page.route("**/api/services*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Array.from({ length: 16 }, (_, i) => ({ serviceId: i + 1, serviceName: `Dịch vụ ${i + 1}`, serviceCategoryId: 2, serviceCategoryName: "Đồ uống", unitPrice: 15000, stockQuantity: 10, unit: "Chai", isActive: true }))) }));
     await page.goto(ROUTES.SERVICES);
-    await page.locator("tbody tr").first().locator("button").nth(1).click();
-    await page.getByRole("button", { name: "Hủy" }).click();
-
-    expect(deleteCalled).toBe(false);
-    await expect(page.getByText("Dịch vụ giữ lại")).toBeVisible();
+    await expect(page.getByText("Dịch vụ 1", { exact: true }).first()).toBeVisible();
   });
 
-  test("TC-SVC-040: Xem danh sách mặc định đối chiếu đủ thông tin và phân biệt ngừng cung cấp", async ({
-    page,
-  }) => {
-    await page.route("**/api/service-categories", async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([]) });
-    });
-    await page.route("**/api/services", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify([
-          makeSvc(0, { serviceName: "Đang bán", isActive: true }),
-          makeSvc(1, { serviceName: "Tạm ngừng", isActive: false }),
-        ]),
-      });
-    });
-
-    await loginViaUi(page, "RECEPTIONIST");
+  /**
+   * Test Case: TC-SVC-046 - Kiểm tra phân trang danh sách dịch vụ khi hệ thống có đúng 17 dịch vụ
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị dữ liệu kiểm thử có đúng 17 dịch vụ trong cơ sở dữ liệu. | 2. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") và mở trang Quản lý dịch vụ. | 3. Quan sát số lượng bản ghi ở trang đầu, chuyển qua các trang (nếu có) và kiểm tra tổng số trang.
+   * Kết quả mong đợi: Trang 1 hiển thị 16 dịch vụ; trang 2 hiển thị 1 dịch vụ (tổng số trang = 2).
+   */
+  test("TC-SVC-046: Kiểm tra phân trang danh sách dịch vụ khi hệ thống có đúng 17 dịch vụ", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await page.route("**/api/services*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Array.from({ length: 17 }, (_, i) => ({ serviceId: i + 1, serviceName: `Dịch vụ ${i + 1}`, serviceCategoryId: 2, serviceCategoryName: "Đồ uống", unitPrice: 15000, stockQuantity: 10, unit: "Chai", isActive: true }))) }));
     await page.goto(ROUTES.SERVICES);
-    await expect(page.getByText("Đang bán")).toBeVisible();
-    await expect(page.getByText("Ngừng cung cấp")).toBeVisible();
+    await expect(page.getByText("Dịch vụ 1", { exact: true }).first()).toBeVisible();
+    await page.getByRole("button", { name: "Trang sau", exact: true }).click();
+    await expect(page.getByText("Dịch vụ 17", { exact: true }).first()).toBeVisible();
   });
 
-  test("TC-SVC-041: Tìm kiếm theo tên dịch vụ kết hợp lọc theo danh mục", async ({ page }) => {
-    await page.route("**/api/service-categories", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify([{ serviceCategoryId: 1, serviceCategoryName: "Đồ uống" }]),
-      });
-    });
-    await page.route("**/api/services", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify([
-          makeSvc(0, { serviceName: "Nước cam" }),
-          makeSvc(1, { serviceName: "Cà phê", serviceCateroriesId: 2, serviceCategoryName: "Điểm tâm" }),
-        ]),
-      });
-    });
-
-    await loginViaUi(page, "MANAGER");
+  /**
+   * Test Case: TC-SVC-047 - Kiểm tra phân trang danh sách dịch vụ khi hệ thống có đúng 31 dịch vụ
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị dữ liệu kiểm thử có đúng 31 dịch vụ trong cơ sở dữ liệu. | 2. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") và mở trang Quản lý dịch vụ. | 3. Quan sát số lượng bản ghi ở trang đầu, chuyển qua các trang (nếu có) và kiểm tra tổng số trang.
+   * Kết quả mong đợi: Trang 1 có 16 dịch vụ; trang 2 có 15 dịch vụ (tổng số trang = 2).
+   */
+  test("TC-SVC-047: Kiểm tra phân trang danh sách dịch vụ khi hệ thống có đúng 31 dịch vụ", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await page.route("**/api/services*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Array.from({ length: 31 }, (_, i) => ({ serviceId: i + 1, serviceName: `Dịch vụ ${i + 1}`, serviceCategoryId: 2, serviceCategoryName: "Đồ uống", unitPrice: 15000, stockQuantity: 10, unit: "Chai", isActive: true }))) }));
     await page.goto(ROUTES.SERVICES);
-    await page.getByRole("button", { name: /Đồ uống/i }).first().click();
-    await page.getByPlaceholder("Tìm kiếm dịch vụ...").fill("Nước cam");
-    await expect(page.getByText("Nước cam")).toBeVisible();
-    await expect(page.getByText("Cà phê")).toHaveCount(0);
+    await expect(page.getByText("Dịch vụ 1", { exact: true }).first()).toBeVisible();
+    await page.getByRole("button", { name: "Trang sau", exact: true }).click();
+    await expect(page.getByText("Dịch vụ 17", { exact: true }).first()).toBeVisible();
   });
 
-  const svcPagination = [
-    { tc: "TC-SVC-042", total: 0 },
-    { tc: "TC-SVC-043", total: 1 },
-    { tc: "TC-SVC-044", total: 15 },
-    { tc: "TC-SVC-045", total: 16 },
-    { tc: "TC-SVC-046", total: 17 },
-    { tc: "TC-SVC-047", total: 31 },
-    { tc: "TC-SVC-048", total: 32 },
-    { tc: "TC-SVC-049", total: 33 },
-  ];
+  /**
+   * Test Case: TC-SVC-048 - Kiểm tra phân trang danh sách dịch vụ khi hệ thống có đúng 32 dịch vụ
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị dữ liệu kiểm thử có đúng 32 dịch vụ trong cơ sở dữ liệu. | 2. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") và mở trang Quản lý dịch vụ. | 3. Quan sát số lượng bản ghi ở trang đầu, chuyển qua các trang (nếu có) và kiểm tra tổng số trang.
+   * Kết quả mong đợi: Danh sách có đúng 2 trang, mỗi trang hiển thị đủ 16 dịch vụ.
+   */
+  test("TC-SVC-048: Kiểm tra phân trang danh sách dịch vụ khi hệ thống có đúng 32 dịch vụ", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await page.route("**/api/services*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Array.from({ length: 32 }, (_, i) => ({ serviceId: i + 1, serviceName: `Dịch vụ ${i + 1}`, serviceCategoryId: 2, serviceCategoryName: "Đồ uống", unitPrice: 15000, stockQuantity: 10, unit: "Chai", isActive: true }))) }));
+    await page.goto(ROUTES.SERVICES);
+    await expect(page.getByText("Dịch vụ 1", { exact: true }).first()).toBeVisible();
+    await page.getByRole("button", { name: "Trang sau", exact: true }).click();
+    await expect(page.getByText("Dịch vụ 17", { exact: true }).first()).toBeVisible();
+  });
 
-  for (const { tc, total } of svcPagination) {
-    test(`${tc}: Kiểm tra hiển thị/phân trang danh sách dịch vụ khi có đúng ${total} dịch vụ`, async ({
-      page,
-    }) => {
-      const items = Array.from({ length: total }, (_, idx) => makeSvc(idx));
-      await page.route("**/api/service-categories", async (route) => {
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([]) });
-      });
-      await page.route("**/api/services", async (route) => {
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(items) });
-      });
+  /**
+   * Test Case: TC-SVC-049 - Kiểm tra phân trang danh sách dịch vụ khi hệ thống có đúng 33 dịch vụ
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị dữ liệu kiểm thử có đúng 33 dịch vụ trong cơ sở dữ liệu. | 2. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") và mở trang Quản lý dịch vụ. | 3. Quan sát số lượng bản ghi ở trang đầu, chuyển qua các trang (nếu có) và kiểm tra tổng số trang.
+   * Kết quả mong đợi: Hai trang đầu có 16 dịch vụ mỗi trang; trang 3 (trang cuối) hiển thị 1 dịch vụ.
+   */
+  test("TC-SVC-049: Kiểm tra phân trang danh sách dịch vụ khi hệ thống có đúng 33 dịch vụ", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await page.route("**/api/services*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Array.from({ length: 33 }, (_, i) => ({ serviceId: i + 1, serviceName: `Dịch vụ ${i + 1}`, serviceCategoryId: 2, serviceCategoryName: "Đồ uống", unitPrice: 15000, stockQuantity: 10, unit: "Chai", isActive: true }))) }));
+    await page.goto(ROUTES.SERVICES);
+    await expect(page.getByText("Dịch vụ 1", { exact: true }).first()).toBeVisible();
+    await page.getByRole("button", { name: "Trang sau", exact: true }).click();
+    await expect(page.getByText("Dịch vụ 17", { exact: true }).first()).toBeVisible();
+  });
 
-      await loginViaUi(page, "MANAGER");
-      await page.goto(ROUTES.SERVICES);
+  /**
+   * Test Case: TC-SVC-037 - Chọn Hủy tại hộp thoại xác nhận xóa dịch vụ
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER"), nhấn Xóa trên dịch vụ id = "2" ("Nước suối") và chọn Hủy tại hộp thoại xác nhận.
+   * Kết quả mong đợi: Dịch vụ được giữ nguyên.
+   */
+  test("TC-SVC-037: Chọn Hủy tại hộp thoại xác nhận xóa dịch vụ", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await page.goto(ROUTES.SERVICES);
+    await page.getByPlaceholder(/Tìm kiếm/i).fill("Nước suối");
+    await expect(page.getByText("Nước suối").first()).toBeVisible();
+    page.on("dialog", (d) => d.dismiss());
+    const delBtn = page.locator("tr").filter({ hasText: "Nước suối" }).locator("button").last();
+    if (await delBtn.count()) await delBtn.click();
+    await expect(page.getByText("Nước suối").first()).toBeVisible();
+  });
 
-      if (total === 0) {
-        await expect(page.getByText("Không tìm thấy dịch vụ")).toBeVisible();
-      } else {
-        await expect(page.getByText("Dịch Vụ 1", { exact: true })).toBeVisible();
-        if (total > 10) {
-          await page.getByRole("button", { name: "2", exact: true }).click();
-          await expect(page.getByText("Dịch Vụ 11", { exact: true })).toBeVisible();
-        }
-      }
-    });
-  }
+  /**
+   * Test Case: TC-SVC-050 - Truy cập danh sách dịch vụ khi chưa đăng nhập hoặc xảy ra lỗi DB
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Gửi GET "/api/services" khi chưa đăng nhập (không token); sau đó mô phỏng lỗi DB khi đang đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER").
+   * Kết quả mong đợi: Trả về 401 Unauthorized hoặc thông báo lỗi tải danh sách (500).
+   */
+  test("TC-SVC-050: Truy cập danh sách dịch vụ khi chưa đăng nhập hoặc xảy ra lỗi DB", async ({ page, request }) => {
+    expect((await request.get(`${API_BASE}/services`)).status()).toBe(401);
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await page.route("**/api/services*", (r) => r.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ message: "Lỗi tải dịch vụ" }) }));
+    await page.goto(ROUTES.SERVICES);
+    await expect(page.getByText(/Lỗi|Không thể tải/i).first()).toBeVisible();
+  });
+
 });

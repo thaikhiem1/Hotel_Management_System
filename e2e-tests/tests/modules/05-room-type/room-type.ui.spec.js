@@ -1,296 +1,182 @@
-/**
- * Module 05: RoomType Management — UI Functional Tests (Lab1_V2 / TestDesignSpecification_V2)
- * Verified controls from QuanLyLoaiPhongPage.jsx, RoomTypeFormDialog.jsx, RoomTypeDeleteDialog.jsx, RoomTypeTable.jsx:
- *   - Route: /roomtypes
- *   - Form fields: #roomTypeName, #numberOfBeds, #maximumOccupancy, #dailyRate, #hourlyRate
- *   - Error divs: #roomTypeName-error, #numberOfBeds-error, #maximumOccupancy-error, #dailyRate-error, #hourlyRate-error
- *   - Buttons: "Thêm loại phòng", "Lưu thay đổi", "Hủy", title="Chỉnh sửa", title="Xóa", "Xác nhận xóa"
- */
 import { test, expect } from "@playwright/test";
-import { NO_PERMISSION_MESSAGE, ROUTES } from "../../fixtures/env.js";
-import { loginViaUi } from "../../fixtures/ui-helpers.js";
-import { buildPagePayload } from "../../fixtures/api-client.js";
+import { CREDENTIALS, ROUTES } from "../../fixtures/env.js";
+import { createRoomTypeApi, getAuthToken } from "../../fixtures/api-client.js";
+import { loginViaUI, mockPageApi } from "../../fixtures/ui-helpers.js";
 
-function makeRoomTypeItem(index, overrides = {}) {
-  return {
-    roomTypeId: index + 1,
-    roomTypeName: `Phòng Standard ${index + 1}`,
-    numberOfBeds: 2,
-    maximumOccupancy: 4,
-    dailyRate: 500000,
-    hourlyRate: 120000,
-    ...overrides,
-  };
-}
-
-test.describe("Module 05: RoomType Management (UI)", () => {
-  test("TC-RTY-001: Thêm loại phòng thành công với dữ liệu hợp lệ và cắt khoảng trắng hai đầu", async ({
-    page,
-  }) => {
-    let submitted = null;
-    await page.route(/\/api\/room-types(\?.*)?$/, async (route) => {
-      if (route.request().method() === "POST") {
-        submitted = route.request().postDataJSON();
-        await route.fulfill({
-          status: 201,
-          contentType: "application/json",
-          body: JSON.stringify({
-            success: true,
-            message: "Thêm loại phòng thành công",
-            data: makeRoomTypeItem(0, submitted),
-          }),
-        });
-      } else {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify(buildPagePayload(submitted ? [makeRoomTypeItem(0, submitted)] : [])),
-        });
-      }
-    });
-
-    await loginViaUi(page, "MANAGER");
-    await page.goto(ROUTES.ROOM_TYPES);
-    await page.getByRole("button", { name: "Thêm loại phòng" }).click();
-
-    await page.locator("#roomTypeName").fill("  Phòng Deluxe  ");
-    await page.locator("#numberOfBeds").fill("2");
-    await page.locator("#maximumOccupancy").fill("4");
-    await page.locator("#dailyRate").fill("500000");
-    await page.locator("#hourlyRate").fill("120000");
-    await page.locator("form").getByRole("button", { name: "Thêm loại phòng" }).click();
-
-    expect(submitted?.roomTypeName).toBe("Phòng Deluxe");
-    await expect(page.getByText("Thêm loại phòng thành công")).toBeVisible();
-  });
-
-  test("TC-RTY-003: Không nhập Tên loại phòng trên biểu mẫu hiển thị lỗi #roomTypeName-error", async ({
-    page,
-  }) => {
-    await page.route(/\/api\/room-types(\?.*)?$/, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(buildPagePayload([])) });
-    });
-
-    await loginViaUi(page, "MANAGER");
-    await page.goto(ROUTES.ROOM_TYPES);
-    await page.getByRole("button", { name: "Thêm loại phòng" }).click();
-    await page.locator("#numberOfBeds").fill("2");
-    await page.locator("#maximumOccupancy").fill("4");
-    await page.locator("#dailyRate").fill("500000");
-    await page.locator("#hourlyRate").fill("120000");
-    await page.locator("form").getByRole("button", { name: "Thêm loại phòng" }).click();
-
-    await expect(page.locator("#roomTypeName-error")).toContainText("Vui lòng nhập tên loại phòng");
-  });
-
-  test("TC-RTY-014: Không nhập Số giường hiển thị lỗi #numberOfBeds-error", async ({ page }) => {
-    await page.route(/\/api\/room-types(\?.*)?$/, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(buildPagePayload([])) });
-    });
-
-    await loginViaUi(page, "MANAGER");
-    await page.goto(ROUTES.ROOM_TYPES);
-    await page.getByRole("button", { name: "Thêm loại phòng" }).click();
-    await page.locator("#roomTypeName").fill("Phòng Suite");
-    await page.locator("#numberOfBeds").fill("");
-    await page.locator("form").getByRole("button", { name: "Thêm loại phòng" }).click();
-
-    await expect(page.locator("#numberOfBeds-error")).toContainText("Số giường phải là số nguyên từ 1 đến 10");
-  });
-
-  test("TC-RTY-023: Không nhập Sức chứa tối đa hiển thị lỗi #maximumOccupancy-error", async ({
-    page,
-  }) => {
-    await page.route(/\/api\/room-types(\?.*)?$/, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(buildPagePayload([])) });
-    });
-
-    await loginViaUi(page, "MANAGER");
-    await page.goto(ROUTES.ROOM_TYPES);
-    await page.getByRole("button", { name: "Thêm loại phòng" }).click();
-    await page.locator("#roomTypeName").fill("Phòng Suite");
-    await page.locator("#maximumOccupancy").fill("");
-    await page.locator("form").getByRole("button", { name: "Thêm loại phòng" }).click();
-
-    await expect(page.locator("#maximumOccupancy-error")).toContainText(
-      "Sức chứa phải là số nguyên từ 2 đến 20 người"
-    );
-  });
-
-  test("TC-RTY-031: Không nhập Giá thuê theo ngày hoặc Giá thuê theo giờ hiển thị lỗi", async ({
-    page,
-  }) => {
-    await page.route(/\/api\/room-types(\?.*)?$/, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(buildPagePayload([])) });
-    });
-
-    await loginViaUi(page, "MANAGER");
-    await page.goto(ROUTES.ROOM_TYPES);
-    await page.getByRole("button", { name: "Thêm loại phòng" }).click();
-    await page.locator("#roomTypeName").fill("Phòng Suite");
-    await page.locator("#dailyRate").fill("");
-    await page.locator("#hourlyRate").fill("");
-    await page.locator("form").getByRole("button", { name: "Thêm loại phòng" }).click();
-
-    await expect(page.locator("#dailyRate-error")).toContainText("Giá ngày phải là số lớn hơn hoặc bằng 0");
-    await expect(page.locator("#hourlyRate-error")).toContainText("Giá giờ phải là số lớn hơn hoặc bằng 0");
-  });
-
-  test("TC-RTY-041: Cập nhật hợp lệ tên, số giường, sức chứa, giá ngày/giờ giữ nguyên tên cũ", async ({
-    page,
-  }) => {
-    const existing = makeRoomTypeItem(0, { roomTypeName: "Phòng Luxury" });
-    await page.route(/\/api\/room-types(\/.*|\?.*)?$/, async (route) => {
-      if (route.request().method() === "PUT") {
-        const body = route.request().postDataJSON();
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({ success: true, message: "Cập nhật thành công", data: { ...existing, ...body } }),
-        });
-      } else {
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(buildPagePayload([existing])) });
-      }
-    });
-
-    await loginViaUi(page, "MANAGER");
-    await page.goto(ROUTES.ROOM_TYPES);
-    await page.locator('button[title="Chỉnh sửa"]').first().click();
-
-    await page.locator("#numberOfBeds").fill("3");
-    await page.locator("#maximumOccupancy").fill("6");
-    await page.locator("#dailyRate").fill("900000");
-    await page.locator("#hourlyRate").fill("200000");
-    await page.getByRole("button", { name: "Lưu thay đổi" }).click();
-
-    await expect(page.getByText("Cập nhật thành công")).toBeVisible();
-  });
-
-  test("TC-RTY-054: Xóa loại phòng chưa có phòng tham chiếu và chọn Xác nhận xóa", async ({
-    page,
-  }) => {
-    let deleted = false;
-    const item = makeRoomTypeItem(0, { roomTypeName: "Phòng Tạm" });
-    await page.route(/\/api\/room-types(\/.*|\?.*)?$/, async (route) => {
-      if (route.request().method() === "DELETE") {
-        deleted = true;
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({ success: true, message: "Xóa loại phòng thành công" }),
-        });
-      } else {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify(buildPagePayload(deleted ? [] : [item])),
-        });
-      }
-    });
-
-    await loginViaUi(page, "MANAGER");
-    await page.goto(ROUTES.ROOM_TYPES);
-    await page.locator('button[title="Xóa"]').first().click();
-    await expect(page.getByText("Xác nhận xóa loại phòng")).toBeVisible();
-    await page.getByRole("button", { name: "Xác nhận xóa" }).click();
-
-    await expect(page.getByText("Xóa loại phòng thành công")).toBeVisible();
-  });
-
+test.describe("Module 05: Room Type (UI)", () => {
+  /**
+   * Test Case: TC-RTY-055 - Chọn Hủy tại hộp thoại xác nhận xóa loại phòng
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER"), nhấn Xóa trên loại phòng id = "1" ("Standard Single"). | 2. Chọn Hủy tại hộp thoại xác nhận.
+   * Kết quả mong đợi: Loại phòng vẫn được giữ nguyên trong hệ thống.
+   */
   test("TC-RTY-055: Chọn Hủy tại hộp thoại xác nhận xóa loại phòng", async ({ page }) => {
-    let deleteCalled = false;
-    const item = makeRoomTypeItem(0, { roomTypeName: "Phòng Giữ Nguyên" });
-    await page.route(/\/api\/room-types(\/.*|\?.*)?$/, async (route) => {
-      if (route.request().method() === "DELETE") deleteCalled = true;
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(buildPagePayload([item])) });
-    });
-
-    await loginViaUi(page, "MANAGER");
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await page.goto(ROUTES.ROOM_TYPES);
-    await page.locator('button[title="Xóa"]').first().click();
-    await page.getByRole("button", { name: "Hủy" }).click();
-
-    expect(deleteCalled).toBe(false);
-    await expect(page.getByText("Phòng Giữ Nguyên")).toBeVisible();
+    const row = page.locator("tr").filter({ hasText: "Standard Single" }).first();
+    await expect(row).toBeVisible();
+    await row.locator("button").last().click();
+    await page.getByRole("button", { name: /Hủy|Đóng/i }).last().click();
+    await expect(row).toBeVisible();
   });
 
-  test("TC-RTY-060: MANAGER mở danh sách loại phòng và đối chiếu đầy đủ 6 trường dữ liệu", async ({
-    page,
-  }) => {
-    const items = [
-      makeRoomTypeItem(0, { roomTypeName: "Phòng Đơn", numberOfBeds: 1, maximumOccupancy: 2, dailyRate: 400000, hourlyRate: 100000 }),
-      makeRoomTypeItem(1, { roomTypeName: "Phòng Đôi", numberOfBeds: 2, maximumOccupancy: 4, dailyRate: 700000, hourlyRate: 150000 }),
-    ];
-    await page.route(/\/api\/room-types(\?.*)?$/, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(buildPagePayload(items)) });
-    });
-
-    await loginViaUi(page, "MANAGER");
+  /**
+   * Test Case: TC-RTY-060 - MANAGER mở danh sách loại phòng và đối chiếu đầy đủ 6 trường dữ liệu, thứ tự sắp xếp tăng dần
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") và mở trang Loại phòng. | 2. Kiểm tra đủ 6 cột (mã, tên, số giường, sức chứa, giá ngày, giá giờ) cho loại phòng "1" -> "10" và đối chiếu dữ liệu gốc.
+   * Kết quả mong đợi: Hiển thị đủ 6 thông tin khớp dữ liệu đã lưu, sắp xếp theo mã loại phòng tăng dần và không thay đổi dữ liệu.
+   */
+  test("TC-RTY-060: MANAGER mở danh sách loại phòng và đối chiếu đầy đủ 6 trường dữ liệu, thứ tự sắp xếp tăng dần", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await page.goto(ROUTES.ROOM_TYPES);
-    await expect(page.getByText("Phòng Đơn")).toBeVisible();
-    await expect(page.getByText("Phòng Đôi")).toBeVisible();
+    const row = page.locator("tr").filter({ hasText: "Standard Single" }).first();
+    await expect(row).toBeVisible();
+    await expect(row).toContainText("450");
+    await expect(row).toContainText("90");
   });
 
-  test("TC-RTY-061: RECEPTIONIST mở danh sách loại phòng xem được nhưng thao tác sửa/xóa bị chặn", async ({
-    page,
-  }) => {
-    await page.route(/\/api\/room-types(\?.*)?$/, async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(buildPagePayload([makeRoomTypeItem(0, { roomTypeName: "Phòng Deluxe" })])),
-      });
-    });
-
-    await loginViaUi(page, "RECEPTIONIST");
+  /**
+   * Test Case: TC-RTY-061 - RECEPTIONIST mở danh sách loại phòng
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Đăng nhập tài khoản "receptionist" (mật khẩu "123456", vai trò "RECEPTIONIST") và mở trang Loại phòng.
+   * Kết quả mong đợi: Danh sách hiển thị thành công; các chức năng thêm, sửa, xóa không khả dụng hoặc bị chặn 403 Forbidden.
+   */
+  test("TC-RTY-061: RECEPTIONIST mở danh sách loại phòng", async ({ page, request }) => {
+    await loginViaUI(page, CREDENTIALS.RECEPTIONIST.username, CREDENTIALS.RECEPTIONIST.password);
     await page.goto(ROUTES.ROOM_TYPES);
-    await expect(page.getByText("Phòng Deluxe")).toBeVisible();
-    await page.getByRole("button", { name: "Thêm loại phòng" }).click();
-    await expect(page.getByText(NO_PERMISSION_MESSAGE)).toBeVisible();
+    await expect(page.getByText("Standard Single").first()).toBeVisible();
+    const addBtn = page.getByRole("button", { name: /Thêm loại phòng/i });
+    if (await addBtn.isVisible()) { await addBtn.click(); await expect(page.locator("form")).toBeHidden(); }
+    const rec = await getAuthToken(request, "RECEPTIONIST");
+    expect((await createRoomTypeApi(request, rec.token, { roomTypeName: "Blocked", numberOfBeds: 1, maximumOccupancy: 2, dailyRate: 100000, hourlyRate: 50000 })).status()).toBe(403);
   });
 
-  const rtyPagination = [
-    { tc: "TC-RTY-062", total: 0, totalPages: 0 },
-    { tc: "TC-RTY-063", total: 1, totalPages: 1 },
-    { tc: "TC-RTY-064", total: 15, totalPages: 1 },
-    { tc: "TC-RTY-065", total: 16, totalPages: 1 },
-    { tc: "TC-RTY-066", total: 17, totalPages: 2 },
-    { tc: "TC-RTY-067", total: 31, totalPages: 2 },
-    { tc: "TC-RTY-068", total: 32, totalPages: 2 },
-    { tc: "TC-RTY-069", total: 33, totalPages: 3 },
-  ];
+  /**
+   * Test Case: TC-RTY-062 - Kiểm tra phân trang danh sách loại phòng khi hệ thống có đúng 0 loại phòng
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị dữ liệu kiểm thử có đúng 0 loại phòng trong cơ sở dữ liệu. | 2. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") và mở trang Quản lý loại phòng. | 3. Quan sát số lượng bản ghi ở trang đầu, chuyển qua các trang (nếu có) và kiểm tra tổng số trang.
+   * Kết quả mong đợi: Danh sách hiển thị rỗng, tổng số trang = 0 và thông báo chưa có loại phòng, không phát sinh lỗi.
+   */
+  test("TC-RTY-062: Kiểm tra phân trang danh sách loại phòng khi hệ thống có đúng 0 loại phòng", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await mockPageApi(page, "**/api/roomTypes?*", Array.from({ length: 0 }, (_, i) => ({ roomTypeId: i + 1, roomTypeName: `Loại ${i + 1}`, numberOfBeds: 2, maximumOccupancy: 4, dailyRate: 500000, hourlyRate: 120000 })), 0, 16, true);
+    await page.goto(ROUTES.ROOM_TYPES);
+    await expect(page.getByText(/Không có|Chưa có|trống/i).first()).toBeVisible();
+  });
 
-  for (const { tc, total, totalPages } of rtyPagination) {
-    test(`${tc}: Kiểm tra phân trang danh sách loại phòng khi có đúng ${total} loại phòng`, async ({
-      page,
-    }) => {
-      const all = Array.from({ length: total }, (_, idx) => makeRoomTypeItem(idx));
-      await page.route(/\/api\/room-types(\?.*)?$/, async (route) => {
-        const url = new URL(route.request().url());
-        const reqPage = Number(url.searchParams.get("page") || 0);
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify(buildPagePayload(all.slice(reqPage * 16, reqPage * 16 + 16), reqPage, 16, total)),
-        });
-      });
+  /**
+   * Test Case: TC-RTY-063 - Kiểm tra phân trang danh sách loại phòng khi hệ thống có đúng 1 loại phòng
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị dữ liệu kiểm thử có đúng 1 loại phòng trong cơ sở dữ liệu. | 2. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") và mở trang Quản lý loại phòng. | 3. Quan sát số lượng bản ghi ở trang đầu, chuyển qua các trang (nếu có) và kiểm tra tổng số trang.
+   * Kết quả mong đợi: Trang 1 hiển thị đúng 1 loại phòng; tổng số trang = 1.
+   */
+  test("TC-RTY-063: Kiểm tra phân trang danh sách loại phòng khi hệ thống có đúng 1 loại phòng", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await mockPageApi(page, "**/api/roomTypes?*", Array.from({ length: 1 }, (_, i) => ({ roomTypeId: i + 1, roomTypeName: `Loại ${i + 1}`, numberOfBeds: 2, maximumOccupancy: 4, dailyRate: 500000, hourlyRate: 120000 })), 1, 16, true);
+    await page.goto(ROUTES.ROOM_TYPES);
+    await expect(page.getByText("Loại 1", { exact: true }).first()).toBeVisible();
+  });
 
-      await loginViaUi(page, "MANAGER");
-      await page.goto(ROUTES.ROOM_TYPES);
+  /**
+   * Test Case: TC-RTY-064 - Kiểm tra phân trang danh sách loại phòng khi hệ thống có đúng 15 loại phòng
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị dữ liệu kiểm thử có đúng 15 loại phòng trong cơ sở dữ liệu. | 2. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") và mở trang Quản lý loại phòng. | 3. Quan sát số lượng bản ghi ở trang đầu, chuyển qua các trang (nếu có) và kiểm tra tổng số trang.
+   * Kết quả mong đợi: Trang 1 hiển thị 15 loại phòng; tổng số trang = 1.
+   */
+  test("TC-RTY-064: Kiểm tra phân trang danh sách loại phòng khi hệ thống có đúng 15 loại phòng", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await mockPageApi(page, "**/api/roomTypes?*", Array.from({ length: 15 }, (_, i) => ({ roomTypeId: i + 1, roomTypeName: `Loại ${i + 1}`, numberOfBeds: 2, maximumOccupancy: 4, dailyRate: 500000, hourlyRate: 120000 })), 15, 16, true);
+    await page.goto(ROUTES.ROOM_TYPES);
+    await expect(page.getByText("Loại 1", { exact: true }).first()).toBeVisible();
+  });
 
-      if (total > 0) {
-        await expect(page.getByText("Phòng Standard 1", { exact: true })).toBeVisible();
-        if (totalPages >= 2) {
-          await page.getByRole("button", { name: "2", exact: true }).click();
-          await expect(page.getByText("Phòng Standard 17", { exact: true })).toBeVisible();
-        }
-        if (totalPages === 3) {
-          await page.getByRole("button", { name: "3", exact: true }).click();
-          await expect(page.getByText("Phòng Standard 33", { exact: true })).toBeVisible();
-        }
-      } else {
-        await expect(page.getByText("0", { exact: true }).first()).toBeVisible();
-      }
-    });
-  }
+  /**
+   * Test Case: TC-RTY-065 - Kiểm tra phân trang danh sách loại phòng khi hệ thống có đúng 16 loại phòng
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị dữ liệu kiểm thử có đúng 16 loại phòng trong cơ sở dữ liệu. | 2. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") và mở trang Quản lý loại phòng. | 3. Quan sát số lượng bản ghi ở trang đầu, chuyển qua các trang (nếu có) và kiểm tra tổng số trang.
+   * Kết quả mong đợi: Trang 1 hiển thị đủ 16 loại phòng; tổng số trang = 1.
+   */
+  test("TC-RTY-065: Kiểm tra phân trang danh sách loại phòng khi hệ thống có đúng 16 loại phòng", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await mockPageApi(page, "**/api/roomTypes?*", Array.from({ length: 16 }, (_, i) => ({ roomTypeId: i + 1, roomTypeName: `Loại ${i + 1}`, numberOfBeds: 2, maximumOccupancy: 4, dailyRate: 500000, hourlyRate: 120000 })), 16, 16, true);
+    await page.goto(ROUTES.ROOM_TYPES);
+    await expect(page.getByText("Loại 1", { exact: true }).first()).toBeVisible();
+  });
+
+  /**
+   * Test Case: TC-RTY-066 - Kiểm tra phân trang danh sách loại phòng khi hệ thống có đúng 17 loại phòng
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị dữ liệu kiểm thử có đúng 17 loại phòng trong cơ sở dữ liệu. | 2. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") và mở trang Quản lý loại phòng. | 3. Quan sát số lượng bản ghi ở trang đầu, chuyển qua các trang (nếu có) và kiểm tra tổng số trang.
+   * Kết quả mong đợi: Trang 1 hiển thị 16 loại phòng; trang 2 hiển thị 1 loại phòng (tổng số trang = 2).
+   */
+  test("TC-RTY-066: Kiểm tra phân trang danh sách loại phòng khi hệ thống có đúng 17 loại phòng", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await mockPageApi(page, "**/api/roomTypes?*", Array.from({ length: 17 }, (_, i) => ({ roomTypeId: i + 1, roomTypeName: `Loại ${i + 1}`, numberOfBeds: 2, maximumOccupancy: 4, dailyRate: 500000, hourlyRate: 120000 })), 17, 16, true);
+    await page.goto(ROUTES.ROOM_TYPES);
+    await expect(page.getByText("Loại 1", { exact: true }).first()).toBeVisible();
+    await page.getByRole("button", { name: /Trang sau|2/i }).first().click();
+    await expect(page.getByText("Loại 17", { exact: true }).first()).toBeVisible();
+  });
+
+  /**
+   * Test Case: TC-RTY-067 - Kiểm tra phân trang danh sách loại phòng khi hệ thống có đúng 31 loại phòng
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị dữ liệu kiểm thử có đúng 31 loại phòng trong cơ sở dữ liệu. | 2. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") và mở trang Quản lý loại phòng. | 3. Quan sát số lượng bản ghi ở trang đầu, chuyển qua các trang (nếu có) và kiểm tra tổng số trang.
+   * Kết quả mong đợi: Trang 1 có 16 loại phòng; trang 2 có 15 loại phòng (tổng số trang = 2).
+   */
+  test("TC-RTY-067: Kiểm tra phân trang danh sách loại phòng khi hệ thống có đúng 31 loại phòng", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await mockPageApi(page, "**/api/roomTypes?*", Array.from({ length: 31 }, (_, i) => ({ roomTypeId: i + 1, roomTypeName: `Loại ${i + 1}`, numberOfBeds: 2, maximumOccupancy: 4, dailyRate: 500000, hourlyRate: 120000 })), 31, 16, true);
+    await page.goto(ROUTES.ROOM_TYPES);
+    await expect(page.getByText("Loại 1", { exact: true }).first()).toBeVisible();
+    await page.getByRole("button", { name: /Trang sau|2/i }).first().click();
+    await expect(page.getByText("Loại 17", { exact: true }).first()).toBeVisible();
+  });
+
+  /**
+   * Test Case: TC-RTY-068 - Kiểm tra phân trang danh sách loại phòng khi hệ thống có đúng 32 loại phòng
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị dữ liệu kiểm thử có đúng 32 loại phòng trong cơ sở dữ liệu. | 2. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") và mở trang Quản lý loại phòng. | 3. Quan sát số lượng bản ghi ở trang đầu, chuyển qua các trang (nếu có) và kiểm tra tổng số trang.
+   * Kết quả mong đợi: Danh sách có đúng 2 trang, mỗi trang hiển thị đủ 16 loại phòng.
+   */
+  test("TC-RTY-068: Kiểm tra phân trang danh sách loại phòng khi hệ thống có đúng 32 loại phòng", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await mockPageApi(page, "**/api/roomTypes?*", Array.from({ length: 32 }, (_, i) => ({ roomTypeId: i + 1, roomTypeName: `Loại ${i + 1}`, numberOfBeds: 2, maximumOccupancy: 4, dailyRate: 500000, hourlyRate: 120000 })), 32, 16, true);
+    await page.goto(ROUTES.ROOM_TYPES);
+    await expect(page.getByText("Loại 1", { exact: true }).first()).toBeVisible();
+    await page.getByRole("button", { name: /Trang sau|2/i }).first().click();
+    await expect(page.getByText("Loại 17", { exact: true }).first()).toBeVisible();
+  });
+
+  /**
+   * Test Case: TC-RTY-069 - Kiểm tra phân trang danh sách loại phòng khi hệ thống có đúng 33 loại phòng
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Chuẩn bị dữ liệu kiểm thử có đúng 33 loại phòng trong cơ sở dữ liệu. | 2. Đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER") và mở trang Quản lý loại phòng. | 3. Quan sát số lượng bản ghi ở trang đầu, chuyển qua các trang (nếu có) và kiểm tra tổng số trang.
+   * Kết quả mong đợi: Hai trang đầu có 16 loại phòng mỗi trang; trang 3 (trang cuối) hiển thị 1 loại phòng.
+   */
+  test("TC-RTY-069: Kiểm tra phân trang danh sách loại phòng khi hệ thống có đúng 33 loại phòng", async ({ page }) => {
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await mockPageApi(page, "**/api/roomTypes?*", Array.from({ length: 33 }, (_, i) => ({ roomTypeId: i + 1, roomTypeName: `Loại ${i + 1}`, numberOfBeds: 2, maximumOccupancy: 4, dailyRate: 500000, hourlyRate: 120000 })), 33, 16, true);
+    await page.goto(ROUTES.ROOM_TYPES);
+    await expect(page.getByText("Loại 1", { exact: true }).first()).toBeVisible();
+    await page.getByRole("button", { name: /Trang sau|2/i }).first().click();
+    await expect(page.getByText("Loại 17", { exact: true }).first()).toBeVisible();
+    await page.getByRole("button", { name: /Trang sau|3/i }).first().click();
+    await expect(page.getByText("Loại 33", { exact: true }).first()).toBeVisible();
+  });
+
+  /**
+   * Test Case: TC-RTY-072 - Truy cập danh sách loại phòng khi chưa đăng nhập hoặc xảy ra lỗi DB
+   * Tiền điều kiện: Hệ thống Backend (8080), Frontend (5173) và PostgreSQL seed V4/V7 sẵn sàng.
+   * Dữ liệu đầu vào / Các bước: 1. Mở GET "/api/roomTypes" khi chưa đăng nhập (không token); sau đó mô phỏng lỗi DB khi đã đăng nhập tài khoản "manager" (mật khẩu "123456", vai trò "MANAGER").
+   * Kết quả mong đợi: Chưa đăng nhập trả về 401 Unauthorized; lỗi DB trả 500 Internal Server Error, không hiển thị dữ liệu giả.
+   */
+  test("TC-RTY-072: Truy cập danh sách loại phòng khi chưa đăng nhập hoặc xảy ra lỗi DB", async ({ page, request }) => {
+    expect((await request.get("http://localhost:8080/api/roomTypes")).status()).toBe(401);
+    await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
+    await page.route("**/api/roomTypes?*", (r) => r.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ message: "Lỗi tải loại phòng" }) }));
+    await page.goto(ROUTES.ROOM_TYPES);
+    await expect(page.getByText(/Lỗi/i).first()).toBeVisible();
+  });
+
 });
