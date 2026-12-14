@@ -50,7 +50,7 @@ public class RoomService implements IRoomService {
     @Override
     public RoomResponse CreateRoom(RoomRequest request) {
         if (_RoomRepository.existsByRoomCode(request.getRoomCode())) {
-            throw new IllegalArgumentException("Room label not exists");
+            throw new DuplicateResourceException("Mã phòng đã tồn tại", "room_code", request.getRoomCode());
         }
         Integer roomTypeId = request.getRoomTypeId();
         if (roomTypeId == null) {
