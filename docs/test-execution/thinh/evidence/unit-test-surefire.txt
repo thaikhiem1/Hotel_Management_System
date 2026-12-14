@@ -1,0 +1,52 @@
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.620 s -- in com.example.hotel.UnitTest.CustomerUnitTest$DeleteCustomerTests
+Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.159 s -- in com.example.hotel.UnitTest.CustomerUnitTest$UpdateCustomerTests
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.104 s -- in com.example.hotel.UnitTest.CustomerUnitTest$CreateCustomerTests
+Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.960 s -- in com.example.hotel.UnitTest.CustomerUnitTest
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.934 s -- in com.example.hotel.UnitTest.ReportUnitTest$ReportOverviewTests
+Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.944 s -- in com.example.hotel.UnitTest.ReportUnitTest
+Tests run: 6, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.466 s <<< FAILURE! -- in com.example.hotel.UnitTest.RoomTypeUnitTest$DeleteRoomTypeTests
+[ERROR] com.example.hotel.UnitTest.RoomTypeUnitTest$DeleteRoomTypeTests.utRty010b_zeroIdOnDelete -- Time elapsed: 0.033 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: ID lo?i phòng không h?p l?: 0 ==> expected: <true> but was: <false>
+[ERROR] com.example.hotel.UnitTest.RoomTypeUnitTest$DeleteRoomTypeTests.utRty010c_negativeIdOnDelete -- Time elapsed: 0.009 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: ID lo?i phòng không h?p l?: -1 ==> expected: <true> but was: <false>
+[ERROR] com.example.hotel.UnitTest.RoomTypeUnitTest$DeleteRoomTypeTests.utRty010a_nullIdOnDelete -- Time elapsed: 0.007 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: ID lo?i phòng không h?p l?: null ==> expected: <true> but was: <false>
+Tests run: 7, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.061 s <<< FAILURE! -- in com.example.hotel.UnitTest.RoomTypeUnitTest$UpdateRoomTypeTests
+[ERROR] com.example.hotel.UnitTest.RoomTypeUnitTest$UpdateRoomTypeTests.utRty005b_zeroId -- Time elapsed: 0.006 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: ID lo?i phòng không h?p l?: 0 ==> expected: <true> but was: <false>
+[ERROR] com.example.hotel.UnitTest.RoomTypeUnitTest$UpdateRoomTypeTests.utRty005a_nullId -- Time elapsed: 0.005 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: ID lo?i phòng không h?p l?: null ==> expected: <true> but was: <false>
+[ERROR] com.example.hotel.UnitTest.RoomTypeUnitTest$UpdateRoomTypeTests.utRty005c_negativeId -- Time elapsed: 0.004 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: ID lo?i phòng không h?p l?: -3 ==> expected: <true> but was: <false>
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in com.example.hotel.UnitTest.RoomTypeUnitTest$CreateRoomTypeTests
+Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.576 s -- in com.example.hotel.UnitTest.RoomTypeUnitTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.288 s -- in com.example.hotel.UnitTest.RoomUnitTest$CreateRoomTests
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.134 s -- in com.example.hotel.UnitTest.RoomUnitTest$RoomMapTests
+Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.027 s <<< FAILURE! -- in com.example.hotel.UnitTest.RoomUnitTest$DeleteRoomTests
+[ERROR] com.example.hotel.UnitTest.RoomUnitTest$DeleteRoomTests.utRom011_nullIdOnDelete -- Time elapsed: 0.006 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Room ID is require ==> expected: <true> but was: <false>
+Tests run: 10, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.076 s <<< FAILURE! -- in com.example.hotel.UnitTest.RoomUnitTest$UpdateRoomTests
+[ERROR] com.example.hotel.UnitTest.RoomUnitTest$UpdateRoomTests.utRom001_nullRoomId -- Time elapsed: 0.004 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Room ID is require ==> expected: <true> but was: <false>
+Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.541 s -- in com.example.hotel.UnitTest.RoomUnitTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.402 s -- in com.example.hotel.UnitTest.ServiceCategoryUnitTest$DeleteCategoryTests
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in com.example.hotel.UnitTest.ServiceCategoryUnitTest$UpdateCategoryTests
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.example.hotel.UnitTest.ServiceCategoryUnitTest$CreateCategoryTests
+Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.468 s -- in com.example.hotel.UnitTest.ServiceCategoryUnitTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.290 s -- in com.example.hotel.UnitTest.ServiceUnitTest$UpdateServiceTests
+Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.157 s -- in com.example.hotel.UnitTest.ServiceUnitTest$RecordServiceUsageTests
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in com.example.hotel.UnitTest.ServiceUnitTest$DeleteServiceTests
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.061 s -- in com.example.hotel.UnitTest.ServiceUnitTest$CreateServiceTests
+Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.564 s -- in com.example.hotel.UnitTest.ServiceUnitTest
+[ERROR]   RoomTypeUnitTest$DeleteRoomTypeTests.utRty010a_nullIdOnDelete:360 ID lo?i phòng không h?p l?: null ==> expected: <true> but was: <false>
+[ERROR]   RoomTypeUnitTest$DeleteRoomTypeTests.utRty010b_zeroIdOnDelete:376 ID lo?i phòng không h?p l?: 0 ==> expected: <true> but was: <false>
+[ERROR]   RoomTypeUnitTest$DeleteRoomTypeTests.utRty010c_negativeIdOnDelete:392 ID lo?i phòng không h?p l?: -1 ==> expected: <true> but was: <false>
+[ERROR]   RoomTypeUnitTest$UpdateRoomTypeTests.utRty005a_nullId:204 ID lo?i phòng không h?p l?: null ==> expected: <true> but was: <false>
+[ERROR]   RoomTypeUnitTest$UpdateRoomTypeTests.utRty005b_zeroId:220 ID lo?i phòng không h?p l?: 0 ==> expected: <true> but was: <false>
+[ERROR]   RoomTypeUnitTest$UpdateRoomTypeTests.utRty005c_negativeId:236 ID lo?i phòng không h?p l?: -3 ==> expected: <true> but was: <false>
+[ERROR]   RoomUnitTest$DeleteRoomTests.utRom011_nullIdOnDelete:384 Room ID is require ==> expected: <true> but was: <false>
+[ERROR]   RoomUnitTest$UpdateRoomTests.utRom001_nullRoomId:126 Room ID is require ==> expected: <true> but was: <false>
+Tests run: 120, Failures: 8, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  37.508 s
+[INFO] Finished at: 2026-12-14T19:28:54+07:00
