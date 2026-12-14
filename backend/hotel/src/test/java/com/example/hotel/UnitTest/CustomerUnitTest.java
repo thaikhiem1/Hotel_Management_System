@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -300,7 +301,8 @@ class CustomerUnitTest {
         @Test
         @DisplayName("UT-CUS-010: Mã khách hàng cập nhật = null")
         void utCus007a_nullCustomerId() {
-            assertThrows(IllegalArgumentException.class, () -> customerService.UpdateCustomer(null, validReq()));
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> customerService.UpdateCustomer(null, validReq()));
+            assertTrue(thrown.getMessage().contains("Mã khách hàng không hợp lệ"), thrown.getMessage());
             verifyNoInteractions(customerRepository);
         }
 
@@ -315,7 +317,8 @@ class CustomerUnitTest {
         @Test
         @DisplayName("UT-CUS-011: Biên mã khách hàng cập nhật = 0")
         void utCus007b_zeroCustomerId() {
-            assertThrows(IllegalArgumentException.class, () -> customerService.UpdateCustomer(0, validReq()));
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> customerService.UpdateCustomer(0, validReq()));
+            assertTrue(thrown.getMessage().contains("Mã khách hàng không hợp lệ"), thrown.getMessage());
             verifyNoInteractions(customerRepository);
         }
 
@@ -330,7 +333,8 @@ class CustomerUnitTest {
         @Test
         @DisplayName("UT-CUS-012: Mã khách hàng cập nhật số âm (-1)")
         void utCus007c_negativeCustomerId() {
-            assertThrows(IllegalArgumentException.class, () -> customerService.UpdateCustomer(-1, validReq()));
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> customerService.UpdateCustomer(-1, validReq()));
+            assertTrue(thrown.getMessage().contains("Mã khách hàng không hợp lệ"), thrown.getMessage());
             verifyNoInteractions(customerRepository);
         }
 

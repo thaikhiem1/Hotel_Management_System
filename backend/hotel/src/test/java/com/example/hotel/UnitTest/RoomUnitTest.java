@@ -121,8 +121,9 @@ class RoomUnitTest {
         @Test
         @DisplayName("UT-ROM-001: Mã phòng truyền vào bị rỗng (null)")
         void utRom001_nullRoomId() {
-            assertThrows(IllegalArgumentException.class,
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class,
                     () -> roomService.UpdateRoom(null, roomReq("P101", 1, RoomStatus.AVAILABLE, "")));
+            assertTrue(thrown.getMessage().contains("Mã phòng không được để trống"), thrown.getMessage());
             verifyNoInteractions(roomRepository, roomTypeRepository, bookingDetailRepository);
         }
 
@@ -189,9 +190,10 @@ class RoomUnitTest {
             when(bookingDetailRepository.existsByRoomRoomIdAndBookingStatus(1, BookingStatus.RESERVED)).thenReturn(false);
             when(roomRepository.existsByRoomCode("P102")).thenReturn(true);
 
-            assertThrows(
+            DuplicateResourceException thrown = assertThrows(
                     DuplicateResourceException.class,
                     () -> roomService.UpdateRoom(1, roomReq("P102", 1, RoomStatus.AVAILABLE, "")));
+            assertTrue(thrown.getMessage().contains("Mã phòng đã tồn tại"), thrown.getMessage());
 
             verify(roomRepository, never()).saveAndFlush(any());
         }
@@ -378,7 +380,8 @@ class RoomUnitTest {
         @Test
         @DisplayName("UT-ROM-011: Mã phòng rỗng khi xóa")
         void utRom011_nullIdOnDelete() {
-            assertThrows(IllegalArgumentException.class, () -> roomService.DeletedRoom(null));
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> roomService.DeletedRoom(null));
+            assertTrue(thrown.getMessage().contains("Mã phòng không được để trống"), thrown.getMessage());
             verifyNoInteractions(roomRepository, bookingDetailRepository);
         }
 
