@@ -72,7 +72,8 @@ class ReportUnitTest {
         @Test
         @DisplayName("UT-REV-001: Năm thống kê ngoài biên dưới (1999)")
         void utRev001_yearBelowMinRange() {
-            assertThrows(BusinessValidationException.class, () -> reportService.getOverview(1999, 1));
+            BusinessValidationException thrown = assertThrows(BusinessValidationException.class, () -> reportService.getOverview(1999, 1));
+            assertTrue(thrown.getMessage().contains("Năm phải từ 2000 đến 2100."), thrown.getMessage());
             verifyNoInteractions(invoiceRepository, employeeRepository);
         }
 
@@ -87,7 +88,8 @@ class ReportUnitTest {
         @Test
         @DisplayName("UT-REV-002: Năm thống kê ngoài biên trên (2101)")
         void utRev002_yearAboveMaxRange() {
-            assertThrows(BusinessValidationException.class, () -> reportService.getOverview(2101, null));
+            BusinessValidationException thrown = assertThrows(BusinessValidationException.class, () -> reportService.getOverview(2101, null));
+            assertTrue(thrown.getMessage().contains("Năm phải từ 2000 đến 2100."), thrown.getMessage());
             verifyNoInteractions(invoiceRepository, employeeRepository);
         }
 
@@ -102,7 +104,8 @@ class ReportUnitTest {
         @Test
         @DisplayName("UT-REV-003: Tháng thống kê ngoài biên dưới (0)")
         void utRev003_monthBelowMinRange() {
-            assertThrows(BusinessValidationException.class, () -> reportService.getOverview(2026, 0));
+            BusinessValidationException thrown = assertThrows(BusinessValidationException.class, () -> reportService.getOverview(2026, 0));
+            assertTrue(thrown.getMessage().contains("Tháng phải từ 1 đến 12."), thrown.getMessage());
             verifyNoInteractions(invoiceRepository, employeeRepository);
         }
 
@@ -117,7 +120,8 @@ class ReportUnitTest {
         @Test
         @DisplayName("UT-REV-004: Tháng thống kê ngoài biên trên (13)")
         void utRev004_monthAboveMaxRange() {
-            assertThrows(BusinessValidationException.class, () -> reportService.getOverview(2026, 13));
+            BusinessValidationException thrown = assertThrows(BusinessValidationException.class, () -> reportService.getOverview(2026, 13));
+            assertTrue(thrown.getMessage().contains("Tháng phải từ 1 đến 12."), thrown.getMessage());
             verifyNoInteractions(invoiceRepository, employeeRepository);
         }
 

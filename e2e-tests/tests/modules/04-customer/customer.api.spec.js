@@ -847,8 +847,8 @@ test.describe("Module 04: Customer (API)", () => {
    */
   test("TC-CUS-080: [UC-CUS-005] Xóa khách hàng với mã định danh biên không hợp lệ (id = 0 hoặc id = -1) và tra cứu với từ khóa vượt 100 ký tự", async ({ request }) => {
     const rec = await getAuthToken(request, "RECEPTIONIST");
-    expect([400, 404]).toContain((await request.delete(`${API_BASE}/customers/0`, { headers: bearer(rec.token) })).status());
-    expect([400, 404]).toContain((await request.delete(`${API_BASE}/customers/-1`, { headers: bearer(rec.token) })).status());
+    expect((await request.delete(`${API_BASE}/customers/0`, { headers: bearer(rec.token) })).status()).toBe(400);
+    expect((await request.delete(`${API_BASE}/customers/-1`, { headers: bearer(rec.token) })).status()).toBe(400);
     expect([200, 400]).toContain((await request.get(`${API_BASE}/customers?search=${"a".repeat(101)}`, { headers: bearer(rec.token) })).status());
   });
 

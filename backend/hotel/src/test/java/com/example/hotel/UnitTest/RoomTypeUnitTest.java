@@ -21,6 +21,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -97,7 +98,9 @@ class RoomTypeUnitTest {
             req.setDailyRate(new BigDecimal("150000"));
             req.setHourlyRate(new BigDecimal("200000"));
 
-            assertThrows(IllegalArgumentException.class, () -> roomTypesService.createRoomType(req));
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> roomTypesService.createRoomType(req));
+            assertTrue(thrown.getMessage().contains("Giá thuê theo ngày ("), thrown.getMessage());
+            assertTrue(thrown.getMessage().contains("không được nhỏ hơn giá thuê theo giờ"), thrown.getMessage());
             verifyNoInteractions(roomTypeRepository, roomTypeMapper);
         }
 
@@ -115,7 +118,9 @@ class RoomTypeUnitTest {
             RoomTypeRequest req = validReq();
             when(roomTypeRepository.existsByRoomTypeNameIgnoreCase("Deluxe")).thenReturn(true);
 
-            assertThrows(DuplicateResourceException.class, () -> roomTypesService.createRoomType(req));
+            DuplicateResourceException thrown = assertThrows(DuplicateResourceException.class, () -> roomTypesService.createRoomType(req));
+            assertTrue(thrown.getMessage().contains("Tên loại phòng"), thrown.getMessage());
+            assertTrue(thrown.getMessage().contains("đã tồn tại trong hệ thống"), thrown.getMessage());
             verify(roomTypeRepository, never()).save(any());
         }
 
@@ -195,7 +200,8 @@ class RoomTypeUnitTest {
         @Test
         @DisplayName("UT-RTY-005: Mã loại phòng cập nhật = null")
         void utRty005a_nullId() {
-            assertThrows(IllegalArgumentException.class, () -> roomTypesService.updateRoomType(null, validReq()));
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> roomTypesService.updateRoomType(null, validReq()));
+            assertTrue(thrown.getMessage().contains("Mã loại phòng không hợp lệ"), thrown.getMessage());
             verifyNoInteractions(roomTypeRepository);
         }
 
@@ -210,7 +216,8 @@ class RoomTypeUnitTest {
         @Test
         @DisplayName("UT-RTY-006: Biên mã loại phòng cập nhật = 0")
         void utRty005b_zeroId() {
-            assertThrows(IllegalArgumentException.class, () -> roomTypesService.updateRoomType(0, validReq()));
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> roomTypesService.updateRoomType(0, validReq()));
+            assertTrue(thrown.getMessage().contains("Mã loại phòng không hợp lệ"), thrown.getMessage());
             verifyNoInteractions(roomTypeRepository);
         }
 
@@ -225,7 +232,8 @@ class RoomTypeUnitTest {
         @Test
         @DisplayName("UT-RTY-007: Mã loại phòng cập nhật số âm (-3)")
         void utRty005c_negativeId() {
-            assertThrows(IllegalArgumentException.class, () -> roomTypesService.updateRoomType(-3, validReq()));
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> roomTypesService.updateRoomType(-3, validReq()));
+            assertTrue(thrown.getMessage().contains("Mã loại phòng không hợp lệ"), thrown.getMessage());
             verifyNoInteractions(roomTypeRepository);
         }
 
@@ -266,7 +274,9 @@ class RoomTypeUnitTest {
             req.setDailyRate(new BigDecimal("100000"));
             req.setHourlyRate(new BigDecimal("200000"));
 
-            assertThrows(IllegalArgumentException.class, () -> roomTypesService.updateRoomType(1, req));
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> roomTypesService.updateRoomType(1, req));
+            assertTrue(thrown.getMessage().contains("Giá thuê theo ngày ("), thrown.getMessage());
+            assertTrue(thrown.getMessage().contains("không được nhỏ hơn giá thuê theo giờ"), thrown.getMessage());
             verify(roomTypeRepository, never()).existsByRoomTypeNameIgnoreCaseAndRoomTypeIdNot(anyString(), anyInt());
             verify(roomTypeRepository, never()).save(any());
         }
@@ -346,7 +356,8 @@ class RoomTypeUnitTest {
         @Test
         @DisplayName("UT-RTY-012: Mã loại phòng xóa = null")
         void utRty010a_nullIdOnDelete() {
-            assertThrows(IllegalArgumentException.class, () -> roomTypesService.deleteRoomType(null));
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> roomTypesService.deleteRoomType(null));
+            assertTrue(thrown.getMessage().contains("Mã loại phòng không hợp lệ"), thrown.getMessage());
             verifyNoInteractions(roomTypeRepository, roomRepository);
         }
 
@@ -361,7 +372,8 @@ class RoomTypeUnitTest {
         @Test
         @DisplayName("UT-RTY-013: Biên mã loại phòng xóa = 0")
         void utRty010b_zeroIdOnDelete() {
-            assertThrows(IllegalArgumentException.class, () -> roomTypesService.deleteRoomType(0));
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> roomTypesService.deleteRoomType(0));
+            assertTrue(thrown.getMessage().contains("Mã loại phòng không hợp lệ"), thrown.getMessage());
             verifyNoInteractions(roomTypeRepository, roomRepository);
         }
 
@@ -376,7 +388,8 @@ class RoomTypeUnitTest {
         @Test
         @DisplayName("UT-RTY-014: Mã loại phòng xóa số âm (-1)")
         void utRty010c_negativeIdOnDelete() {
-            assertThrows(IllegalArgumentException.class, () -> roomTypesService.deleteRoomType(-1));
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> roomTypesService.deleteRoomType(-1));
+            assertTrue(thrown.getMessage().contains("Mã loại phòng không hợp lệ"), thrown.getMessage());
             verifyNoInteractions(roomTypeRepository, roomRepository);
         }
 

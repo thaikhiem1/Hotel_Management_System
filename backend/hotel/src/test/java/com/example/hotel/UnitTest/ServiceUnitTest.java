@@ -254,7 +254,8 @@ class ServiceUnitTest {
         @Test
         @DisplayName("UT-SVC-005: Mã dịch vụ xóa = null")
         void utSvc005a_nullServiceId() {
-            assertThrows(IllegalArgumentException.class, () -> servicesService.delete(null));
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> servicesService.delete(null));
+            assertTrue(thrown.getMessage().contains("Mã dịch vụ phải là số nguyên dương"), thrown.getMessage());
             verifyNoInteractions(servicesRepository, serviceUsageRepository);
         }
 
@@ -269,7 +270,8 @@ class ServiceUnitTest {
         @Test
         @DisplayName("UT-SVC-006: Biên mã dịch vụ xóa = 0")
         void utSvc005b_zeroServiceId() {
-            assertThrows(IllegalArgumentException.class, () -> servicesService.delete(0));
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> servicesService.delete(0));
+            assertTrue(thrown.getMessage().contains("Mã dịch vụ phải là số nguyên dương"), thrown.getMessage());
             verifyNoInteractions(servicesRepository, serviceUsageRepository);
         }
 
@@ -284,7 +286,8 @@ class ServiceUnitTest {
         @Test
         @DisplayName("UT-SVC-007: Mã dịch vụ xóa số âm (-2)")
         void utSvc005c_negativeServiceId() {
-            assertThrows(IllegalArgumentException.class, () -> servicesService.delete(-2));
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> servicesService.delete(-2));
+            assertTrue(thrown.getMessage().contains("Mã dịch vụ phải là số nguyên dương"), thrown.getMessage());
             verifyNoInteractions(servicesRepository, serviceUsageRepository);
         }
 
@@ -581,6 +584,7 @@ class ServiceUnitTest {
             ServiceUsagePriceChangedException ex = assertThrows(
                     ServiceUsagePriceChangedException.class,
                     () -> serviceUsageService.record(100, usageReq(1, 2, new BigDecimal("30000"))));
+            assertTrue(ex.getMessage().contains("Chi phí đã thay đổi. Vui lòng kiểm tra và xác nhận lại chi phí mới."), ex.getMessage());
 
             assertEquals(0, new BigDecimal("40000.00").compareTo(ex.getNewEstimate().getTotalAmount()));
             verifyNoInteractions(serviceUsageRepository);

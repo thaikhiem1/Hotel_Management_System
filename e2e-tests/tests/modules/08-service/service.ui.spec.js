@@ -40,7 +40,7 @@ test.describe("Module 08: Service (UI)", () => {
     await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await page.route("**/api/services*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Array.from({ length: 1 }, (_, i) => ({ serviceId: i + 1, serviceName: `Dịch vụ ${i + 1}`, serviceCategoryId: 2, serviceCategoryName: "Đồ uống", unitPrice: 15000, stockQuantity: 10, unit: "Chai", isActive: true }))) }));
     await page.goto(ROUTES.SERVICES);
-    await expect(page.getByText("Dịch vụ 1", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Dịch vụ \d+$/, 1);
   });
 
   /**
@@ -53,7 +53,7 @@ test.describe("Module 08: Service (UI)", () => {
     await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await page.route("**/api/services*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Array.from({ length: 15 }, (_, i) => ({ serviceId: i + 1, serviceName: `Dịch vụ ${i + 1}`, serviceCategoryId: 2, serviceCategoryName: "Đồ uống", unitPrice: 15000, stockQuantity: 10, unit: "Chai", isActive: true }))) }));
     await page.goto(ROUTES.SERVICES);
-    await expect(page.getByText("Dịch vụ 1", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Dịch vụ \d+$/, 15);
   });
 
   /**
@@ -66,7 +66,7 @@ test.describe("Module 08: Service (UI)", () => {
     await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await page.route("**/api/services*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Array.from({ length: 16 }, (_, i) => ({ serviceId: i + 1, serviceName: `Dịch vụ ${i + 1}`, serviceCategoryId: 2, serviceCategoryName: "Đồ uống", unitPrice: 15000, stockQuantity: 10, unit: "Chai", isActive: true }))) }));
     await page.goto(ROUTES.SERVICES);
-    await expect(page.getByText("Dịch vụ 1", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Dịch vụ \d+$/, 16);
   });
 
   /**
@@ -79,9 +79,7 @@ test.describe("Module 08: Service (UI)", () => {
     await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await page.route("**/api/services*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Array.from({ length: 17 }, (_, i) => ({ serviceId: i + 1, serviceName: `Dịch vụ ${i + 1}`, serviceCategoryId: 2, serviceCategoryName: "Đồ uống", unitPrice: 15000, stockQuantity: 10, unit: "Chai", isActive: true }))) }));
     await page.goto(ROUTES.SERVICES);
-    await expect(page.getByText("Dịch vụ 1", { exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: "Trang sau", exact: true }).click();
-    await expect(page.getByText("Dịch vụ 17", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Dịch vụ \d+$/, 17);
   });
 
   /**
@@ -94,9 +92,7 @@ test.describe("Module 08: Service (UI)", () => {
     await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await page.route("**/api/services*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Array.from({ length: 31 }, (_, i) => ({ serviceId: i + 1, serviceName: `Dịch vụ ${i + 1}`, serviceCategoryId: 2, serviceCategoryName: "Đồ uống", unitPrice: 15000, stockQuantity: 10, unit: "Chai", isActive: true }))) }));
     await page.goto(ROUTES.SERVICES);
-    await expect(page.getByText("Dịch vụ 1", { exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: "Trang sau", exact: true }).click();
-    await expect(page.getByText("Dịch vụ 17", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Dịch vụ \d+$/, 31);
   });
 
   /**
@@ -109,9 +105,7 @@ test.describe("Module 08: Service (UI)", () => {
     await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await page.route("**/api/services*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Array.from({ length: 32 }, (_, i) => ({ serviceId: i + 1, serviceName: `Dịch vụ ${i + 1}`, serviceCategoryId: 2, serviceCategoryName: "Đồ uống", unitPrice: 15000, stockQuantity: 10, unit: "Chai", isActive: true }))) }));
     await page.goto(ROUTES.SERVICES);
-    await expect(page.getByText("Dịch vụ 1", { exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: "Trang sau", exact: true }).click();
-    await expect(page.getByText("Dịch vụ 17", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Dịch vụ \d+$/, 32);
   });
 
   /**
@@ -124,9 +118,7 @@ test.describe("Module 08: Service (UI)", () => {
     await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await page.route("**/api/services*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Array.from({ length: 33 }, (_, i) => ({ serviceId: i + 1, serviceName: `Dịch vụ ${i + 1}`, serviceCategoryId: 2, serviceCategoryName: "Đồ uống", unitPrice: 15000, stockQuantity: 10, unit: "Chai", isActive: true }))) }));
     await page.goto(ROUTES.SERVICES);
-    await expect(page.getByText("Dịch vụ 1", { exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: "Trang sau", exact: true }).click();
-    await expect(page.getByText("Dịch vụ 17", { exact: true }).first()).toBeVisible();
+    await expectPages(page, /^Dịch vụ \d+$/, 33);
   });
 
   /**
@@ -161,3 +153,14 @@ test.describe("Module 08: Service (UI)", () => {
   });
 
 });
+
+// Lab1: đúng số bản ghi ở từng trang (16 bản ghi/trang) và đúng tổng số trang.
+async function expectPages(page, itemName, total) {
+  const pages = Math.ceil(total / 16);
+  for (let i = 1; i <= pages; i++) {
+    if (i > 1) await page.getByRole("button", { name: "Trang sau", exact: true }).click();
+    await expect(page.getByText(itemName)).toHaveCount(Math.min(16, total - (i - 1) * 16));
+    if (pages > 1) await expect(page.getByText(new RegExp(`Trang ${i} / ${pages} —`))).toBeVisible();
+  }
+  if (pages <= 1) await expect(page.getByText(/Trang \d+ \/ \d+/)).toHaveCount(0);
+}
