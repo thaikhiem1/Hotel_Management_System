@@ -369,3 +369,6 @@ Chi tiết Lab1:
   Pass  TC-SVC-069
   Pass  TC-SVC-070
   Fail  TC-SVC-071
+
+
+CAP NHAT 17/12/2026: TC-ROM-035 doi tu Pass sang Fail sau khi test dem so dong (nhan 10, mong doi 16). Phan cua Thinh: 306 Pass, 45 Fail.

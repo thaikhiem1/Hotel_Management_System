@@ -1,0 +1,26 @@
+Bằng chứng lỗi phân hệ ROM (T09, T10) - chạy 15:01:07 17/12/2026
+
+TC-ROM-003: POST /api/rooms {"room_code":"P10","room_type_id":1,"room_status":"AVAILABLE","note":"Phòng kiểm thử"}
+  Mong đợi: 400
+  Thực tế: 201 {"room_id":25,"room_code":"P10","room_type_id":1,"room_type_name":"Standard Single","daily_rate":450000.00,"hourly_rate":90000.00,"room_status":"AVAILABLE","note":"Phòng kiểm thử","has_active_stay":false,"has_upcoming_booking":false}
+
+TC-ROM-009: POST /api/rooms {"room_code":"P 101","room_type_id":1,"room_status":"AVAILABLE","note":"Phòng kiểm thử"}
+  Mong đợi: 400
+  Thực tế: 201 {"room_id":26,"room_code":"P 101","room_type_id":1,"room_type_name":"Standard Single","daily_rate":450000.00,"hourly_rate":90000.00,"room_status":"AVAILABLE","note":"Phòng kiểm thử","has_active_stay":false,"has_upcoming_booking":false}
+
+TC-ROM-010: POST /api/rooms {"room_code":"R101","room_type_id":1,"room_status":"AVAILABLE","note":"Phòng kiểm thử"}
+  Mong đợi: 400
+  Thực tế: 201 {"room_id":27,"room_code":"R101","room_type_id":1,"room_type_name":"Standard Single","daily_rate":450000.00,"hourly_rate":90000.00,"room_status":"AVAILABLE","note":"Phòng kiểm thử","has_active_stay":false,"has_upcoming_booking":false}
+
+TC-ROM-051: POST /api/rooms {"room_code":"P101@","room_type_id":1,"room_status":"AVAILABLE","note":"Phòng kiểm thử"}
+  Mong đợi: 400
+  Thực tế: 201 {"room_id":28,"room_code":"P101@","room_type_id":1,"room_type_name":"Standard Single","daily_rate":450000.00,"hourly_rate":90000.00,"room_status":"AVAILABLE","note":"Phòng kiểm thử","has_active_stay":false,"has_upcoming_booking":false}
+
+TC-ROM-012: POST /api/rooms {"room_code":"P90012","room_type_id":999999,"room_status":"AVAILABLE","note":"Phòng kiểm thử"}
+  Mong đợi: 404
+  Thực tế: 500 {"timestamp":"2026-12-17T15:01:07.7786086","status":500,"error":"Internal Server Error","message":"Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.","path":"/api/rooms"}
+
+T20: POST /api/rooms {"room_code":"P90001","room_type_id":1} (khong gui room_status)
+  Mong doi: 201, trang thai mac dinh AVAILABLE
+  Thuc te: {"timestamp":"2026-12-17T15:01:34.6428815","status":500,"error":"Internal Server Error","message":"Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.","path":"/api/rooms"} HTTP 500
+  Log backend: null value in column "room_status" of relation "rooms" violates not-null constraint

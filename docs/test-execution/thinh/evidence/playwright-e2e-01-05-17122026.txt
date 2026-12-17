@@ -1,0 +1,15 @@
+
+Running 10 tests using 1 worker
+
+  ok  1 [e2e-chromium] › tests\e2e\flows.e2e.spec.js:33:3 › E2E Cross-Module Integration Journeys (TestPlan_V2) › E2E-01: Auth & RBAC multi-role UI navigation (9.1s)
+  ok  2 [e2e-chromium] › tests\e2e\flows.e2e.spec.js:66:3 › E2E Cross-Module Integration Journeys (TestPlan_V2) › E2E-02: Catalog setup (RoomType -> Room -> Category -> Service -> Dashboard visibility) (9.9s)
+  ok  3 [e2e-chromium] › tests\e2e\flows.e2e.spec.js:151:3 › E2E Cross-Module Integration Journeys (TestPlan_V2) › E2E-03: Full stay lifecycle (Customer -> Booking -> Check-in -> Service -> Check-out -> Payment -> Report) (10.3s)
+  ok  4 [e2e-chromium] › tests\e2e\flows.e2e.spec.js:254:3 › E2E Cross-Module Integration Journeys (TestPlan_V2) › E2E-04: Cancel partial booking detail, full receipt cancellation, and guard CHECKED_IN (4.8s)
+  ok  5 [e2e-chromium] › tests\e2e\flows.e2e.spec.js:330:3 › E2E Cross-Module Integration Journeys (TestPlan_V2) › E2E-05: Employee-Account sync & Historical Price Preservation on past Invoice (7.6s)
+  ok  6 [e2e-webkit] › tests\e2e\flows.e2e.spec.js:33:3 › E2E Cross-Module Integration Journeys (TestPlan_V2) › E2E-01: Auth & RBAC multi-role UI navigation (17.4s)
+  ok  7 [e2e-webkit] › tests\e2e\flows.e2e.spec.js:66:3 › E2E Cross-Module Integration Journeys (TestPlan_V2) › E2E-02: Catalog setup (RoomType -> Room -> Category -> Service -> Dashboard visibility) (12.9s)
+  ok  8 [e2e-webkit] › tests\e2e\flows.e2e.spec.js:151:3 › E2E Cross-Module Integration Journeys (TestPlan_V2) › E2E-03: Full stay lifecycle (Customer -> Booking -> Check-in -> Service -> Check-out -> Payment -> Report) (12.3s)
+  ok  9 [e2e-webkit] › tests\e2e\flows.e2e.spec.js:254:3 › E2E Cross-Module Integration Journeys (TestPlan_V2) › E2E-04: Cancel partial booking detail, full receipt cancellation, and guard CHECKED_IN (5.9s)
+  ok 10 [e2e-webkit] › tests\e2e\flows.e2e.spec.js:330:3 › E2E Cross-Module Integration Journeys (TestPlan_V2) › E2E-05: Employee-Account sync & Historical Price Preservation on past Invoice (8.0s)
+
+  10 passed (1.8m)

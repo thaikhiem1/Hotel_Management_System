@@ -44,6 +44,8 @@ test.describe("E2E Cross-Module Integration Journeys (TestPlan_V2)", () => {
     await expect(page).not.toHaveURL(/\/accounts$/);
 
     await page.evaluate(() => localStorage.clear());
+    // Rời trang đang mở để màn hình đăng nhập không đưa về lại trang trước đó
+    await page.goto("about:blank");
     await loginViaUI(page, CREDENTIALS.MANAGER.username, CREDENTIALS.MANAGER.password);
     await page.goto(ROUTES.EMPLOYEES);
     await expect(page).toHaveURL(/\/employees/);
@@ -51,6 +53,8 @@ test.describe("E2E Cross-Module Integration Journeys (TestPlan_V2)", () => {
     await expect(page).toHaveURL(/\/reports/);
 
     await page.evaluate(() => localStorage.clear());
+    // Rời trang đang mở để màn hình đăng nhập không đưa về lại trang trước đó
+    await page.goto("about:blank");
     await loginViaUI(page, CREDENTIALS.ADMIN.username, CREDENTIALS.ADMIN.password);
     await page.goto(ROUTES.ACCOUNTS);
     await expect(page).toHaveURL(/\/accounts/);
