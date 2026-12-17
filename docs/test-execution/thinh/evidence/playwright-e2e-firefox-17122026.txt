@@ -1,0 +1,8 @@
+Running 5 tests using 1 worker
+  ✓  1 [e2e-firefox] › tests/e2e/flows.e2e.spec.js:33:3 › E2E Cross-Module Integration Journeys (TestPlan_V2) › E2E-01: Auth & RBAC multi-role UI navigation (6.6s)
+  ✓  2 [e2e-firefox] › tests/e2e/flows.e2e.spec.js:70:3 › E2E Cross-Module Integration Journeys (TestPlan_V2) › E2E-02: Catalog setup (RoomType -> Room -> Category -> Service -> Dashboard visibility) (6.6s)
+  ✓  3 [e2e-firefox] › tests/e2e/flows.e2e.spec.js:155:3 › E2E Cross-Module Integration Journeys (TestPlan_V2) › E2E-03: Full stay lifecycle (Customer -> Booking -> Check-in -> Service -> Check-out -> Payment -> Report) (6.5s)
+  ✓  4 [e2e-firefox] › tests/e2e/flows.e2e.spec.js:258:3 › E2E Cross-Module Integration Journeys (TestPlan_V2) › E2E-04: Cancel partial booking detail, full receipt cancellation, and guard CHECKED_IN (3.1s)
+  ✓  5 [e2e-firefox] › tests/e2e/flows.e2e.spec.js:334:3 › E2E Cross-Module Integration Journeys (TestPlan_V2) › E2E-05: Employee-Account sync & Historical Price Preservation on past Invoice (4.5s)
+  5 passed (28.6s)
+GitHub Actions run: https://github.com/thaikhiem1/Hotel_Management_System/actions/runs/50011426251
