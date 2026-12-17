@@ -1,0 +1,2898 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "tests/modules/01-auth/auth.ui.spec.js",
+      "tests/modules/02-employee/employee.ui.spec.js",
+      "tests/modules/03-account/account.ui.spec.js",
+      "tests/modules/09-rental/rental.ui.spec.js",
+      "tests/modules/10-invoice/invoice.ui.spec.js",
+      "--project=chromium"
+    ],
+    "configFile": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\playwright.config.js",
+    "rootDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "api",
+        "name": "api",
+        "testDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "modules/**/*.api.spec.js"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "modules/**/*.ui.spec.js"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "e2e-chromium",
+        "name": "e2e-chromium",
+        "testDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "e2e/**/*.e2e.spec.js"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "e2e-firefox",
+        "name": "e2e-firefox",
+        "testDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "e2e/**/*.e2e.spec.js"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "e2e-webkit",
+        "name": "e2e-webkit",
+        "testDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "e2e/**/*.e2e.spec.js"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests",
+        "snapshotDir": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests",
+        "testIgnore": [],
+        "testMatch": "modules/**/*.ui.spec.js",
+        "timeout": 45000,
+        "use": {
+          "baseURL": "http://localhost:5173",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "video": "retain-on-failure",
+          "launchOptions": {
+            "slowMo": 0
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "open": "never",
+          "outputFolder": "playwright-report"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "playwright-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "modules\\01-auth\\auth.ui.spec.js",
+      "file": "modules/01-auth/auth.ui.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Module 01: Authentication (UI)",
+          "file": "modules/01-auth/auth.ui.spec.js",
+          "line": 6,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-AUTH-001: Đăng nhập thành công bằng tài khoản ADMIN đang hoạt động với tên đăng nhập và mật khẩu đúng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4666,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:01.049Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4be534baa52f9165be6a-58251492b5a96388e1ba",
+              "file": "modules/01-auth/auth.ui.spec.js",
+              "line": 13,
+              "column": 3
+            },
+            {
+              "title": "TC-AUTH-002: Đăng nhập thành công bằng tài khoản MANAGER đang hoạt động với thông tin đúng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2718,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:07.811Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4be534baa52f9165be6a-1a181a757b825806a278",
+              "file": "modules/01-auth/auth.ui.spec.js",
+              "line": 26,
+              "column": 3
+            },
+            {
+              "title": "TC-AUTH-003: Đăng nhập thành công bằng tài khoản RECEPTIONIST đang hoạt động với thông tin đúng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2113,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:10.549Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4be534baa52f9165be6a-6fea2c23af684058ac91",
+              "file": "modules/01-auth/auth.ui.spec.js",
+              "line": 37,
+              "column": 3
+            },
+            {
+              "title": "TC-AUTH-004: Đăng nhập với tên đăng nhập hợp lệ có khoảng trắng ở đầu hoặc cuối",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1999,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:12.678Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4be534baa52f9165be6a-6ebdb4aa9a304da0e8c7",
+              "file": "modules/01-auth/auth.ui.spec.js",
+              "line": 48,
+              "column": 3
+            },
+            {
+              "title": "TC-AUTH-006: Để trống tên đăng nhập trên màn hình Đăng nhập",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1098,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:14.697Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4be534baa52f9165be6a-ed08a87c6f889d98b3f6",
+              "file": "modules/01-auth/auth.ui.spec.js",
+              "line": 62,
+              "column": 3
+            },
+            {
+              "title": "TC-AUTH-007: Để trống mật khẩu trên màn hình Đăng nhập",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 952,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:15.810Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4be534baa52f9165be6a-f45ec991551f7303f851",
+              "file": "modules/01-auth/auth.ui.spec.js",
+              "line": 79,
+              "column": 3
+            },
+            {
+              "title": "TC-AUTH-020: Đăng nhập với tên đăng nhập không tồn tại trong hệ thống",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1080,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:16.776Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4be534baa52f9165be6a-3ad8a275f7f620e5707a",
+              "file": "modules/01-auth/auth.ui.spec.js",
+              "line": 96,
+              "column": 3
+            },
+            {
+              "title": "TC-AUTH-021: Đăng nhập đúng tên đăng nhập nhưng nhập sai mật khẩu",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1299,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:17.877Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4be534baa52f9165be6a-2611c42be85362614721",
+              "file": "modules/01-auth/auth.ui.spec.js",
+              "line": 111,
+              "column": 3
+            },
+            {
+              "title": "TC-AUTH-022: Đăng nhập bằng tài khoản đã bị khóa nhưng nhập đúng tên đăng nhập và mật khẩu",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2474,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:19.186Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4be534baa52f9165be6a-8cec505bd1aa862c3127",
+              "file": "modules/01-auth/auth.ui.spec.js",
+              "line": 126,
+              "column": 3
+            },
+            {
+              "title": "TC-AUTH-023: Đăng nhập bằng tài khoản đã bị khóa đồng thời nhập sai mật khẩu",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2379,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:21.671Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4be534baa52f9165be6a-184da7298b8b8543c9fd",
+              "file": "modules/01-auth/auth.ui.spec.js",
+              "line": 145,
+              "column": 3
+            },
+            {
+              "title": "TC-AUTH-028: Xảy ra lỗi kết nối cơ sở dữ liệu trong quá trình xử lý đăng nhập",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1023,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:24.063Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4be534baa52f9165be6a-ea5fb39b2c1a51377c66",
+              "file": "modules/01-auth/auth.ui.spec.js",
+              "line": 164,
+              "column": 3
+            },
+            {
+              "title": "TC-AUTH-029: Người dùng đang đăng nhập chọn chức năng Đăng xuất",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2668,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:25.096Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4be534baa52f9165be6a-bb6baaaac2b7a292c91c",
+              "file": "modules/01-auth/auth.ui.spec.js",
+              "line": 180,
+              "column": 3
+            },
+            {
+              "title": "TC-AUTH-030: Sau khi đăng xuất, nhấn nút Quay lại trên trình duyệt hoặc truy cập trực tiếp đường dẫn nội bộ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2480,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:27.778Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4be534baa52f9165be6a-d3bfb2fb120534b957ef",
+              "file": "modules/01-auth/auth.ui.spec.js",
+              "line": 194,
+              "column": 3
+            },
+            {
+              "title": "TC-AUTH-031: Thực hiện thao tác Đăng xuất khi phiên đăng nhập đã hết hạn trước đó",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2229,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:30.269Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4be534baa52f9165be6a-d150a5fde36c856d4627",
+              "file": "modules/01-auth/auth.ui.spec.js",
+              "line": 208,
+              "column": 3
+            },
+            {
+              "title": "TC-AUTH-033: Phát sinh lỗi kết nối trong quá trình gửi yêu cầu đăng xuất ở phía máy chủ",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2470,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:32.508Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4be534baa52f9165be6a-f71562cce603fd85fcf2",
+              "file": "modules/01-auth/auth.ui.spec.js",
+              "line": 223,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "modules\\02-employee\\employee.ui.spec.js",
+      "file": "modules/02-employee/employee.ui.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Module 02: Employee (UI)",
+          "file": "modules/02-employee/employee.ui.spec.js",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-EMP-067: Xảy ra lỗi cơ sở dữ liệu khi đang lưu hồ sơ nhân viên mới",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3317,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:35.017Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bc3fccda15e641f1c192-ff35832fcb05fb33a889",
+              "file": "modules/02-employee/employee.ui.spec.js",
+              "line": 12,
+              "column": 3
+            },
+            {
+              "title": "TC-EMP-102: ADMIN truy cập chức năng Xem hồ sơ cá nhân (Profile)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2823,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:38.345Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bc3fccda15e641f1c192-66816ce0742f2ce37910",
+              "file": "modules/02-employee/employee.ui.spec.js",
+              "line": 35,
+              "column": 3
+            },
+            {
+              "title": "TC-EMP-103: MANAGER truy cập chức năng Xem hồ sơ cá nhân (Profile)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2302,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:41.180Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bc3fccda15e641f1c192-191cc068c911cb451bce",
+              "file": "modules/02-employee/employee.ui.spec.js",
+              "line": 48,
+              "column": 3
+            },
+            {
+              "title": "TC-EMP-104: RECEPTIONIST truy cập chức năng Xem hồ sơ cá nhân (Profile)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2215,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:43.496Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bc3fccda15e641f1c192-8254bac121a4b1b8704e",
+              "file": "modules/02-employee/employee.ui.spec.js",
+              "line": 61,
+              "column": 3
+            },
+            {
+              "title": "TC-EMP-114: Đang ở trang 2 của kết quả tìm kiếm cũ, nhập từ khóa tìm kiếm mới",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3108,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:45.729Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bc3fccda15e641f1c192-6c4322ca7732175908a1",
+              "file": "modules/02-employee/employee.ui.spec.js",
+              "line": 74,
+              "column": 3
+            },
+            {
+              "title": "TC-EMP-119: Kiểm tra phân trang danh sách nhân viên khi hệ thống có đúng 0 nhân viên",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2886,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:48.848Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bc3fccda15e641f1c192-adf7814d424bdab0099b",
+              "file": "modules/02-employee/employee.ui.spec.js",
+              "line": 90,
+              "column": 3
+            },
+            {
+              "title": "TC-EMP-120: Kiểm tra phân trang danh sách nhân viên khi hệ thống có đúng 1 nhân viên",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2352,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:51.750Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bc3fccda15e641f1c192-4747bc291b278fd2c543",
+              "file": "modules/02-employee/employee.ui.spec.js",
+              "line": 103,
+              "column": 3
+            },
+            {
+              "title": "TC-EMP-121: Kiểm tra phân trang danh sách nhân viên khi hệ thống có đúng 15 nhân viên",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2451,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:54.118Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bc3fccda15e641f1c192-c26d75bb63dddfc682f4",
+              "file": "modules/02-employee/employee.ui.spec.js",
+              "line": 116,
+              "column": 3
+            },
+            {
+              "title": "TC-EMP-122: Kiểm tra phân trang danh sách nhân viên khi hệ thống có đúng 16 nhân viên",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3019,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:56.584Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bc3fccda15e641f1c192-9ec73e62d64dbfa1d8ea",
+              "file": "modules/02-employee/employee.ui.spec.js",
+              "line": 129,
+              "column": 3
+            },
+            {
+              "title": "TC-EMP-123: Kiểm tra phân trang danh sách nhân viên khi hệ thống có đúng 17 nhân viên",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2428,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:24:59.616Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bc3fccda15e641f1c192-0f88ff8319db319da24e",
+              "file": "modules/02-employee/employee.ui.spec.js",
+              "line": 142,
+              "column": 3
+            },
+            {
+              "title": "TC-EMP-124: Kiểm tra phân trang danh sách nhân viên khi hệ thống có đúng 31 nhân viên",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2447,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:02.059Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bc3fccda15e641f1c192-821fc44ccd8605562d37",
+              "file": "modules/02-employee/employee.ui.spec.js",
+              "line": 157,
+              "column": 3
+            },
+            {
+              "title": "TC-EMP-125: Kiểm tra phân trang danh sách nhân viên khi hệ thống có đúng 32 nhân viên",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2602,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:04.518Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bc3fccda15e641f1c192-5f233100c8631f4c64e6",
+              "file": "modules/02-employee/employee.ui.spec.js",
+              "line": 172,
+              "column": 3
+            },
+            {
+              "title": "TC-EMP-126: Kiểm tra phân trang danh sách nhân viên khi hệ thống có đúng 33 nhân viên",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2646,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:07.132Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bc3fccda15e641f1c192-d481454afbf22c731edf",
+              "file": "modules/02-employee/employee.ui.spec.js",
+              "line": 187,
+              "column": 3
+            },
+            {
+              "title": "TC-EMP-141: Phát sinh lỗi lưu cơ sở dữ liệu sau khi đã ghi tệp ảnh mới ra ổ đĩa",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2607,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:09.794Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bc3fccda15e641f1c192-7ed8d4061648cc9e0e8f",
+              "file": "modules/02-employee/employee.ui.spec.js",
+              "line": 204,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "modules\\03-account\\account.ui.spec.js",
+      "file": "modules/03-account/account.ui.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Module 03: Account (UI)",
+          "file": "modules/03-account/account.ui.spec.js",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-ACC-049: Xem danh sách tài khoản không lọc và kiểm tra bảo mật trường trả về",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2369,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:12.448Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5e97db075ebc95702953-9f9cadc7b38ca1162dcf",
+              "file": "modules/03-account/account.ui.spec.js",
+              "line": 12,
+              "column": 3
+            },
+            {
+              "title": "TC-ACC-050: Lọc danh sách tài khoản theo trạng thái Đang hoạt động",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3061,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:14.830Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5e97db075ebc95702953-13c30fe9f11a7a53d5e2",
+              "file": "modules/03-account/account.ui.spec.js",
+              "line": 27,
+              "column": 3
+            },
+            {
+              "title": "TC-ACC-051: Lọc danh sách tài khoản theo trạng thái Đã khóa",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2961,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:17.905Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5e97db075ebc95702953-c688317e57a0c660c2c4",
+              "file": "modules/03-account/account.ui.spec.js",
+              "line": 43,
+              "column": 3
+            },
+            {
+              "title": "TC-ACC-052: Kiểm tra phân trang danh sách tài khoản khi hệ thống có đúng 0 tài khoản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2372,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:20.882Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5e97db075ebc95702953-c9113fa9d72a66e987e5",
+              "file": "modules/03-account/account.ui.spec.js",
+              "line": 59,
+              "column": 3
+            },
+            {
+              "title": "TC-ACC-053: Kiểm tra phân trang danh sách tài khoản khi hệ thống có đúng 1 tài khoản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2378,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:23.269Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5e97db075ebc95702953-134b5528170afb03176d",
+              "file": "modules/03-account/account.ui.spec.js",
+              "line": 72,
+              "column": 3
+            },
+            {
+              "title": "TC-ACC-054: Kiểm tra phân trang danh sách tài khoản khi hệ thống có đúng 15 tài khoản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6002,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:25.659Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5e97db075ebc95702953-73bb23700ab47acb15b3",
+              "file": "modules/03-account/account.ui.spec.js",
+              "line": 85,
+              "column": 3
+            },
+            {
+              "title": "TC-ACC-055: Kiểm tra phân trang danh sách tài khoản khi hệ thống có đúng 16 tài khoản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5569,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:31.695Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5e97db075ebc95702953-e1d99ebf499f9c33a305",
+              "file": "modules/03-account/account.ui.spec.js",
+              "line": 98,
+              "column": 3
+            },
+            {
+              "title": "TC-ACC-056: Kiểm tra phân trang danh sách tài khoản khi hệ thống có đúng 17 tài khoản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3544,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:37.318Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5e97db075ebc95702953-11a7fd89b4517ce0951f",
+              "file": "modules/03-account/account.ui.spec.js",
+              "line": 111,
+              "column": 3
+            },
+            {
+              "title": "TC-ACC-057: Kiểm tra phân trang danh sách tài khoản khi hệ thống có đúng 31 tài khoản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3677,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:40.890Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5e97db075ebc95702953-34a6174644011f848593",
+              "file": "modules/03-account/account.ui.spec.js",
+              "line": 126,
+              "column": 3
+            },
+            {
+              "title": "TC-ACC-058: Kiểm tra phân trang danh sách tài khoản khi hệ thống có đúng 32 tài khoản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3594,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:44.604Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5e97db075ebc95702953-bf2fc9d4e114cdb24fe7",
+              "file": "modules/03-account/account.ui.spec.js",
+              "line": 141,
+              "column": 3
+            },
+            {
+              "title": "TC-ACC-059: Kiểm tra phân trang danh sách tài khoản khi hệ thống có đúng 33 tài khoản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3704,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:48.229Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5e97db075ebc95702953-f60d48a77b67e2ce8d5b",
+              "file": "modules/03-account/account.ui.spec.js",
+              "line": 156,
+              "column": 3
+            },
+            {
+              "title": "TC-ACC-060: Đang ở trang 2 rồi thay đổi điều kiện lọc trạng thái",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3592,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:51.963Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5e97db075ebc95702953-5c54d400ce0c171ac491",
+              "file": "modules/03-account/account.ui.spec.js",
+              "line": 173,
+              "column": 3
+            },
+            {
+              "title": "TC-ACC-063: Xảy ra lỗi cơ sở dữ liệu khi truy vấn danh sách tài khoản",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3270,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:55.587Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5e97db075ebc95702953-71c1501c09d9042e461f",
+              "file": "modules/03-account/account.ui.spec.js",
+              "line": 189,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "modules\\09-rental\\rental.ui.spec.js",
+      "file": "modules/09-rental/rental.ui.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Module 09: Rental & Stay (UI)",
+          "file": "modules/09-rental/rental.ui.spec.js",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-REN-042: Kiểm tra phân trang danh sách phiếu thuê khi hệ thống có đúng 0 phiếu thuê",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3560,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:25:58.927Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0d1355edbfc57cfb6d3f-cfeddd25fd1cf5cba24b",
+              "file": "modules/09-rental/rental.ui.spec.js",
+              "line": 12,
+              "column": 3
+            },
+            {
+              "title": "TC-REN-043: Kiểm tra phân trang danh sách phiếu thuê khi hệ thống có đúng 1 phiếu thuê",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3469,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:26:02.513Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0d1355edbfc57cfb6d3f-369771179ca29abce859",
+              "file": "modules/09-rental/rental.ui.spec.js",
+              "line": 25,
+              "column": 3
+            },
+            {
+              "title": "TC-REN-044: Kiểm tra phân trang danh sách phiếu thuê khi hệ thống có đúng 15 phiếu thuê",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3479,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:26:06.024Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0d1355edbfc57cfb6d3f-5613c5f7cf3135c55a7c",
+              "file": "modules/09-rental/rental.ui.spec.js",
+              "line": 38,
+              "column": 3
+            },
+            {
+              "title": "TC-REN-045: Kiểm tra phân trang danh sách phiếu thuê khi hệ thống có đúng 16 phiếu thuê",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3556,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:26:09.532Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0d1355edbfc57cfb6d3f-bfb362e10ce3deb8b8a5",
+              "file": "modules/09-rental/rental.ui.spec.js",
+              "line": 51,
+              "column": 3
+            },
+            {
+              "title": "TC-REN-046: Kiểm tra phân trang danh sách phiếu thuê khi hệ thống có đúng 17 phiếu thuê",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 7175,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Trang sau', exact: true })\nExpected: visible\nTimeout: 3000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('button', { name: 'Trang sau', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Trang sau', exact: true })\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Trang sau', exact: true })\nExpected: visible\nTimeout: 3000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('button', { name: 'Trang sau', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Trang sau', exact: true })\u001b[22m\n\n    at D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js:70:27",
+                        "location": {
+                          "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js",
+                          "column": 27,
+                          "line": 70
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 68 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[32m\"PT-0001\"\u001b[39m)\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m 69 |\u001b[39m     \u001b[36mconst\u001b[39m nextBtn \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m\"button\"\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m\"Trang sau\"\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 70 |\u001b[39m     \u001b[36mawait\u001b[39m expect(nextBtn)\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m3000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 71 |\u001b[39m     \u001b[36mawait\u001b[39m nextBtn\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 72 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[32m\"PT-0017\"\u001b[39m)\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m 73 |\u001b[39m   })\u001b[33m;\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js",
+                            "column": 27,
+                            "line": 70
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Trang sau', exact: true })\nExpected: visible\nTimeout: 3000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('button', { name: 'Trang sau', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Trang sau', exact: true })\u001b[22m\n\n\n  68 |     await expect(page.getByText(\"PT-0001\").first()).toBeVisible();\n  69 |     const nextBtn = page.getByRole(\"button\", { name: \"Trang sau\", exact: true });\n> 70 |     await expect(nextBtn).toBeVisible({ timeout: 3000 });\n     |                           ^\n  71 |     await nextBtn.click();\n  72 |     await expect(page.getByText(\"PT-0017\").first()).toBeVisible();\n  73 |   });\n    at D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js:70:27"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:26:13.133Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-09-rental-rental.u-60bf3-thống-có-đúng-17-phiếu-thuê-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-09-rental-rental.u-60bf3-thống-có-đúng-17-phiếu-thuê-chromium\\video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-09-rental-rental.u-60bf3-thống-có-đúng-17-phiếu-thuê-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-09-rental-rental.u-60bf3-thống-có-đúng-17-phiếu-thuê-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js",
+                        "column": 27,
+                        "line": 70
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "0d1355edbfc57cfb6d3f-65c9e88eead14df46700",
+              "file": "modules/09-rental/rental.ui.spec.js",
+              "line": 64,
+              "column": 3
+            },
+            {
+              "title": "TC-REN-047: Kiểm tra phân trang danh sách phiếu thuê khi hệ thống có đúng 31 phiếu thuê",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 8217,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Trang sau', exact: true })\nExpected: visible\nTimeout: 3000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('button', { name: 'Trang sau', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Trang sau', exact: true })\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Trang sau', exact: true })\nExpected: visible\nTimeout: 3000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('button', { name: 'Trang sau', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Trang sau', exact: true })\u001b[22m\n\n    at D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js:87:27",
+                        "location": {
+                          "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js",
+                          "column": 27,
+                          "line": 87
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 85 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[32m\"PT-0001\"\u001b[39m)\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m 86 |\u001b[39m     \u001b[36mconst\u001b[39m nextBtn \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m\"button\"\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m\"Trang sau\"\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 87 |\u001b[39m     \u001b[36mawait\u001b[39m expect(nextBtn)\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m3000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 88 |\u001b[39m     \u001b[36mawait\u001b[39m nextBtn\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 89 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[32m\"PT-0017\"\u001b[39m)\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m 90 |\u001b[39m   })\u001b[33m;\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js",
+                            "column": 27,
+                            "line": 87
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Trang sau', exact: true })\nExpected: visible\nTimeout: 3000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('button', { name: 'Trang sau', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Trang sau', exact: true })\u001b[22m\n\n\n  85 |     await expect(page.getByText(\"PT-0001\").first()).toBeVisible();\n  86 |     const nextBtn = page.getByRole(\"button\", { name: \"Trang sau\", exact: true });\n> 87 |     await expect(nextBtn).toBeVisible({ timeout: 3000 });\n     |                           ^\n  88 |     await nextBtn.click();\n  89 |     await expect(page.getByText(\"PT-0017\").first()).toBeVisible();\n  90 |   });\n    at D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js:87:27"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:26:24.443Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-09-rental-rental.u-7c0a8-thống-có-đúng-31-phiếu-thuê-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-09-rental-rental.u-7c0a8-thống-có-đúng-31-phiếu-thuê-chromium\\video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-09-rental-rental.u-7c0a8-thống-có-đúng-31-phiếu-thuê-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-09-rental-rental.u-7c0a8-thống-có-đúng-31-phiếu-thuê-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js",
+                        "column": 27,
+                        "line": 87
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "0d1355edbfc57cfb6d3f-10767d0df22fd33911a4",
+              "file": "modules/09-rental/rental.ui.spec.js",
+              "line": 81,
+              "column": 3
+            },
+            {
+              "title": "TC-REN-048: Kiểm tra phân trang danh sách phiếu thuê khi hệ thống có đúng 32 phiếu thuê",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 8012,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Trang sau', exact: true })\nExpected: visible\nTimeout: 3000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('button', { name: 'Trang sau', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Trang sau', exact: true })\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Trang sau', exact: true })\nExpected: visible\nTimeout: 3000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('button', { name: 'Trang sau', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Trang sau', exact: true })\u001b[22m\n\n    at D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js:104:27",
+                        "location": {
+                          "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js",
+                          "column": 27,
+                          "line": 104
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 102 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[32m\"PT-0001\"\u001b[39m)\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m 103 |\u001b[39m     \u001b[36mconst\u001b[39m nextBtn \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m\"button\"\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m\"Trang sau\"\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 104 |\u001b[39m     \u001b[36mawait\u001b[39m expect(nextBtn)\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m3000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 105 |\u001b[39m     \u001b[36mawait\u001b[39m nextBtn\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 106 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[32m\"PT-0017\"\u001b[39m)\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m 107 |\u001b[39m   })\u001b[33m;\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js",
+                            "column": 27,
+                            "line": 104
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Trang sau', exact: true })\nExpected: visible\nTimeout: 3000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('button', { name: 'Trang sau', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Trang sau', exact: true })\u001b[22m\n\n\n  102 |     await expect(page.getByText(\"PT-0001\").first()).toBeVisible();\n  103 |     const nextBtn = page.getByRole(\"button\", { name: \"Trang sau\", exact: true });\n> 104 |     await expect(nextBtn).toBeVisible({ timeout: 3000 });\n      |                           ^\n  105 |     await nextBtn.click();\n  106 |     await expect(page.getByText(\"PT-0017\").first()).toBeVisible();\n  107 |   });\n    at D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js:104:27"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:26:35.980Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-09-rental-rental.u-16e51-thống-có-đúng-32-phiếu-thuê-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-09-rental-rental.u-16e51-thống-có-đúng-32-phiếu-thuê-chromium\\video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-09-rental-rental.u-16e51-thống-có-đúng-32-phiếu-thuê-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-09-rental-rental.u-16e51-thống-có-đúng-32-phiếu-thuê-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js",
+                        "column": 27,
+                        "line": 104
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "0d1355edbfc57cfb6d3f-4903fe01caf7320e893f",
+              "file": "modules/09-rental/rental.ui.spec.js",
+              "line": 98,
+              "column": 3
+            },
+            {
+              "title": "TC-REN-049: Kiểm tra phân trang danh sách phiếu thuê khi hệ thống có đúng 33 phiếu thuê",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 7425,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Trang sau', exact: true })\nExpected: visible\nTimeout: 3000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('button', { name: 'Trang sau', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Trang sau', exact: true })\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Trang sau', exact: true })\nExpected: visible\nTimeout: 3000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('button', { name: 'Trang sau', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Trang sau', exact: true })\u001b[22m\n\n    at D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js:121:27",
+                        "location": {
+                          "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js",
+                          "column": 27,
+                          "line": 121
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 119 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[32m\"PT-0001\"\u001b[39m)\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m 120 |\u001b[39m     \u001b[36mconst\u001b[39m nextBtn \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m\"button\"\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m\"Trang sau\"\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 121 |\u001b[39m     \u001b[36mawait\u001b[39m expect(nextBtn)\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m3000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 122 |\u001b[39m     \u001b[36mawait\u001b[39m nextBtn\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 123 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[32m\"PT-0017\"\u001b[39m)\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m 124 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m\"button\"\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m\"Trang sau\"\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js",
+                            "column": 27,
+                            "line": 121
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Trang sau', exact: true })\nExpected: visible\nTimeout: 3000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('button', { name: 'Trang sau', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Trang sau', exact: true })\u001b[22m\n\n\n  119 |     await expect(page.getByText(\"PT-0001\").first()).toBeVisible();\n  120 |     const nextBtn = page.getByRole(\"button\", { name: \"Trang sau\", exact: true });\n> 121 |     await expect(nextBtn).toBeVisible({ timeout: 3000 });\n      |                           ^\n  122 |     await nextBtn.click();\n  123 |     await expect(page.getByText(\"PT-0017\").first()).toBeVisible();\n  124 |     await page.getByRole(\"button\", { name: \"Trang sau\", exact: true }).click();\n    at D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js:121:27"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:26:48.277Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-09-rental-rental.u-291d9-thống-có-đúng-33-phiếu-thuê-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-09-rental-rental.u-291d9-thống-có-đúng-33-phiếu-thuê-chromium\\video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-09-rental-rental.u-291d9-thống-có-đúng-33-phiếu-thuê-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-09-rental-rental.u-291d9-thống-có-đúng-33-phiếu-thuê-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\09-rental\\rental.ui.spec.js",
+                        "column": 27,
+                        "line": 121
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "0d1355edbfc57cfb6d3f-b2edf52aaff698470223",
+              "file": "modules/09-rental/rental.ui.spec.js",
+              "line": 115,
+              "column": 3
+            },
+            {
+              "title": "TC-REN-059: Tìm kiếm theo họ tên/SĐT và chọn khách hàng có sẵn (sau đó thử tạo khách hàng mới hợp lệ theo CUS)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3748,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:26:58.895Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0d1355edbfc57cfb6d3f-ff9d1dbf11650411a2c3",
+              "file": "modules/09-rental/rental.ui.spec.js",
+              "line": 134,
+              "column": 3
+            },
+            {
+              "title": "TC-REN-060: Tạo khách hàng mới ngay tại biểu mẫu lập phiếu với dữ liệu vi phạm quy tắc CUS (ví dụ SĐT 9 số)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3351,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:27:02.924Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0d1355edbfc57cfb6d3f-9a9229b366ba2def8d8d",
+              "file": "modules/09-rental/rental.ui.spec.js",
+              "line": 150,
+              "column": 3
+            },
+            {
+              "title": "TC-REN-062: Bỏ trống mốc thời gian nhận/trả khi tra cứu phòng khả dụng",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2509,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:27:06.294Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0d1355edbfc57cfb6d3f-2a744de7e9b5d0d561e0",
+              "file": "modules/09-rental/rental.ui.spec.js",
+              "line": 170,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "modules\\10-invoice\\invoice.ui.spec.js",
+      "file": "modules/10-invoice/invoice.ui.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Module 10: Invoice (UI)",
+          "file": "modules/10-invoice/invoice.ui.spec.js",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-INV-001: Mở danh sách hóa đơn mặc định không nhập từ khóa và không chọn bộ lọc",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2628,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:27:08.849Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4e821632a0c9d70a1315-cc500d6b7e3ec579dfba",
+              "file": "modules/10-invoice/invoice.ui.spec.js",
+              "line": 12,
+              "column": 3
+            },
+            {
+              "title": "TC-INV-002: Lọc danh sách hóa đơn theo trạng thái UNPAID và PAID",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2544,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:27:11.499Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4e821632a0c9d70a1315-c1e8925d0ca46f775fe9",
+              "file": "modules/10-invoice/invoice.ui.spec.js",
+              "line": 24,
+              "column": 3
+            },
+            {
+              "title": "TC-INV-003: Tìm kiếm hóa đơn theo họ tên/số giấy tờ khách đại diện và kết hợp lọc trạng thái (AND)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2892,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:27:14.074Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4e821632a0c9d70a1315-4a0a67b5ffc0beb007e2",
+              "file": "modules/10-invoice/invoice.ui.spec.js",
+              "line": 40,
+              "column": 3
+            },
+            {
+              "title": "TC-INV-004: Kiểm tra phân trang danh sách hóa đơn khi hệ thống có đúng 0 hóa đơn",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2469,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:27:16.976Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4e821632a0c9d70a1315-4ad7e8acb46084b4462e",
+              "file": "modules/10-invoice/invoice.ui.spec.js",
+              "line": 53,
+              "column": 3
+            },
+            {
+              "title": "TC-INV-005: Kiểm tra phân trang danh sách hóa đơn khi hệ thống có đúng 1 hóa đơn",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2600,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:27:19.458Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4e821632a0c9d70a1315-89a1665c3aa32367319c",
+              "file": "modules/10-invoice/invoice.ui.spec.js",
+              "line": 66,
+              "column": 3
+            },
+            {
+              "title": "TC-INV-006: Kiểm tra phân trang danh sách hóa đơn khi hệ thống có đúng 15 hóa đơn",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2567,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:27:22.071Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4e821632a0c9d70a1315-31c3d1185f8438576837",
+              "file": "modules/10-invoice/invoice.ui.spec.js",
+              "line": 79,
+              "column": 3
+            },
+            {
+              "title": "TC-INV-007: Kiểm tra phân trang danh sách hóa đơn khi hệ thống có đúng 16 hóa đơn",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2633,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:27:24.655Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4e821632a0c9d70a1315-29741ee2415bcbae761d",
+              "file": "modules/10-invoice/invoice.ui.spec.js",
+              "line": 92,
+              "column": 3
+            },
+            {
+              "title": "TC-INV-008: Kiểm tra phân trang danh sách hóa đơn khi hệ thống có đúng 17 hóa đơn",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2792,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:27:27.303Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4e821632a0c9d70a1315-aee0efa0684f4145e5d0",
+              "file": "modules/10-invoice/invoice.ui.spec.js",
+              "line": 105,
+              "column": 3
+            },
+            {
+              "title": "TC-INV-009: Kiểm tra phân trang danh sách hóa đơn khi hệ thống có đúng 31 hóa đơn",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2719,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:27:30.109Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4e821632a0c9d70a1315-bfebc5572b37b0b1a676",
+              "file": "modules/10-invoice/invoice.ui.spec.js",
+              "line": 120,
+              "column": 3
+            },
+            {
+              "title": "TC-INV-010: Kiểm tra phân trang danh sách hóa đơn khi hệ thống có đúng 32 hóa đơn",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2581,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:27:32.843Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4e821632a0c9d70a1315-df76a8e673645199aed5",
+              "file": "modules/10-invoice/invoice.ui.spec.js",
+              "line": 135,
+              "column": 3
+            },
+            {
+              "title": "TC-INV-011: Kiểm tra phân trang danh sách hóa đơn khi hệ thống có đúng 33 hóa đơn",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2893,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:27:35.437Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4e821632a0c9d70a1315-29af45472215f34def1a",
+              "file": "modules/10-invoice/invoice.ui.spec.js",
+              "line": 150,
+              "column": 3
+            },
+            {
+              "title": "TC-INV-019: Chọn Hủy trước khi xác nhận thanh toán hóa đơn",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2752,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:27:38.347Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4e821632a0c9d70a1315-58fb100be8d7bf11b1ff",
+              "file": "modules/10-invoice/invoice.ui.spec.js",
+              "line": 167,
+              "column": 3
+            },
+            {
+              "title": "TC-INV-024: Thực hiện Xuất hóa đơn cho hóa đơn đang ở trạng thái PAID (lần 1)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3417,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:27:41.117Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4e821632a0c9d70a1315-556b55f73987afb1113c",
+              "file": "modules/10-invoice/invoice.ui.spec.js",
+              "line": 183,
+              "column": 3
+            },
+            {
+              "title": "TC-INV-025: Thực hiện Xuất lại lần thứ hai cho hóa đơn đã PAID",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4215,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:27:44.552Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4e821632a0c9d70a1315-58f3f6c25c91fef7168d",
+              "file": "modules/10-invoice/invoice.ui.spec.js",
+              "line": 200,
+              "column": 3
+            },
+            {
+              "title": "TC-INV-026: Yêu cầu Xuất hóa đơn đối với hóa đơn đang ở trạng thái UNPAID",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 9009,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeHidden\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: /Tải PDF/i })\nExpected: hidden\nReceived: visible\nTimeout:  6000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeHidden\" getByRole('button', { name: /Tải PDF/i }) with timeout 6000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: /Tải PDF/i })\u001b[22m\n\u001b[2m    15 × locator resolved to <button class=\"flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-surface-container-highest hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg font-semibold transition-colors disabled:opacity-50\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeHidden\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: /Tải PDF/i })\nExpected: hidden\nReceived: visible\nTimeout:  6000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeHidden\" getByRole('button', { name: /Tải PDF/i }) with timeout 6000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: /Tải PDF/i })\u001b[22m\n\u001b[2m    15 × locator resolved to <button class=\"flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-surface-container-highest hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg font-semibold transition-colors disabled:opacity-50\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n\n    at D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\10-invoice\\invoice.ui.spec.js:224:66",
+                        "location": {
+                          "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\10-invoice\\invoice.ui.spec.js",
+                          "column": 66,
+                          "line": 224
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 222 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m\"button\"\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[35m/Xem chi tiết/i\u001b[39m })\u001b[33m.\u001b[39mfirst()\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 223 |\u001b[39m     \u001b[90m// Kiểm tra SRS: không cho phép xuất/tải hóa đơn khi hóa đơn chưa thanh toán (UNPAID)\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 224 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m\"button\"\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[35m/Tải PDF/i\u001b[39m }))\u001b[33m.\u001b[39mtoBeHidden()\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 225 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 226 |\u001b[39m\n \u001b[90m 227 |\u001b[39m   \u001b[90m/**\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\10-invoice\\invoice.ui.spec.js",
+                            "column": 66,
+                            "line": 224
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeHidden\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: /Tải PDF/i })\nExpected: hidden\nReceived: visible\nTimeout:  6000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeHidden\" getByRole('button', { name: /Tải PDF/i }) with timeout 6000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: /Tải PDF/i })\u001b[22m\n\u001b[2m    15 × locator resolved to <button class=\"flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-surface-container-highest hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg font-semibold transition-colors disabled:opacity-50\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n\n\n  222 |     await page.getByRole(\"button\", { name: /Xem chi tiết/i }).first().click();\n  223 |     // Kiểm tra SRS: không cho phép xuất/tải hóa đơn khi hóa đơn chưa thanh toán (UNPAID)\n> 224 |     await expect(page.getByRole(\"button\", { name: /Tải PDF/i })).toBeHidden();\n      |                                                                  ^\n  225 |   });\n  226 |\n  227 |   /**\n    at D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\10-invoice\\invoice.ui.spec.js:224:66"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:27:48.782Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-10-invoice-invoice-002d0-ơn-đang-ở-trạng-thái-UNPAID-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-10-invoice-invoice-002d0-ơn-đang-ở-trạng-thái-UNPAID-chromium\\video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-10-invoice-invoice-002d0-ơn-đang-ở-trạng-thái-UNPAID-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-10-invoice-invoice-002d0-ơn-đang-ở-trạng-thái-UNPAID-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\10-invoice\\invoice.ui.spec.js",
+                        "column": 66,
+                        "line": 224
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "4e821632a0c9d70a1315-3dd147065cd638f6260d",
+              "file": "modules/10-invoice/invoice.ui.spec.js",
+              "line": 218,
+              "column": 3
+            },
+            {
+              "title": "TC-INV-027: Kiểm tra định dạng tệp xuất giữa đặc tả SRS (Excel) và hiện thực giao diện (PNG/PDF/In)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 5777,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/\\.(xlsx|xls)$/i\u001b[39m\nReceived string:  \u001b[31m\"hoa-don-HD010.png\"\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/\\.(xlsx|xls)$/i\u001b[39m\nReceived string:  \u001b[31m\"hoa-don-HD010.png\"\u001b[39m\n    at D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\10-invoice\\invoice.ui.spec.js:241:43",
+                        "location": {
+                          "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\10-invoice\\invoice.ui.spec.js",
+                          "column": 43,
+                          "line": 241
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 239 |\u001b[39m     \u001b[90m// Kiểm tra đối chiếu đặc tả SRS yêu cầu xuất Excel (.xlsx/.xls) so với hiện thực In/PDF/PNG\u001b[39m\n \u001b[90m 240 |\u001b[39m     \u001b[36mconst\u001b[39m [dl] \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m \u001b[33mPromise\u001b[39m\u001b[33m.\u001b[39mall([page\u001b[33m.\u001b[39mwaitForEvent(\u001b[32m\"download\"\u001b[39m\u001b[33m,\u001b[39m { timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\u001b[33m.\u001b[39m\u001b[36mcatch\u001b[39m(() \u001b[33m=>\u001b[39m \u001b[36mnull\u001b[39m)\u001b[33m,\u001b[39m exportBtn\u001b[33m.\u001b[39mclick()])\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 241 |\u001b[39m     expect(dl\u001b[33m?\u001b[39m\u001b[33m.\u001b[39msuggestedFilename() \u001b[33m||\u001b[39m \u001b[32m\"\"\u001b[39m)\u001b[33m.\u001b[39mtoMatch(\u001b[35m/\\.(xlsx|xls)$/i\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 242 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 243 |\u001b[39m\n \u001b[90m 244 |\u001b[39m })\u001b[33m;\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\10-invoice\\invoice.ui.spec.js",
+                            "column": 43,
+                            "line": 241
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/\\.(xlsx|xls)$/i\u001b[39m\nReceived string:  \u001b[31m\"hoa-don-HD010.png\"\u001b[39m\n\n  239 |     // Kiểm tra đối chiếu đặc tả SRS yêu cầu xuất Excel (.xlsx/.xls) so với hiện thực In/PDF/PNG\n  240 |     const [dl] = await Promise.all([page.waitForEvent(\"download\", { timeout: 5000 }).catch(() => null), exportBtn.click()]);\n> 241 |     expect(dl?.suggestedFilename() || \"\").toMatch(/\\.(xlsx|xls)$/i);\n      |                                           ^\n  242 |   });\n  243 |\n  244 | });\n    at D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\10-invoice\\invoice.ui.spec.js:241:43"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:28:00.764Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-10-invoice-invoice-05e6c--thực-giao-diện-PNG-PDF-In--chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-10-invoice-invoice-05e6c--thực-giao-diện-PNG-PDF-In--chromium\\video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-10-invoice-invoice-05e6c--thực-giao-diện-PNG-PDF-In--chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results\\modules-10-invoice-invoice-05e6c--thực-giao-diện-PNG-PDF-In--chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests\\modules\\10-invoice\\invoice.ui.spec.js",
+                        "column": 43,
+                        "line": 241
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "4e821632a0c9d70a1315-f8c54d3ffdcbca407e79",
+              "file": "modules/10-invoice/invoice.ui.spec.js",
+              "line": 233,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-17T04:24:00.012Z",
+    "duration": 247853.229,
+    "expected": 63,
+    "skipped": 0,
+    "unexpected": 6,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,401 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "tests/e2e/flows.e2e.spec.js",
+      "-g",
+      "E2E-01",
+      "--project=e2e-chromium",
+      "--project=e2e-firefox",
+      "--project=e2e-webkit"
+    ],
+    "configFile": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\playwright.config.js",
+    "rootDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "api",
+        "name": "api",
+        "testDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "modules/**/*.api.spec.js"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "modules/**/*.ui.spec.js"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "e2e-chromium",
+        "name": "e2e-chromium",
+        "testDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "e2e/**/*.e2e.spec.js"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "e2e-firefox",
+        "name": "e2e-firefox",
+        "testDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "e2e/**/*.e2e.spec.js"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "e2e-webkit",
+        "name": "e2e-webkit",
+        "testDir": "D:/SE113_GROUP10/Hotel_Management_System_Sang/e2e-tests/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "e2e/**/*.e2e.spec.js"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "e2e-chromium",
+        "testDir": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests",
+        "snapshotDir": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests",
+        "testIgnore": [],
+        "testMatch": "e2e/**/*.e2e.spec.js",
+        "timeout": 45000,
+        "use": {
+          "baseURL": "http://localhost:5173",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "video": "retain-on-failure",
+          "launchOptions": {
+            "slowMo": 0
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "e2e-chromium"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "e2e-firefox",
+        "testDir": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests",
+        "snapshotDir": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests",
+        "testIgnore": [],
+        "testMatch": "e2e/**/*.e2e.spec.js",
+        "timeout": 45000,
+        "use": {
+          "baseURL": "http://localhost:5173",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "video": "retain-on-failure",
+          "launchOptions": {
+            "slowMo": 0,
+            "firefoxUserPrefs": {
+              "network.proxy.type": 0
+            }
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:157.0) Gecko/20100101 Firefox/157.0",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "firefox"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "e2e-firefox"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "e2e-webkit",
+        "testDir": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests",
+        "snapshotDir": "D:\\SE113_GROUP10\\Hotel_Management_System_Sang\\e2e-tests\\tests",
+        "testIgnore": [],
+        "testMatch": "e2e/**/*.e2e.spec.js",
+        "timeout": 45000,
+        "use": {
+          "baseURL": "http://localhost:5173",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "video": "retain-on-failure",
+          "launchOptions": {
+            "slowMo": 0
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+          "screen": {
+            "width": 1792,
+            "height": 1120
+          },
+          "deviceScaleFactor": 2,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "e2e-webkit"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "open": "never",
+          "outputFolder": "playwright-report"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "playwright-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "e2e\\flows.e2e.spec.js",
+      "file": "e2e/flows.e2e.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "E2E Cross-Module Integration Journeys (TestPlan_V2)",
+          "file": "e2e/flows.e2e.spec.js",
+          "line": 26,
+          "column": 6,
+          "specs": [
+            {
+              "title": "E2E-01: Auth & RBAC multi-role UI navigation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "e2e-chromium",
+                  "projectName": "e2e-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7290,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:28:12.028Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2016fdb4bcaf1b13c8ce-2b359e107be0992f7330",
+              "file": "e2e/flows.e2e.spec.js",
+              "line": 33,
+              "column": 3
+            },
+            {
+              "title": "E2E-01: Auth & RBAC multi-role UI navigation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "e2e-firefox",
+                  "projectName": "e2e-firefox",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 13506,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:28:21.794Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2016fdb4bcaf1b13c8ce-aa8553eb65962def25bb",
+              "file": "e2e/flows.e2e.spec.js",
+              "line": 33,
+              "column": 3
+            },
+            {
+              "title": "E2E-01: Auth & RBAC multi-role UI navigation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "e2e-webkit",
+                  "projectName": "e2e-webkit",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9736,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T04:28:38.502Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2016fdb4bcaf1b13c8ce-b72a1f0d812ee1fcf9f3",
+              "file": "e2e/flows.e2e.spec.js",
+              "line": 33,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-17T04:28:11.244Z",
+    "duration": 38105.715,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
