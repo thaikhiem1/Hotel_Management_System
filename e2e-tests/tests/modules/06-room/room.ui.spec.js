@@ -49,8 +49,11 @@ test.describe("Module 06: Room & Room Map (UI)", () => {
     await page.route("**/api/rooms", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(rooms17) }));
     await page.reload();
     await expect(page.getByText("P101").first()).toBeVisible();
+    await expect(page.locator("tbody tr")).toHaveCount(16);
+    await expect(page.getByText(/Trang 1 \/ 2 —/)).toBeVisible();
     await page.getByRole("button", { name: /Trang sau|2/i }).first().click();
     await expect(page.getByText("P117").first()).toBeVisible();
+    await expect(page.locator("tbody tr")).toHaveCount(1);
   });
 
   /**
